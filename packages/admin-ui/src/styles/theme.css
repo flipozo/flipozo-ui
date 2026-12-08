@@ -6,6 +6,7 @@
 @theme inline {
   --font-sans: var(--admin-font-sans);
   --font-mono: var(--admin-font-mono);
+  --tracking-normal: var(--admin-tracking-normal);
 
   --color-background: var(--admin-background);
   --color-foreground: var(--admin-foreground);
