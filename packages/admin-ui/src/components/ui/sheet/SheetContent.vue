@@ -28,7 +28,7 @@ const sideClasses: Record<NonNullable<SheetContentProps['side']>, string> = {
     <DialogContent
       :class="
         cn(
-          'fixed z-50 flex flex-col gap-4 border-border bg-card p-6 text-card-foreground shadow-xl focus:outline-none',
+          'fixed z-50 flex flex-col gap-4 border-border bg-card p-6 text-card-foreground focus:outline-none',
           sideClasses[side],
           props.class,
         )

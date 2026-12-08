@@ -5,6 +5,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  Autocomplete,
   Avatar,
   Badge,
   Button,
@@ -13,19 +14,52 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  ColorField,
+  ColorSwatchPicker,
   Combobox,
   DatePicker,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Editable,
   EmptyState,
   ErrorState,
   FileUpload,
   FormField,
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
   Input,
   LoadingState,
+  NumberField,
   PageHeader,
+  PinInput,
+  Progress,
+  Rating,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Separator,
   Slider,
   StatusBadge,
+  Stepper,
   Switch,
+  TagGroup,
+  TagsInput,
   Textarea,
+  TimeField,
+  Toggle,
+  ToggleGroup,
+  ToggleGroupItem,
+  Tree,
   useToast,
   type UploadedFileItem,
 } from '@flipozo/admin-ui'
@@ -37,8 +71,36 @@ const notesVal = ref('')
 const checked = ref(true)
 const switched = ref(false)
 const sliderVal = ref([40])
+const selectVal = ref('admin')
 const comboVal = ref('vue')
+const autoVal = ref('')
 const dateVal = ref('2026-12-08')
+const numVal = ref(5)
+const pinVal = ref<string[]>([])
+const tagsVal = ref(['vue', 'laravel-go'])
+const ratingVal = ref(4)
+const progressVal = ref(68)
+const toggleVal = ref(false)
+const toggleGroupVal = ref('list')
+const colorVal = ref('#253241')
+const editableVal = ref('Inline editable title')
+const stepVal = ref(2)
+const tagItems = ref([
+  { id: 't1', label: 'Production' },
+  { id: 't2', label: 'Beta' },
+  { id: 't3', label: 'Admin' },
+])
+const treeItems = [
+  {
+    id: 'src',
+    title: 'src',
+    children: [
+      { id: 'btn', title: 'Button.vue' },
+      { id: 'tbl', title: 'DataTable.vue' },
+    ],
+  },
+  { id: 'pkg', title: 'package.json' },
+]
 const files = ref<UploadedFileItem[]>([])
 
 const frameworkOptions = [
@@ -69,6 +131,21 @@ const frameworkOptions = [
             <Button variant="link">Link</Button>
             <Button loading>Loading</Button>
             <Button disabled>Disabled</Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger>
+                <Button variant="outline">Dropdown Menu</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem @select="toast.info('Edit clicked')">Edit item</DropdownMenuItem>
+                <DropdownMenuItem @select="toast.info('Duplicate clicked')">Duplicate</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem destructive @select="toast.error('Delete clicked')">
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Badge>Default</Badge>
@@ -111,6 +188,25 @@ const frameworkOptions = [
           <FormField label="Error State" error="This field is required by the server.">
             <template #default="{ id, invalid, describedBy }">
               <Input :id="id" :invalid="invalid" :aria-describedby="describedBy" placeholder="Invalid input" />
+            </template>
+          </FormField>
+          <FormField label="Select Dropdown">
+            <template #default="{ id }">
+              <Select v-model="selectVal">
+                <SelectTrigger :id="id">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="editor">Editor</SelectItem>
+                  <SelectItem value="viewer">Viewer</SelectItem>
+                </SelectContent>
+              </Select>
+            </template>
+          </FormField>
+          <FormField label="Autocomplete">
+            <template #default="{ id }">
+              <Autocomplete :id="id" v-model="autoVal" :options="frameworkOptions" />
             </template>
           </FormField>
           <FormField label="Combobox">
@@ -160,6 +256,95 @@ const frameworkOptions = [
               </AccordionContent>
             </AccordionItem>
           </Accordion>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <Card>
+        <CardHeader><CardTitle>Inputs, Rating, Tags &amp; Colors</CardTitle></CardHeader>
+        <CardContent class="space-y-4">
+          <FormField label="Number Field">
+            <template #default="{ id }">
+              <NumberField :id="id" v-model="numVal" :min="0" :max="100" />
+            </template>
+          </FormField>
+          <FormField label="Time Field">
+            <template #default="{ id }">
+              <TimeField :id="id" />
+            </template>
+          </FormField>
+          <FormField label="Tags Input">
+            <TagsInput v-model="tagsVal" />
+          </FormField>
+          <FormField label="Tag Group">
+            <TagGroup
+              :items="tagItems"
+              @remove="(id) => (tagItems = tagItems.filter((t) => t.id !== id))"
+            />
+          </FormField>
+          <FormField label="PIN Input">
+            <PinInput v-model="pinVal" :length="4" />
+          </FormField>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <FormField label="Rating">
+              <Rating v-model="ratingVal" />
+            </FormField>
+            <FormField label="Toggle &amp; Group">
+              <div class="flex items-center gap-2">
+                <Toggle v-model="toggleVal">Pin</Toggle>
+                <ToggleGroup v-model="toggleGroupVal">
+                  <ToggleGroupItem value="list">List</ToggleGroupItem>
+                  <ToggleGroupItem value="grid">Grid</ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+            </FormField>
+          </div>
+          <Separator />
+          <FormField label="Color Field &amp; Swatch Picker">
+            <div class="space-y-2">
+              <ColorSwatchPicker v-model="colorVal" />
+              <ColorField v-model="colorVal" />
+            </div>
+          </FormField>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Progress, Stepper, Tree &amp; Interactive</CardTitle></CardHeader>
+        <CardContent class="space-y-5">
+          <FormField :label="`Progress (${progressVal}%)`">
+            <Progress v-model="progressVal" />
+          </FormField>
+          <Stepper
+            v-model="stepVal"
+            :steps="[
+              { step: 1, title: 'Account' },
+              { step: 2, title: 'Workspace' },
+              { step: 3, title: 'Confirm' },
+            ]"
+          />
+          <Editable v-model="editableVal" />
+          <div class="flex flex-wrap items-center gap-3">
+            <HoverCard>
+              <HoverCardTrigger>
+                <Button variant="outline" size="sm">Hover Card</Button>
+              </HoverCardTrigger>
+              <HoverCardContent>
+                <p class="text-sm font-medium">Reka UI 3.0 HoverCard</p>
+                <p class="mt-1 text-xs text-muted-foreground">Accessible preview card on hover/focus.</p>
+              </HoverCardContent>
+            </HoverCard>
+            <Collapsible>
+              <CollapsibleTrigger>
+                <Button variant="outline" size="sm">Toggle Collapsible</Button>
+              </CollapsibleTrigger>
+              <CollapsibleContent class="mt-2 rounded-md border border-border p-3 text-xs text-muted-foreground">
+                Collapsible section content.
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+          <Tree :items="treeItems" />
         </CardContent>
       </Card>
     </div>

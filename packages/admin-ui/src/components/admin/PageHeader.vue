@@ -18,7 +18,7 @@ const props = defineProps<{
     "
   >
     <div class="min-w-0 space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+      <h1 class="text-2xl font-semibold text-foreground">
         {{ title }}
       </h1>
       <p v-if="description" class="text-sm text-muted-foreground">

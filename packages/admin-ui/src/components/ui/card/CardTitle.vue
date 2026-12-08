@@ -5,7 +5,7 @@ const props = defineProps<{ class?: string }>()
 </script>
 
 <template>
-  <h2 :class="cn('text-base font-semibold leading-tight tracking-tight', props.class)">
+  <h2 :class="cn('text-base font-semibold leading-tight', props.class)">
     <slot />
   </h2>
 </template>

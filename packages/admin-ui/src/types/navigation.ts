@@ -5,6 +5,7 @@ export interface NavItem {
   label: string
   href?: string
   icon?: Component
+  section?: string
   children?: NavItem[]
   badge?: string | number
   disabled?: boolean

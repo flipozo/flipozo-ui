@@ -96,6 +96,7 @@ const ShellWrapper = defineComponent({
         :user="demoUser"
         :notifications="notifications"
         :command-actions="commandActions"
+        :no-padding="Boolean(route.meta.noPadding)"
         @navigate="(href) => router.push(href)"
         @logout="handleLogout"
         @profile="router.push('/settings')"
@@ -106,11 +107,11 @@ const ShellWrapper = defineComponent({
             :to="item.href || '/'"
             :aria-current="active ? 'page' : undefined"
             :class="[
-              'flex h-9 items-center rounded-md text-sm font-medium transition-colors',
-              collapsed ? 'w-full justify-center' : 'justify-between gap-2 px-3',
+              'flex items-center rounded-lg text-sm font-medium transition-colors select-none',
+              collapsed ? 'w-full justify-center p-2' : 'justify-between gap-2.5 px-2.5 py-2',
               active
-                ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
+                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
             ]"
           >
             <span class="flex min-w-0 items-center gap-2.5">

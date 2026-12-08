@@ -10,11 +10,11 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover',
+        primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-muted/80',
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
         ghost: 'text-foreground hover:bg-muted',
-        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {
@@ -69,7 +69,7 @@ const isButtonElement = computed(() => props.as === 'button')
     <Loader2 v-if="loading" class="animate-spin" aria-hidden="true" />
     <kbd
       v-if="shortcut && !loading"
-      class="inline-flex items-center font-sans text-xs font-medium tracking-tight opacity-70"
+      class="inline-flex items-center font-sans text-xs font-medium opacity-70"
     >
       {{ shortcut }}
     </kbd>

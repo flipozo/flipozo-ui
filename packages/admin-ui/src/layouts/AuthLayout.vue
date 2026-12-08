@@ -46,7 +46,7 @@ const theme = useTheme()
           {{ appName.slice(0, 2).toUpperCase() }}
         </div>
         <span class="text-sm font-medium text-muted-foreground">{{ appName }}</span>
-        <h1 v-if="title" class="text-2xl font-semibold tracking-tight text-foreground">
+        <h1 v-if="title" class="text-2xl font-semibold text-foreground">
           {{ title }}
         </h1>
         <p v-if="description" class="text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ const theme = useTheme()
         </p>
       </div>
 
-      <div class="rounded-lg border border-border bg-card p-6 text-card-foreground shadow-sm">
+      <div class="rounded-lg border border-border bg-card p-6 text-card-foreground">
         <slot />
       </div>
 

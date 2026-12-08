@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
         <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {{ title }}
         </p>
-        <p class="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+        <p class="text-2xl font-semibold tabular-nums text-foreground">
           {{ value }}
         </p>
         <div v-if="change || description" class="flex items-center gap-1.5 text-xs">

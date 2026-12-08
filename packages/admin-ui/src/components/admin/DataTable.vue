@@ -313,7 +313,7 @@ function clearSelection() {
 
     <div
       v-else
-      class="relative overflow-hidden rounded-lg border border-border bg-card shadow-2xs"
+      class="relative overflow-hidden rounded-lg border border-border bg-card"
     >
       <div
         v-if="loading"

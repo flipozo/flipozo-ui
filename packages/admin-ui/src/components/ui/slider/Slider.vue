@@ -46,7 +46,7 @@ const emit = defineEmits<{
     <SliderThumb
       v-for="(_, index) in modelValue"
       :key="index"
-      class="block h-4 w-4 rounded-full border-2 border-primary bg-card shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
+      class="block h-4 w-4 rounded-full border-2 border-primary bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
     />
   </SliderRoot>
 </template>

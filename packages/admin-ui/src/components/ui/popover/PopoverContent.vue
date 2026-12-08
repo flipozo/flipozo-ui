@@ -22,7 +22,7 @@ const props = withDefaults(
       :side-offset="sideOffset"
       :class="
         cn(
-          'z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground shadow-md outline-none',
+          'z-50 w-72 rounded-lg border border-border bg-popover p-4 text-popover-foreground outline-none',
           props.class,
         )
       "

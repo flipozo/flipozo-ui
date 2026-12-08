@@ -66,7 +66,7 @@ function onUpdate(val: DateValue | undefined) {
       v-slot="{ segments }"
       :class="
         cn(
-          'flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-1.5 text-sm text-foreground shadow-2xs focus-within:ring-2 focus-within:ring-ring',
+          'flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-1.5 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',
           disabled && 'cursor-not-allowed opacity-50',
           props.class,
         )
@@ -100,7 +100,7 @@ function onUpdate(val: DateValue | undefined) {
 
     <DatePickerContent
       :side-offset="4"
-      class="z-50 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md"
+      class="z-50 rounded-lg border border-border bg-popover p-3 text-popover-foreground"
     >
       <DatePickerCalendar v-slot="{ weekDays, grid }">
         <DatePickerHeader class="mb-2 flex items-center justify-between">

@@ -12,7 +12,7 @@ const props = defineProps<{ class?: string }>()
       :side-offset="4"
       :class="
         cn(
-          'z-50 max-h-64 min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md',
+          'z-50 max-h-64 min-w-[var(--reka-select-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground',
           props.class,
         )
       "

@@ -37,7 +37,7 @@ const iconColorClasses: Record<ToastMessage['variant'], string> = {
     :aria-live="isError ? 'assertive' : 'polite'"
     :class="
       cn(
-        'pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border p-4 shadow-lg',
+        'pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border p-4',
         variantClasses[toast.variant],
       )
     "

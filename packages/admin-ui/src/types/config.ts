@@ -6,8 +6,10 @@ export type ThemeMode = 'light' | 'dark' | 'system'
 export interface AdminUiConfig {
   appName: string
   logoUrl?: string
+  homeHref?: string
   storageKey: string
   navigation: NavItem[]
+  headerNavigation?: NavItem[]
   defaultTheme?: ThemeMode
   locale?: string
 }

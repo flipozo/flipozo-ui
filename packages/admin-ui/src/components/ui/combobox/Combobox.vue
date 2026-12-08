@@ -54,7 +54,7 @@ const selectedLabel = computed(
     @update:model-value="emit('update:modelValue', String($event ?? ''))"
   >
     <ComboboxAnchor
-      class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 text-sm shadow-2xs focus-within:ring-2 focus-within:ring-ring"
+      class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring"
     >
       <ComboboxInput
         :id="id"
@@ -74,7 +74,7 @@ const selectedLabel = computed(
       <ComboboxContent
         position="popper"
         :side-offset="4"
-        class="z-50 max-h-60 min-w-[var(--reka-combobox-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md"
+        class="z-50 max-h-60 min-w-[var(--reka-combobox-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground"
       >
         <ComboboxViewport class="p-1">
           <ComboboxEmpty class="px-3 py-2 text-center text-xs text-muted-foreground">

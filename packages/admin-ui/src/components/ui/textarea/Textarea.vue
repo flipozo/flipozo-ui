@@ -38,7 +38,7 @@ function onInput(event: Event) {
     :aria-invalid="invalid ? 'true' : undefined"
     :class="
       cn(
-        'flex min-h-20 w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground shadow-2xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-muted/50',
+        'flex min-h-20 w-full rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-muted/50',
         invalid && 'border-destructive focus-visible:ring-destructive',
         props.class,
       )
