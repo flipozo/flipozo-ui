@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { parseDate, type DateValue } from '@internationalized/date'
+import { getLocalTimeZone, parseStringToDateValue, today, type DateValue } from 'reka-ui/date'
 import {
   DatePickerCalendar,
   DatePickerCell,
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 const parsedValue = computed<DateValue | undefined>(() => {
   if (!props.modelValue) return undefined
   try {
-    return parseDate(props.modelValue)
+    return parseStringToDateValue(props.modelValue, today(getLocalTimeZone()))
   } catch {
     return undefined
   }
