@@ -13,8 +13,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
@@ -68,8 +66,6 @@ jobs:
           go-version: '1.27.x'
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - uses: actions/setup-node@v4
         with:
@@ -86,7 +82,7 @@ jobs:
       - name: Test Laravel Go Consumer
         working-directory: examples/laravel-go-consumer
         run: |
-          npm install --no-save /tmp/tarballs/flipozo-admin-ui-0.1.0.tgz
+          npm install --no-save /tmp/tarballs/flipozo-admin-ui-*.tgz
           npm run types:check
           npm run build
           go test ./...
