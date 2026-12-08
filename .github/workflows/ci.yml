@@ -28,14 +28,14 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+      - name: Build packages & playground
+        run: pnpm build
+
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Unit & component tests
         run: pnpm test
-
-      - name: Build packages & playground
-        run: pnpm build
 
       - name: Build Storybook
         run: pnpm build:storybook
