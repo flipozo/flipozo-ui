@@ -15,6 +15,7 @@
   --color-popover-foreground: var(--admin-popover-foreground);
 
   --color-primary: var(--admin-primary);
+  --color-primary-hover: var(--admin-primary-hover);
   --color-primary-foreground: var(--admin-primary-foreground);
   --color-secondary: var(--admin-secondary);
   --color-secondary-foreground: var(--admin-secondary-foreground);

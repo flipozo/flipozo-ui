@@ -60,6 +60,7 @@ const frameworkOptions = [
         <CardHeader><CardTitle>Buttons &amp; Badges</CardTitle></CardHeader>
         <CardContent class="space-y-4">
           <div class="flex flex-wrap gap-2">
+            <Button shortcut="⌘S">Save</Button>
             <Button>Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="outline">Outline</Button>

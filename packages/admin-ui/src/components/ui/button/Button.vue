@@ -6,12 +6,12 @@ import { Loader2 } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
-        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover',
+        secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-muted/80',
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
         ghost: 'text-foreground hover:bg-muted',
         destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
@@ -36,6 +36,7 @@ type ButtonVariants = VariantProps<typeof buttonVariants>
 export interface ButtonProps extends PrimitiveProps {
   variant?: ButtonVariants['variant']
   size?: ButtonVariants['size']
+  shortcut?: string
   loading?: boolean
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
@@ -66,6 +67,12 @@ const isButtonElement = computed(() => props.as === 'button')
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
     <Loader2 v-if="loading" class="animate-spin" aria-hidden="true" />
+    <kbd
+      v-if="shortcut && !loading"
+      class="inline-flex items-center font-sans text-xs font-medium tracking-tight opacity-70"
+    >
+      {{ shortcut }}
+    </kbd>
     <slot />
   </Primitive>
 </template>

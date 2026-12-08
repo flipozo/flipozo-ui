@@ -39,6 +39,7 @@ export const Buttons: StoryObj = {
     components: { Button },
     template: `
       <div class="flex flex-wrap gap-3">
+        <Button shortcut="⌘S">Save</Button>
         <Button>Primary</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>

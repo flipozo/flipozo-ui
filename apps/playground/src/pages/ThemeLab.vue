@@ -18,15 +18,15 @@ import {
 const theme = useTheme()
 const toast = useToast()
 
-const primaryColor = ref('#4f46e5')
+const primaryColor = ref('#253241')
 const radius = ref('0.5rem')
 
 const presets = [
-  { name: 'Indigo (Default)', hex: '#4f46e5' },
+  { name: 'Brand Slate (Default)', hex: '#253241' },
+  { name: 'Indigo', hex: '#4f46e5' },
   { name: 'Blue', hex: '#2563eb' },
   { name: 'Emerald', hex: '#059669' },
   { name: 'Rose', hex: '#e11d48' },
-  { name: 'Amber', hex: '#d97706' },
 ]
 
 function hexToRgb(hex: string): [number, number, number] | null {
@@ -67,7 +67,7 @@ watch([primaryColor, radius], ([nextColor, nextRadius]) => {
 })
 
 function resetTokens() {
-  primaryColor.value = '#4f46e5'
+  primaryColor.value = '#253241'
   radius.value = '0.5rem'
   theme.setTheme('system')
   if (typeof document !== 'undefined') {
