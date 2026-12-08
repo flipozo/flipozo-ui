@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RotateCcw, Search } from 'lucide-vue-next'
+import { RotateCcw, Search } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'

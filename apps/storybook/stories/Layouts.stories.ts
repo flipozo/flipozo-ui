@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { LayoutDashboard, Users } from 'lucide-vue-next'
+import { LayoutDashboard, Users } from '@lucide/vue'
 import { AdminLayout, AdminUiProvider, AuthLayout, Button, Input, PageHeader } from '@flipozo/admin-ui'
 
 const meta: Meta = {

@@ -6,7 +6,7 @@ import {
   Settings,
   ShoppingCart,
   Users,
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 import type { AdminUiConfig, AdminUser } from '@flipozo/admin-ui'
 
 export const adminConfig: AdminUiConfig = {

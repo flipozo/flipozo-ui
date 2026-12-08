@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Bell, Menu, Moon, Search, Sun } from 'lucide-vue-next'
+import { Bell, Menu, Moon, Search, Sun } from '@lucide/vue'
 import type { AdminNotification, AdminUser, BreadcrumbItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
 import Breadcrumbs from './Breadcrumbs.vue'
@@ -65,7 +65,6 @@ const unreadCount = computed(() => props.notifications.filter((n) => !n.read).le
       <button
         v-if="showCommandTrigger"
         type="button"
-        aria-label="Open command palette"
         class="hidden h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex cursor-pointer"
         @click="emit('openCommandPalette')"
       >
@@ -74,6 +73,7 @@ const unreadCount = computed(() => props.notifications.filter((n) => !n.read).le
         <kbd class="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium">
           Ctrl+K
         </kbd>
+        <span class="sr-only">Open command palette</span>
       </button>
 
       <button

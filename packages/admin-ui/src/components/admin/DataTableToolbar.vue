@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Columns3 } from 'lucide-vue-next'
+import { Columns3 } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import FilterBar from './FilterBar.vue'
 import { Button } from '@/components/ui/button'

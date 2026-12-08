@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
 import type { NavItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
 import { Badge } from '@/components/ui/badge'

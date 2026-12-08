@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LogOut, User } from 'lucide-vue-next'
+import { LogOut, User } from '@lucide/vue'
 import type { AdminUser } from '@/types/navigation'
 import { Avatar } from '@/components/ui/avatar'
 import {
@@ -26,13 +26,13 @@ const emit = defineEmits<{
     <DropdownMenuTrigger>
       <button
         type="button"
-        aria-label="Open user menu"
         class="flex items-center gap-2 rounded-full p-1 pr-2 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
-        <Avatar :src="user.avatarUrl" :name="user.name" size="sm" />
+        <Avatar :src="user.avatarUrl" :name="user.name" size="sm" aria-hidden="true" />
         <span class="hidden text-sm font-medium text-foreground sm:inline-block">
           {{ user.name }}
         </span>
+        <span class="sr-only">Open user menu</span>
       </button>
     </DropdownMenuTrigger>
 

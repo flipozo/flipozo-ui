@@ -8,7 +8,7 @@ const props = defineProps<{ class?: string }>()
   <div
     :class="
       cn(
-        'rounded-lg border border-border bg-card text-card-foreground shadow-2xs',
+        'min-w-0 rounded-lg border border-border bg-card text-card-foreground shadow-2xs',
         props.class,
       )
     "

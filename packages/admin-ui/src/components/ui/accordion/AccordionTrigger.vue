@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { AccordionHeader, AccordionTrigger } from 'reka-ui'
-import { ChevronDown } from 'lucide-vue-next'
+import { ChevronDown } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 const props = defineProps<{ class?: string }>()

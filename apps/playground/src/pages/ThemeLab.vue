@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { AlertTriangle, Copy, RotateCcw } from 'lucide-vue-next'
+import { AlertTriangle, Copy, RotateCcw } from '@lucide/vue'
 import {
   Button,
   Card,

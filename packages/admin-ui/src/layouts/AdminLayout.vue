@@ -41,7 +41,7 @@ const commandOpen = ref(false)
 </script>
 
 <template>
-  <div class="flex min-h-screen w-full bg-background text-foreground">
+  <div class="flex min-h-screen w-full max-w-full bg-background text-foreground">
     <AppSidebar
       :current-path="currentPath"
       @navigate="(href, ev) => emit('navigate', href, ev)"

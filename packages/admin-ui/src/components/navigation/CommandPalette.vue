@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CornerDownLeft, Search } from 'lucide-vue-next'
+import { CornerDownLeft, Search } from '@lucide/vue'
 import type { CommandAction, NavItem } from '@/types/navigation'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/cn'

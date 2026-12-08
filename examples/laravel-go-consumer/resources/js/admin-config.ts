@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users } from 'lucide-vue-next';
+import { LayoutDashboard, Users } from '@lucide/vue';
 import type { AdminUiConfig } from '@flipozo/admin-ui';
 
 export const adminConfig: AdminUiConfig = {

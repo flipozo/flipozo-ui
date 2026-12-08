@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Eye } from 'lucide-vue-next'
+import { Eye } from '@lucide/vue'
 import {
   Button,
   DataTable,

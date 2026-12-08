@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Loader2 } from 'lucide-vue-next'
+import { Loader2 } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 const buttonVariants = cva(

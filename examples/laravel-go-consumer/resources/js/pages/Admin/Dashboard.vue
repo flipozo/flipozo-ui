@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { Clock, ShieldCheck, UserCheck, Users } from 'lucide-vue-next';
+import { Clock, ShieldCheck, UserCheck, Users } from '@lucide/vue';
 import { Button, DonutChart, PageHeader, StatsCard, type ChartDatum } from '@flipozo/admin-ui';
 import AdminShell from '@/layouts/AdminShell.vue';
 

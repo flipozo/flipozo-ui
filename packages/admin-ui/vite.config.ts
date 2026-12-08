@@ -42,7 +42,7 @@ export default defineConfig({
       external: [
         'vue',
         'reka-ui',
-        'lucide-vue-next',
+        '@lucide/vue',
         '@tanstack/vue-table',
         '@internationalized/date',
         'class-variance-authority',

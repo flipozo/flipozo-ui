@@ -1,3 +1,3 @@
 @import "tailwindcss";
 @import "@flipozo/admin-ui/theme.css";
-@source "../../../packages/admin-ui/src";
+@source "../../../../packages/admin-ui/src";

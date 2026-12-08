@@ -7,7 +7,7 @@ import {
   PaginationPrev,
   PaginationRoot,
 } from 'reka-ui'
-import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight, MoreHorizontal } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 export interface PaginationProps {

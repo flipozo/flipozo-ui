@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
-import { TrendingDown, TrendingUp } from 'lucide-vue-next'
+import { TrendingDown, TrendingUp } from '@lucide/vue'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/cn'

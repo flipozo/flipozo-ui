@@ -20,7 +20,7 @@ import {
   DatePickerRoot,
   DatePickerTrigger,
 } from 'reka-ui'
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { Calendar, ChevronLeft, ChevronRight } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 export interface DatePickerProps {
@@ -140,11 +140,11 @@ function onUpdate(val: DateValue | undefined) {
               <DatePickerCell
                 v-for="weekDate in weekDates"
                 :key="weekDate.toString()"
-                :date="weekDate"
+                :value="weekDate"
                 class="p-0.5 text-center"
               >
                 <DatePickerCellTrigger
-                  :day="weekDate"
+                  :value="weekDate"
                   :month="month.value"
                   class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[today]:border data-[today]:border-primary data-[outside-view]:text-muted-foreground/40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 cursor-pointer"
                 />

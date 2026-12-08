@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TData">
 import { computed, ref, watch } from 'vue'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
 import type {
   BulkActionItem,
   DataTableColumn,

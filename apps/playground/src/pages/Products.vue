@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Pencil, Plus } from 'lucide-vue-next'
+import { Pencil, Plus } from '@lucide/vue'
 import {
   Button,
   DataTable,

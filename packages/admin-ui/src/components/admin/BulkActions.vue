@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TData">
-import { X } from 'lucide-vue-next'
+import { X } from '@lucide/vue'
 import type { BulkActionItem } from '@/types/table'
 import { Button } from '@/components/ui/button'
 

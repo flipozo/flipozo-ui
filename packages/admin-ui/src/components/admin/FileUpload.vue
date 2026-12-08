@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { File as FileIcon, UploadCloud, X } from 'lucide-vue-next'
+import { File as FileIcon, UploadCloud, X } from '@lucide/vue'
 import { formatFileSize } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
 

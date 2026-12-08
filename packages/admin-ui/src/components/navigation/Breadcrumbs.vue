@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronRight } from '@lucide/vue'
 import type { BreadcrumbItem } from '@/types/navigation'
 import { cn } from '@/lib/cn'
 

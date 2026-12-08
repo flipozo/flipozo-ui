@@ -3,5 +3,6 @@ packages:
   - 'apps/*'
 minimumReleaseAgeExclude:
   - vite@8.4.2
+  - '@lucide/vue@1.89.0'
 allowBuilds:
   esbuild: true
