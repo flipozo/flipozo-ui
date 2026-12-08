@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Primitive, type PrimitiveProps } from 'reka-ui'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Loader2 } from 'lucide-vue-next'
+import { cn } from '@/lib/cn'
+
+const buttonVariants = cva(
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        outline: 'border border-border bg-card text-foreground hover:bg-muted',
+        ghost: 'text-foreground hover:bg-muted',
+        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        link: 'text-primary underline-offset-4 hover:underline',
+      },
+      size: {
+        sm: 'h-8 px-3 text-xs',
+        md: 'h-9 px-4 py-2',
+        lg: 'h-10 px-5 text-base',
+        icon: 'h-9 w-9 p-0',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+    },
+  },
+)
+
+type ButtonVariants = VariantProps<typeof buttonVariants>
+
+export interface ButtonProps extends PrimitiveProps {
+  variant?: ButtonVariants['variant']
+  size?: ButtonVariants['size']
+  loading?: boolean
+  disabled?: boolean
+  type?: 'button' | 'submit' | 'reset'
+  class?: string
+}
+
+const props = withDefaults(defineProps<ButtonProps>(), {
+  as: 'button',
+  variant: 'primary',
+  size: 'md',
+  loading: false,
+  disabled: false,
+  type: 'button',
+})
+
+const isDisabled = computed(() => props.disabled || props.loading)
+const isButtonElement = computed(() => props.as === 'button')
+</script>
+
+<template>
+  <Primitive
+    :as="as"
+    :as-child="asChild"
+    :type="isButtonElement ? type : undefined"
+    :disabled="isButtonElement ? isDisabled : undefined"
+    :aria-disabled="isDisabled ? 'true' : undefined"
+    :aria-busy="loading ? 'true' : undefined"
+    :class="cn(buttonVariants({ variant, size }), props.class)"
+  >
+    <Loader2 v-if="loading" class="animate-spin" aria-hidden="true" />
+    <slot />
+  </Primitive>
+</template>

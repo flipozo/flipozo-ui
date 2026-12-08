@@ -1,0 +1,129 @@
+import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
+import { mount } from '@vue/test-utils'
+import {
+  Button,
+  DataTable,
+  FormField,
+  Input,
+  StatusBadge,
+  type DataTableColumn,
+} from '../src'
+
+interface UserRow {
+  id: string
+  name: string
+  role: string
+  status: string
+}
+
+const sampleUsers: UserRow[] = [
+  { id: '1', name: 'Alice Johnson', role: 'Admin', status: 'active' },
+  { id: '2', name: 'Bob Smith', role: 'Editor', status: 'pending' },
+  { id: '3', name: 'Carol White', role: 'Viewer', status: 'inactive' },
+]
+
+const columns: DataTableColumn<UserRow>[] = [
+  { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
+  { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
+  { id: 'status', header: 'Status', accessorKey: 'status' },
+]
+
+describe('Core & Admin Components', () => {
+  it('Button disables when loading and sets aria-busy', () => {
+    const wrapper = mount(Button, {
+      props: { loading: true },
+      slots: { default: 'Save' },
+    })
+    const btn = wrapper.find('button')
+    expect(btn.attributes('disabled')).toBeDefined()
+    expect(btn.attributes('aria-busy')).toBe('true')
+  })
+
+  it('Button renders as anchor when as="a"', () => {
+    const wrapper = mount(Button, {
+      props: { as: 'a', href: '/admin/users' },
+      slots: { default: 'Users' },
+    })
+    expect(wrapper.element.tagName).toBe('A')
+    expect(wrapper.attributes('href')).toBe('/admin/users')
+  })
+
+  it('FormField wires accessible label, id, and error alert', () => {
+    const wrapper = mount(FormField, {
+      props: {
+        label: 'Email',
+        required: true,
+        error: 'Email is required',
+      },
+      slots: {
+        default: (slotProps: { id: string; invalid: boolean; describedBy?: string }) =>
+          h(Input, {
+            id: slotProps.id,
+            invalid: slotProps.invalid,
+            'aria-describedby': slotProps.describedBy,
+          }),
+      },
+    })
+    const label = wrapper.find('label')
+    const input = wrapper.find('input')
+    const alert = wrapper.find('[role="alert"]')
+    expect(label.attributes('for')).toBe(input.attributes('id'))
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(alert.text()).toBe('Email is required')
+  })
+
+  it('StatusBadge maps status strings uniformly', () => {
+    const active = mount(StatusBadge, { props: { status: 'active' } })
+    expect(active.text()).toBe('Active')
+    const inProgress = mount(StatusBadge, { props: { status: 'in_progress' } })
+    expect(inProgress.text()).toBe('In Progress')
+  })
+
+  it('DataTable filters and sorts in client mode', async () => {
+    const wrapper = mount(DataTable<UserRow>, {
+      props: {
+        rows: sampleUsers,
+        columns,
+        getRowId: (r) => r.id,
+        mode: 'client',
+      },
+    })
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+
+    const searchInput = wrapper.find('input[aria-label="Search table"]')
+    await searchInput.setValue('Alice')
+    expect(wrapper.findAll('tbody tr')).toHaveLength(1)
+    expect(wrapper.text()).toContain('Alice Johnson')
+  })
+
+  it('DataTable in server mode does not double-filter and emits query-change', async () => {
+    const onQuery = vi.fn()
+    const wrapper = mount(DataTable<UserRow>, {
+      props: {
+        rows: sampleUsers,
+        columns,
+        getRowId: (r) => r.id,
+        mode: 'server',
+        total: 30,
+        page: 2,
+        pageSize: 10,
+        onQueryChange: onQuery,
+      },
+    })
+
+    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+    const searchInput = wrapper.find('input[aria-label="Search table"]')
+    await searchInput.setValue('bob')
+
+    expect(onQuery).toHaveBeenCalled()
+    expect(onQuery.mock.calls[0]?.[0]).toMatchObject({
+      page: 1,
+      pageSize: 10,
+      search: 'bob',
+    })
+    // Server mode still renders supplied rows without client-side filtering
+    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  })
+})

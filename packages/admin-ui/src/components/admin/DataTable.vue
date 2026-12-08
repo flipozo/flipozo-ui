@@ -1,0 +1,453 @@
+<script setup lang="ts" generic="TData">
+import { computed, ref, watch } from 'vue'
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-vue-next'
+import type {
+  BulkActionItem,
+  DataTableColumn,
+  DataTableFilter,
+  DataTableQueryState,
+  SortDirection,
+} from '@/types/table'
+import DataTableToolbar, { type ColumnVisibilityOption } from './DataTableToolbar.vue'
+import BulkActions from './BulkActions.vue'
+import EmptyState from './EmptyState.vue'
+import ErrorState from './ErrorState.vue'
+import LoadingState from './LoadingState.vue'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Pagination } from '@/components/ui/pagination'
+import { cn } from '@/lib/cn'
+
+const props = withDefaults(
+  defineProps<{
+    rows: TData[]
+    columns: DataTableColumn<TData>[]
+    getRowId: (row: TData) => string
+    mode?: 'client' | 'server'
+    total?: number
+    page?: number
+    pageSize?: number
+    loading?: boolean
+    error?: string | null
+    selectable?: boolean
+    bulkActions?: BulkActionItem<TData>[]
+    filters?: DataTableFilter[]
+    searchPlaceholder?: string
+    showToolbar?: boolean
+    showColumnToggle?: boolean
+    emptyTitle?: string
+    emptyDescription?: string
+    class?: string
+  }>(),
+  {
+    mode: 'client',
+    page: 1,
+    pageSize: 10,
+    loading: false,
+    error: null,
+    selectable: false,
+    bulkActions: () => [],
+    filters: () => [],
+    searchPlaceholder: 'Search...',
+    showToolbar: true,
+    showColumnToggle: true,
+    emptyTitle: 'No records found',
+    emptyDescription: 'Try adjusting your search or filter criteria.',
+  },
+)
+
+const emit = defineEmits<{
+  'query-change': [query: DataTableQueryState]
+  'update:page': [page: number]
+  retry: []
+}>()
+
+const search = ref('')
+const filterValues = ref<Record<string, string>>({})
+const sortBy = ref<string | undefined>(undefined)
+const sortDir = ref<SortDirection | undefined>(undefined)
+const internalPage = ref(props.page)
+const hiddenColumns = ref<Set<string>>(new Set())
+const selectedIds = ref<Set<string>>(new Set())
+
+watch(
+  () => props.page,
+  (next) => {
+    internalPage.value = next
+  },
+)
+
+function emitQuery() {
+  emit('query-change', {
+    page: internalPage.value,
+    pageSize: props.pageSize,
+    search: search.value,
+    sortBy: sortBy.value,
+    sortDir: sortDir.value,
+    filters: { ...filterValues.value },
+  })
+}
+
+function getCellRawValue(row: TData, col: DataTableColumn<TData>): unknown {
+  if (col.accessorFn) return col.accessorFn(row)
+  if (col.accessorKey) return (row as Record<string, unknown>)[col.accessorKey]
+  return undefined
+}
+
+function getCellDisplayValue(row: TData, col: DataTableColumn<TData>): string {
+  if (col.cell) return String(col.cell(row))
+  const raw = getCellRawValue(row, col)
+  return raw === null || raw === undefined ? '' : String(raw)
+}
+
+const visibleColumns = computed(() =>
+  props.columns.filter((col) => !hiddenColumns.value.has(col.id)),
+)
+
+const columnVisibilityOptions = computed<ColumnVisibilityOption[]>(() =>
+  props.columns.map((col) => ({
+    id: col.id,
+    header: col.header,
+    visible: !hiddenColumns.value.has(col.id),
+    hideable: col.hideable,
+  })),
+)
+
+const clientFilteredRows = computed(() => {
+  if (props.mode === 'server') return props.rows
+
+  let result = [...props.rows]
+  const q = search.value.trim().toLowerCase()
+  if (q) {
+    result = result.filter((row) =>
+      props.columns.some((col) => getCellDisplayValue(row, col).toLowerCase().includes(q)),
+    )
+  }
+
+  for (const [key, val] of Object.entries(filterValues.value)) {
+    if (!val) continue
+    result = result.filter((row) => {
+      const col = props.columns.find((c) => c.id === key || c.accessorKey === key)
+      const raw = col
+        ? getCellRawValue(row, col)
+        : (row as Record<string, unknown>)[key]
+      return String(raw ?? '').toLowerCase() === val.toLowerCase()
+    })
+  }
+
+  if (sortBy.value && sortDir.value) {
+    const col = props.columns.find((c) => c.id === sortBy.value)
+    if (col) {
+      const dir = sortDir.value === 'asc' ? 1 : -1
+      result.sort((a, b) => {
+        const va = getCellRawValue(a, col)
+        const vb = getCellRawValue(b, col)
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return (va - vb) * dir
+        }
+        return String(va ?? '').localeCompare(String(vb ?? '')) * dir
+      })
+    }
+  }
+
+  return result
+})
+
+const totalCount = computed(() =>
+  props.mode === 'server' ? (props.total ?? props.rows.length) : clientFilteredRows.value.length,
+)
+
+const displayedRows = computed(() => {
+  if (props.mode === 'server') return props.rows
+  const start = (internalPage.value - 1) * props.pageSize
+  return clientFilteredRows.value.slice(start, start + props.pageSize)
+})
+
+const allPageSelected = computed(() => {
+  if (displayedRows.value.length === 0) return false
+  return displayedRows.value.every((row) => selectedIds.value.has(props.getRowId(row)))
+})
+
+const somePageSelected = computed(() => {
+  if (displayedRows.value.length === 0) return false
+  const count = displayedRows.value.filter((row) =>
+    selectedIds.value.has(props.getRowId(row)),
+  ).length
+  return count > 0 && count < displayedRows.value.length
+})
+
+const selectedRowsList = computed(() =>
+  props.rows.filter((row) => selectedIds.value.has(props.getRowId(row))),
+)
+
+const selectedIdsList = computed(() => Array.from(selectedIds.value))
+
+function toggleSelectAll(checked: boolean | 'indeterminate') {
+  const next = new Set(selectedIds.value)
+  if (checked === true) {
+    for (const row of displayedRows.value) {
+      next.add(props.getRowId(row))
+    }
+  } else {
+    for (const row of displayedRows.value) {
+      next.delete(props.getRowId(row))
+    }
+  }
+  selectedIds.value = next
+}
+
+function toggleSelectRow(row: TData, checked: boolean | 'indeterminate') {
+  const id = props.getRowId(row)
+  const next = new Set(selectedIds.value)
+  if (checked === true) {
+    next.add(id)
+  } else {
+    next.delete(id)
+  }
+  selectedIds.value = next
+}
+
+function toggleSort(col: DataTableColumn<TData>) {
+  if (!col.sortable) return
+  if (sortBy.value !== col.id) {
+    sortBy.value = col.id
+    sortDir.value = 'asc'
+  } else if (sortDir.value === 'asc') {
+    sortDir.value = 'desc'
+  } else {
+    sortBy.value = undefined
+    sortDir.value = undefined
+  }
+  internalPage.value = 1
+  emit('update:page', 1)
+  emitQuery()
+}
+
+function onSearchChange(value: string) {
+  search.value = value
+  internalPage.value = 1
+  emit('update:page', 1)
+  emitQuery()
+}
+
+function onFilterChange(key: string, value: string) {
+  filterValues.value = { ...filterValues.value, [key]: value }
+  internalPage.value = 1
+  emit('update:page', 1)
+  emitQuery()
+}
+
+function onResetFilters() {
+  search.value = ''
+  filterValues.value = {}
+  internalPage.value = 1
+  emit('update:page', 1)
+  emitQuery()
+}
+
+function onPageChange(nextPage: number) {
+  internalPage.value = nextPage
+  emit('update:page', nextPage)
+  emitQuery()
+}
+
+function toggleColumn(columnId: string) {
+  const next = new Set(hiddenColumns.value)
+  if (next.has(columnId)) {
+    next.delete(columnId)
+  } else {
+    next.add(columnId)
+  }
+  hiddenColumns.value = next
+}
+
+function clearSelection() {
+  selectedIds.value = new Set()
+}
+</script>
+
+<template>
+  <div :class="cn('space-y-4', props.class)">
+    <DataTableToolbar
+      v-if="showToolbar"
+      :search="search"
+      :search-placeholder="searchPlaceholder"
+      :filters="filters"
+      :filter-values="filterValues"
+      :columns="columnVisibilityOptions"
+      :show-column-toggle="showColumnToggle"
+      @update:search="onSearchChange"
+      @update:filter="onFilterChange"
+      @reset="onResetFilters"
+      @toggle-column="toggleColumn"
+    >
+      <template v-if="$slots['toolbar-actions']" #actions>
+        <slot name="toolbar-actions" />
+      </template>
+    </DataTableToolbar>
+
+    <BulkActions
+      v-if="selectable && bulkActions.length > 0"
+      :selected-rows="selectedRowsList"
+      :selected-ids="selectedIdsList"
+      :actions="bulkActions"
+      @clear="clearSelection"
+    />
+
+    <ErrorState
+      v-if="error"
+      :description="error"
+      @retry="emit('retry')"
+    />
+
+    <LoadingState v-else-if="loading && displayedRows.length === 0" :rows="5" />
+
+    <EmptyState
+      v-else-if="!loading && displayedRows.length === 0"
+      :title="emptyTitle"
+      :description="emptyDescription"
+    >
+      <template v-if="$slots.empty" #actions>
+        <slot name="empty" />
+      </template>
+    </EmptyState>
+
+    <div
+      v-else
+      class="relative overflow-hidden rounded-lg border border-border bg-card shadow-2xs"
+    >
+      <div
+        v-if="loading"
+        class="border-b border-border bg-muted/40 px-4 py-1.5 text-xs text-muted-foreground"
+        role="status"
+      >
+        Updating results...
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead class="border-b border-border bg-muted/50 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th v-if="selectable" scope="col" class="w-10 px-3 py-2.5">
+                <Checkbox
+                  :model-value="
+                    allPageSelected ? true : somePageSelected ? 'indeterminate' : false
+                  "
+                  aria-label="Select all rows on this page"
+                  @update:model-value="toggleSelectAll"
+                />
+              </th>
+              <th
+                v-for="col in visibleColumns"
+                :key="col.id"
+                scope="col"
+                :aria-sort="
+                  sortBy === col.id
+                    ? sortDir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : col.sortable
+                      ? 'none'
+                      : undefined
+                "
+                :class="
+                  cn(
+                    'px-4 py-2.5 whitespace-nowrap',
+                    col.align === 'right' && 'text-right',
+                    col.align === 'center' && 'text-center',
+                    col.widthClass,
+                  )
+                "
+              >
+                <button
+                  v-if="col.sortable"
+                  type="button"
+                  class="inline-flex items-center gap-1 font-medium hover:text-foreground cursor-pointer"
+                  @click="toggleSort(col)"
+                >
+                  <span>{{ col.header }}</span>
+                  <ArrowUp
+                    v-if="sortBy === col.id && sortDir === 'asc'"
+                    class="h-3.5 w-3.5 text-primary"
+                    aria-hidden="true"
+                  />
+                  <ArrowDown
+                    v-else-if="sortBy === col.id && sortDir === 'desc'"
+                    class="h-3.5 w-3.5 text-primary"
+                    aria-hidden="true"
+                  />
+                  <ArrowUpDown v-else class="h-3.5 w-3.5 opacity-50" aria-hidden="true" />
+                </button>
+                <span v-else>{{ col.header }}</span>
+              </th>
+              <th v-if="$slots.actions" scope="col" class="px-4 py-2.5 text-right">
+                Actions
+              </th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-border">
+            <tr
+              v-for="row in displayedRows"
+              :key="getRowId(row)"
+              :data-selected="selectedIds.has(getRowId(row)) ? 'true' : undefined"
+              class="transition-colors hover:bg-muted/40 data-[selected=true]:bg-accent/30"
+            >
+              <td v-if="selectable" class="w-10 px-3 py-2.5">
+                <Checkbox
+                  :model-value="selectedIds.has(getRowId(row))"
+                  :aria-label="`Select row ${getRowId(row)}`"
+                  @update:model-value="toggleSelectRow(row, $event)"
+                />
+              </td>
+
+              <td
+                v-for="col in visibleColumns"
+                :key="col.id"
+                :class="
+                  cn(
+                    'px-4 py-2.5 text-foreground',
+                    col.align === 'right' && 'text-right tabular-nums',
+                    col.align === 'center' && 'text-center',
+                  )
+                "
+              >
+                <slot
+                  :name="`cell-${col.id}`"
+                  :row="row"
+                  :value="getCellRawValue(row, col)"
+                >
+                  {{ getCellDisplayValue(row, col) }}
+                </slot>
+              </td>
+
+              <td v-if="$slots.actions" class="px-4 py-2.5 text-right whitespace-nowrap">
+                <slot name="actions" :row="row" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        v-if="totalCount > 0"
+        class="flex flex-col items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-xs text-muted-foreground sm:flex-row"
+      >
+        <span>
+          Showing
+          {{ Math.min((internalPage - 1) * pageSize + 1, totalCount) }}–{{
+            Math.min(internalPage * pageSize, totalCount)
+          }}
+          of {{ totalCount }}
+        </span>
+
+        <Pagination
+          v-if="totalCount > pageSize"
+          :page="internalPage"
+          :total="totalCount"
+          :items-per-page="pageSize"
+          @update:page="onPageChange"
+        />
+      </div>
+    </div>
+  </div>
+</template>

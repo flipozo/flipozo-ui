@@ -1,0 +1,25 @@
+{
+  "name": "@flipozo/admin-ui-storybook",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build:storybook": "storybook build -o storybook-static",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@flipozo/admin-ui": "workspace:*",
+    "lucide-vue-next": "^1.0.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.3",
+    "@storybook/vue3-vite": "^11.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "storybook": "^11.0.3",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}

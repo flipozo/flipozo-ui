@@ -1,0 +1,57 @@
+@import "./tokens.css";
+@import "./base.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--admin-font-sans);
+  --font-mono: var(--admin-font-mono);
+
+  --color-background: var(--admin-background);
+  --color-foreground: var(--admin-foreground);
+  --color-card: var(--admin-card);
+  --color-card-foreground: var(--admin-card-foreground);
+  --color-popover: var(--admin-popover);
+  --color-popover-foreground: var(--admin-popover-foreground);
+
+  --color-primary: var(--admin-primary);
+  --color-primary-foreground: var(--admin-primary-foreground);
+  --color-secondary: var(--admin-secondary);
+  --color-secondary-foreground: var(--admin-secondary-foreground);
+  --color-muted: var(--admin-muted);
+  --color-muted-foreground: var(--admin-muted-foreground);
+  --color-accent: var(--admin-accent);
+  --color-accent-foreground: var(--admin-accent-foreground);
+
+  --color-destructive: var(--admin-destructive);
+  --color-destructive-foreground: var(--admin-destructive-foreground);
+  --color-success: var(--admin-success);
+  --color-success-foreground: var(--admin-success-foreground);
+  --color-warning: var(--admin-warning);
+  --color-warning-foreground: var(--admin-warning-foreground);
+  --color-info: var(--admin-info);
+  --color-info-foreground: var(--admin-info-foreground);
+
+  --color-border: var(--admin-border);
+  --color-input: var(--admin-input);
+  --color-ring: var(--admin-ring);
+
+  --color-sidebar: var(--admin-sidebar);
+  --color-sidebar-foreground: var(--admin-sidebar-foreground);
+  --color-sidebar-border: var(--admin-sidebar-border);
+  --color-sidebar-accent: var(--admin-sidebar-accent);
+  --color-sidebar-accent-foreground: var(--admin-sidebar-accent-foreground);
+  --color-sidebar-primary: var(--admin-sidebar-primary);
+  --color-sidebar-primary-foreground: var(--admin-sidebar-primary-foreground);
+
+  --color-chart-1: var(--admin-chart-1);
+  --color-chart-2: var(--admin-chart-2);
+  --color-chart-3: var(--admin-chart-3);
+  --color-chart-4: var(--admin-chart-4);
+  --color-chart-5: var(--admin-chart-5);
+
+  --radius-sm: calc(var(--admin-radius) - 0.25rem);
+  --radius-md: calc(var(--admin-radius) - 0.125rem);
+  --radius-lg: var(--admin-radius);
+  --radius-xl: calc(var(--admin-radius) + 0.25rem);
+}
