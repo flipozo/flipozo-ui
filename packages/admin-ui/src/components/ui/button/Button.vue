@@ -2,17 +2,18 @@
 import { computed } from 'vue'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Loader2 } from '@lucide/vue'
+import { Loader } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] text-sm font-medium transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
+  'relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] text-sm font-medium transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer',
   {
     variants: {
       variant: {
         primary: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         secondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-muted/80',
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
+        dashed: 'border border-dashed border-border bg-card text-foreground hover:bg-muted hover:border-foreground/40',
         ghost: 'text-foreground hover:bg-muted',
         destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
         link: 'text-primary underline-offset-4 hover:underline',
@@ -66,13 +67,17 @@ const isButtonElement = computed(() => props.as === 'button')
     :aria-busy="loading ? 'true' : undefined"
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
-    <Loader2 v-if="loading" class="animate-spin" aria-hidden="true" />
-    <kbd
-      v-if="shortcut && !loading"
-      class="inline-flex items-center font-sans text-xs font-medium opacity-70"
-    >
-      {{ shortcut }}
-    </kbd>
-    <slot />
+    <span v-if="loading" class="absolute inset-0 flex items-center justify-center">
+      <Loader class="animate-spin" aria-hidden="true" />
+    </span>
+    <span :class="cn('inline-flex items-center justify-center gap-1.5', loading && 'invisible')">
+      <kbd
+        v-if="shortcut"
+        class="inline-flex items-center font-sans text-xs font-medium opacity-70"
+      >
+        {{ shortcut }}
+      </kbd>
+      <slot />
+    </span>
   </Primitive>
 </template>

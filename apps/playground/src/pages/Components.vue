@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Upload } from '@lucide/vue'
 import {
   Accordion,
   AccordionContent,
@@ -125,6 +126,10 @@ const demoPage = ref(1)
             <Button>Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="outline">Outline</Button>
+            <Button variant="dashed">
+              <Upload aria-hidden="true" />
+              Add Media
+            </Button>
             <Button variant="ghost">Ghost</Button>
             <Button variant="destructive">Destructive</Button>
             <Button variant="link">Link</Button>

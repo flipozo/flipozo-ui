@@ -10,11 +10,8 @@ import {
   Switch,
   Tabs,
   TabsContent,
-  useToast,
   type SettingsNavItem,
 } from '@flipozo/admin-ui'
-
-const toast = useToast()
 
 const activeSection = ref('profile')
 const sections: SettingsNavItem[] = [
@@ -31,15 +28,21 @@ const profile = ref({
 const emailDigest = ref(true)
 const securityAlerts = ref(true)
 
+const saving = ref(false)
+
 function saveProfile() {
-  toast.success('Settings saved', 'Your workspace preferences have been updated.')
+  if (saving.value) return
+  saving.value = true
+  setTimeout(() => {
+    saving.value = false
+  }, 1200)
 }
 </script>
 
 <template>
   <SettingsLayout v-model="activeSection" title="Settings" :items="sections">
     <template #actions>
-      <Button shortcut="⌘S" @click="saveProfile">Save</Button>
+      <Button :loading="saving" @click="saveProfile">Save</Button>
     </template>
 
     <Tabs v-model="activeSection">
