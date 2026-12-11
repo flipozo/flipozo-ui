@@ -9,7 +9,6 @@ import {
   Button,
   useToast,
   type AdminNotification,
-  type BreadcrumbItem,
   type CommandAction,
 } from '@flipozo/admin-ui'
 import { adminConfig, demoUser } from '@/config/admin'
@@ -34,14 +33,6 @@ const notifications = ref<AdminNotification[]>([
     read: true,
   },
 ])
-
-const breadcrumbs = computed<BreadcrumbItem[]>(() => {
-  const items: BreadcrumbItem[] = [{ label: 'Admin', href: '/' }]
-  if (route.path !== '/') {
-    items.push({ label: String(route.meta.title || 'Page') })
-  }
-  return items
-})
 
 const ShellWrapper = defineComponent({
   setup(_, { slots }) {
@@ -92,7 +83,6 @@ const ShellWrapper = defineComponent({
     <ShellWrapper v-else v-slot="{ commandActions, handleLogout, handleReset, markAllRead }">
       <AdminLayout
         :current-path="route.path"
-        :breadcrumbs="breadcrumbs"
         :user="demoUser"
         :notifications="notifications"
         :command-actions="commandActions"
@@ -107,11 +97,11 @@ const ShellWrapper = defineComponent({
             :to="item.href || '/'"
             :aria-current="active ? 'page' : undefined"
             :class="[
-              'flex items-center rounded-lg text-sm font-medium transition-colors select-none',
-              collapsed ? 'w-full justify-center p-2' : 'justify-between gap-2.5 px-2.5 py-2',
+              'flex h-9 items-center overflow-hidden whitespace-nowrap rounded-lg text-sm font-medium transition-colors select-none',
+              collapsed ? 'w-full justify-center px-2' : 'justify-between gap-2.5 px-2.5',
               active
-                ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                ? 'bg-sidebar-accent font-semibold text-foreground'
+                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
             ]"
           >
             <span class="flex min-w-0 items-center gap-2.5">

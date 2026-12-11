@@ -1,29 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Bell, Palette, User } from '@lucide/vue'
+import { Bell, User } from '@lucide/vue'
 import {
   Button,
   FormField,
   FormSection,
   Input,
-  RadioGroup,
-  RadioGroupItem,
   SettingsLayout,
   Switch,
   Tabs,
   TabsContent,
-  useTheme,
   useToast,
   type SettingsNavItem,
 } from '@flipozo/admin-ui'
 
-const theme = useTheme()
 const toast = useToast()
 
 const activeSection = ref('profile')
 const sections: SettingsNavItem[] = [
   { id: 'profile', label: 'Profile', description: 'Display name and email', icon: User },
-  { id: 'appearance', label: 'Appearance', description: 'Theme mode and contrast', icon: Palette },
   { id: 'notifications', label: 'Notifications', description: 'Email and security alerts', icon: Bell },
 ]
 
@@ -65,28 +60,6 @@ function saveProfile() {
               <Input :id="id" v-model="profile.title" />
             </template>
           </FormField>
-        </FormSection>
-      </TabsContent>
-
-      <TabsContent value="appearance" class="mt-0">
-        <FormSection title="Theme Mode" description="Choose light, dark, or system preference.">
-          <RadioGroup
-            :model-value="theme.mode.value"
-            @update:model-value="theme.setTheme($event as 'light' | 'dark' | 'system')"
-          >
-            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-              <RadioGroupItem value="light" />
-              <span>Light</span>
-            </label>
-            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-              <RadioGroupItem value="dark" />
-              <span>Dark</span>
-            </label>
-            <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-              <RadioGroupItem value="system" />
-              <span>System</span>
-            </label>
-          </RadioGroup>
         </FormSection>
       </TabsContent>
 

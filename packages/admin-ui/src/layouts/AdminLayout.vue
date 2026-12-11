@@ -99,7 +99,7 @@ const commandOpen = ref(false)
         <template v-if="noPadding">
           <slot />
         </template>
-        <div v-else class="mx-auto w-full max-w-7xl space-y-6">
+        <div v-else class="w-full space-y-6">
           <slot name="breadcrumbs">
             <Breadcrumbs
               v-if="breadcrumbs.length > 0"

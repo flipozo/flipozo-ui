@@ -5,10 +5,6 @@
     color-scheme: light;
   }
 
-  html.dark {
-    color-scheme: dark;
-  }
-
   body {
     background-color: var(--admin-background);
     color: var(--admin-foreground);

@@ -63,7 +63,6 @@ const FlashBridge = defineComponent({
         <FlashBridge />
         <AdminLayout
             :current-path="currentPath"
-            :breadcrumbs="breadcrumbs"
             :user="user"
             @navigate="(href) => router.visit(href)"
             @logout="router.post('/logout')"

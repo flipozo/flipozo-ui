@@ -11,11 +11,9 @@ import {
   FormField,
   Input,
   PageHeader,
-  useTheme,
   useToast,
 } from '@flipozo/admin-ui'
 
-const theme = useTheme()
 const toast = useToast()
 
 const primaryColor = ref('#253241')
@@ -69,7 +67,6 @@ watch([primaryColor, radius], ([nextColor, nextRadius]) => {
 function resetTokens() {
   primaryColor.value = '#253241'
   radius.value = '0.5rem'
-  theme.setTheme('system')
   if (typeof document !== 'undefined') {
     document.documentElement.style.removeProperty('--admin-primary')
     document.documentElement.style.removeProperty('--admin-ring')
@@ -117,22 +114,6 @@ async function copyTokens() {
           <CardDescription>Changes apply immediately across all components.</CardDescription>
         </CardHeader>
         <CardContent class="space-y-5">
-          <div class="space-y-2">
-            <span class="text-sm font-medium">Mode</span>
-            <div class="flex gap-2">
-              <Button
-                v-for="m in (['light', 'dark', 'system'] as const)"
-                :key="m"
-                size="sm"
-                :variant="theme.mode.value === m ? 'primary' : 'outline'"
-                class="capitalize"
-                @click="theme.setTheme(m)"
-              >
-                {{ m }}
-              </Button>
-            </div>
-          </div>
-
           <FormField label="Primary Color (Hex)">
             <template #default="{ id }">
               <div class="flex items-center gap-2">
@@ -142,7 +123,7 @@ async function copyTokens() {
                   aria-label="Pick primary color"
                   class="h-9 w-11 cursor-pointer rounded border border-border bg-card p-1"
                 />
-                <Input :id="id" v-model="primaryColor" class="max-w-40 font-mono" />
+                <Input :id="id" v-model="primaryColor" class="max-w-40" />
               </div>
             </template>
           </FormField>
@@ -197,7 +178,7 @@ async function copyTokens() {
           <CardDescription>Contrast vs white: {{ contrastWithWhite }}:1</CardDescription>
         </CardHeader>
         <CardContent>
-          <pre class="overflow-x-auto rounded-md border border-border bg-muted p-4 text-xs font-mono text-foreground">{{ cssSnippet }}</pre>
+          <pre class="overflow-x-auto rounded-md border border-border bg-muted p-4 text-xs text-foreground">{{ cssSnippet }}</pre>
         </CardContent>
       </Card>
     </div>

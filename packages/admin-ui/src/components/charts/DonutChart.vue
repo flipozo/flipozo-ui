@@ -20,7 +20,7 @@ const props = withDefaults(
 )
 
 const palette = [
-  'var(--admin-chart-1)',
+  'var(--admin-primary)',
   'var(--admin-chart-2)',
   'var(--admin-chart-3)',
   'var(--admin-chart-4)',

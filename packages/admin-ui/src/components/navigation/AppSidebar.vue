@@ -100,36 +100,33 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
     aria-label="Primary navigation"
     :class="
       cn(
-        'hidden lg:flex lg:flex-col lg:shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200',
+        'hidden lg:flex lg:flex-col lg:shrink-0 overflow-x-hidden border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-in-out will-change-[width]',
         sidebar.collapsed.value ? 'w-16' : 'w-[260px]',
       )
     "
   >
-    <div class="shrink-0 border-b border-sidebar-border/70 px-5 py-3">
-      <Tooltip>
-        <TooltipTrigger>
-          <button
-            type="button"
-            :aria-label="sidebar.collapsed.value ? 'Expand navigation' : 'Collapse navigation'"
-            :class="
-              cn(
-                'flex cursor-pointer items-center gap-2 rounded-lg p-1 text-base font-medium text-sidebar-foreground transition-colors hover:text-sidebar-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                sidebar.collapsed.value ? 'w-full justify-center' : 'w-fit',
-              )
-            "
-            @click="sidebar.toggleCollapsed"
-          >
-            <PanelLeft class="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <span v-if="!sidebar.collapsed.value" class="truncate text-base font-medium">
-              Navigation
-            </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="right">Toggle navigation</TooltipContent>
-      </Tooltip>
+    <div class="shrink-0 border-b border-sidebar-border/70 px-4 py-3">
+      <button
+        type="button"
+        :aria-label="sidebar.collapsed.value ? 'Expand navigation' : 'Collapse navigation'"
+        class="flex h-7 w-full cursor-ew-resize items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-lg px-1.5 text-base font-medium text-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        @click="sidebar.toggleCollapsed"
+      >
+        <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+        <span
+          :class="
+            cn(
+              'truncate text-base font-medium transition-opacity duration-200',
+              sidebar.collapsed.value ? 'w-0 opacity-0' : 'opacity-100',
+            )
+          "
+        >
+          Navigation
+        </span>
+      </button>
     </div>
 
-    <nav class="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+    <nav class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4">
       <div
         v-for="(section, sIdx) in sections"
         :key="section.title || `sec-${sIdx}`"
@@ -141,7 +138,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         />
         <div
           v-else-if="section.title && !sidebar.collapsed.value"
-          class="px-2.5 pt-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground select-none"
+          class="whitespace-nowrap px-2.5 pt-2 pb-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground select-none"
         >
           {{ section.title }}
         </div>
@@ -159,8 +156,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                       cn(
                         'flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors cursor-pointer',
                         isItemActive(item)
-                          ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                          : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                          ? 'bg-sidebar-accent font-semibold text-foreground'
+                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                       )
                     "
                     @click="sidebar.setCollapsed(false); toggleGroup(item.id)"
@@ -179,8 +176,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     cn(
                       'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors cursor-pointer',
                       isItemActive(item)
-                        ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                        ? 'bg-sidebar-accent font-semibold text-foreground'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                     )
                   "
                   @click="toggleGroup(item.id)"
@@ -195,7 +192,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   <ChevronRight
                     :class="
                       cn(
-                        'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
+                        'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
                         isGroupOpen(item) && 'rotate-90',
                       )
                     "
@@ -227,8 +224,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                             cn(
                               'block rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
                               isHrefActive(child.href)
-                                ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                                ? 'bg-sidebar-accent font-semibold text-foreground'
+                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                             )
                           "
                           @click="handleLinkClick(child, $event)"
@@ -262,8 +259,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                         cn(
                           'flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors',
                           isItemActive(item)
-                            ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                            ? 'bg-sidebar-accent font-semibold text-foreground'
+                            : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                           item.disabled && 'pointer-events-none opacity-50',
                         )
                       "
@@ -294,8 +291,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                       cn(
                         'flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors',
                         isItemActive(item)
-                          ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                          : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                          ? 'bg-sidebar-accent font-semibold text-foreground'
+                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                         item.disabled && 'pointer-events-none opacity-50',
                       )
                     "
@@ -368,8 +365,8 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     cn(
                       'flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors',
                       isItemActive(item)
-                        ? 'bg-sidebar-accent font-semibold text-sidebar-primary'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-primary',
+                        ? 'bg-sidebar-accent font-semibold text-foreground'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                       item.disabled && 'pointer-events-none opacity-50',
                     )
                   "

@@ -12,7 +12,6 @@ import type { AdminUiConfig, AdminUser } from '@flipozo/admin-ui'
 export const adminConfig: AdminUiConfig = {
   appName: 'Acme Admin',
   storageKey: 'acme-playground-admin',
-  defaultTheme: 'system',
   locale: 'en-US',
   headerNavigation: [
     { id: 'h-dashboard', label: 'Dashboard', href: '/' },

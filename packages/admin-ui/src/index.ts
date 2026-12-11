@@ -15,7 +15,6 @@ export type {
   CommandAction,
 } from './types/navigation'
 export type {
-  ThemeMode,
   AdminUiConfig,
   ToastVariant,
   ToastMessage,
@@ -35,7 +34,6 @@ export type {
 export { default as AdminUiProvider } from './providers/AdminUiProvider.vue'
 
 export { useAdminUi } from './composables/useAdminUi'
-export { useTheme } from './composables/useTheme'
 export { useSidebar } from './composables/useSidebar'
 export { useToast } from './composables/useToast'
 

@@ -2,16 +2,11 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
-  test('renders dashboard, toggles dark mode, and persists across reload', async ({ page }) => {
+  test('renders dashboard and does not expose dark mode', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
-
-    const toggle = page.getByRole('button', { name: /Switch to dark mode/i })
-    await toggle.click()
-    await expect(page.locator('html')).toHaveClass(/dark/)
-
-    await page.reload()
-    await expect(page.locator('html')).toHaveClass(/dark/)
+    await expect(page.getByRole('button', { name: /Switch to dark mode/i })).toHaveCount(0)
+    await expect(page.locator('html')).not.toHaveClass(/dark/)
   })
 
   test('has no horizontal overflow on 360px mobile viewport and opens mobile drawer', async ({

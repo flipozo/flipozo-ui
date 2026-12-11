@@ -1,52 +1,50 @@
 @import "./tokens.css";
 @import "./base.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme inline {
   --font-sans: var(--admin-font-sans);
-  --font-mono: var(--admin-font-mono);
   --tracking-normal: var(--admin-tracking-normal);
 
+  --color-title: var(--admin-title);
   --color-background: var(--admin-background);
   --color-foreground: var(--admin-foreground);
-  --color-card: var(--admin-card);
-  --color-card-foreground: var(--admin-card-foreground);
-  --color-popover: var(--admin-popover);
-  --color-popover-foreground: var(--admin-popover-foreground);
+  --color-card: var(--admin-surface);
+  --color-card-foreground: var(--admin-foreground);
+  --color-popover: var(--admin-surface);
+  --color-popover-foreground: var(--admin-foreground);
 
   --color-primary: var(--admin-primary);
   --color-primary-hover: var(--admin-primary-hover);
-  --color-primary-foreground: var(--admin-primary-foreground);
-  --color-secondary: var(--admin-secondary);
-  --color-secondary-foreground: var(--admin-secondary-foreground);
+  --color-primary-foreground: var(--admin-surface);
+  --color-secondary: var(--admin-muted);
+  --color-secondary-foreground: var(--admin-foreground);
   --color-muted: var(--admin-muted);
   --color-muted-foreground: var(--admin-muted-foreground);
-  --color-accent: var(--admin-accent);
-  --color-accent-foreground: var(--admin-accent-foreground);
+  --color-accent: var(--admin-muted);
+  --color-accent-foreground: var(--admin-primary);
 
   --color-destructive: var(--admin-destructive);
-  --color-destructive-foreground: var(--admin-destructive-foreground);
+  --color-destructive-foreground: var(--admin-surface);
   --color-success: var(--admin-success);
-  --color-success-foreground: var(--admin-success-foreground);
+  --color-success-foreground: var(--admin-surface);
   --color-warning: var(--admin-warning);
-  --color-warning-foreground: var(--admin-warning-foreground);
+  --color-warning-foreground: var(--admin-surface);
   --color-info: var(--admin-info);
-  --color-info-foreground: var(--admin-info-foreground);
+  --color-info-foreground: var(--admin-surface);
 
   --color-border: var(--admin-border);
-  --color-input: var(--admin-input);
-  --color-ring: var(--admin-ring);
+  --color-input: var(--admin-border);
+  --color-ring: var(--admin-primary);
 
-  --color-sidebar: var(--admin-sidebar);
-  --color-sidebar-foreground: var(--admin-sidebar-foreground);
-  --color-sidebar-border: var(--admin-sidebar-border);
-  --color-sidebar-accent: var(--admin-sidebar-accent);
-  --color-sidebar-accent-foreground: var(--admin-sidebar-accent-foreground);
-  --color-sidebar-primary: var(--admin-sidebar-primary);
-  --color-sidebar-primary-foreground: var(--admin-sidebar-primary-foreground);
+  --color-sidebar: var(--admin-surface);
+  --color-sidebar-foreground: var(--admin-foreground);
+  --color-sidebar-border: var(--admin-border);
+  --color-sidebar-accent: var(--admin-muted);
+  --color-sidebar-accent-foreground: var(--admin-foreground);
+  --color-sidebar-primary: var(--admin-primary);
+  --color-sidebar-primary-foreground: var(--admin-surface);
 
-  --color-chart-1: var(--admin-chart-1);
+  --color-chart-1: var(--admin-primary);
   --color-chart-2: var(--admin-chart-2);
   --color-chart-3: var(--admin-chart-3);
   --color-chart-4: var(--admin-chart-4);

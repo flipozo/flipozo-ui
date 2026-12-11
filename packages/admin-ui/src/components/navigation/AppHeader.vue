@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Bell, ChevronDown, Menu, Moon, Search, Sun } from '@lucide/vue'
+import { Bell, ChevronDown, Menu, Search } from '@lucide/vue'
 import type { AdminNotification, AdminUser, NavItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
 import UserMenu from './UserMenu.vue'
@@ -36,7 +36,7 @@ const emit = defineEmits<{
   markAllNotificationsRead: []
 }>()
 
-const { config, sidebar, theme } = useAdminUi()
+const { config, sidebar } = useAdminUi()
 const unreadCount = computed(() => props.notifications.filter((n) => !n.read).length)
 const centerNav = computed(() =>
   (props.headerNavigation ?? config.value.headerNavigation ?? []).filter(
@@ -141,9 +141,9 @@ function onDropdownLeave(id: string) {
               type="button"
               :class="
                 cn(
-                  'inline-flex items-center gap-1 rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                  'inline-flex items-center gap-1 rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                   isActive(item.href) || hasActiveChild(item) || openDropdownId === item.id
-                    ? 'bg-muted font-semibold text-primary'
+                    ? 'bg-muted font-semibold text-foreground'
                     : 'text-foreground',
                 )
               "
@@ -181,7 +181,7 @@ function onDropdownLeave(id: string) {
               "
             >
               <span
-                :class="isActive(child.href) ? 'font-semibold text-primary' : 'text-foreground'"
+                :class="isActive(child.href) ? 'font-semibold text-foreground' : 'text-foreground'"
               >
                 {{ child.label }}
               </span>
@@ -195,9 +195,9 @@ function onDropdownLeave(id: string) {
             :aria-current="isActive(item.href) ? 'page' : undefined"
             :class="
               cn(
-                'flex items-center rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-primary',
+                'flex items-center rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-foreground',
                 isActive(item.href)
-                  ? 'bg-muted font-semibold text-primary'
+                  ? 'bg-muted font-semibold text-foreground'
                   : 'text-foreground',
               )
             "
@@ -224,18 +224,6 @@ function onDropdownLeave(id: string) {
           Ctrl K
         </kbd>
         <span class="sr-only">Open command palette</span>
-      </button>
-
-      <button
-        type="button"
-        :aria-label="
-          theme.resolvedTheme.value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-        "
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-        @click="theme.toggleTheme"
-      >
-        <Sun v-if="theme.resolvedTheme.value === 'dark'" class="h-4 w-4" aria-hidden="true" />
-        <Moon v-else class="h-4 w-4" aria-hidden="true" />
       </button>
 
       <slot name="notifications">

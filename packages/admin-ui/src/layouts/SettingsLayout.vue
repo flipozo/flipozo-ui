@@ -47,7 +47,7 @@ function selectItem(id: string) {
     >
       <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-border px-5">
         <PanelLeft class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-        <h2 class="text-sm font-semibold text-foreground">{{ title }}</h2>
+        <h2 class="text-sm font-semibold text-title">{{ title }}</h2>
       </div>
 
       <nav class="flex-1 space-y-1 overflow-y-auto p-3">
@@ -158,7 +158,7 @@ function selectItem(id: string) {
             <PanelLeft class="h-4 w-4" aria-hidden="true" />
           </button>
           <div class="min-w-0">
-            <h1 class="truncate text-sm font-semibold text-foreground">
+            <h1 class="truncate text-sm font-semibold text-title">
               {{ activeItem?.label || title }}
             </h1>
             <p v-if="activeItem?.description" class="hidden truncate text-xs text-muted-foreground sm:block">

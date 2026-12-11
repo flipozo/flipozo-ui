@@ -1,47 +1,24 @@
 :root {
   --admin-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --admin-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --admin-tracking-normal: 0.02em;
 
-  --admin-background: #f3f5fa;
+  --admin-title: #000000;
   --admin-foreground: #2f3448;
-  --admin-card: #ffffff;
-  --admin-card-foreground: #2f3448;
-  --admin-popover: #ffffff;
-  --admin-popover-foreground: #2f3448;
+  --admin-muted-foreground: #565865;
+
+  --admin-background: #f3f5fa;
+  --admin-surface: #ffffff;
+  --admin-muted: #f5f6f7;
+  --admin-border: #eaecf0;
 
   --admin-primary: #253241;
   --admin-primary-hover: #1c2732;
-  --admin-primary-foreground: #ffffff;
-  --admin-secondary: #f5f6f7;
-  --admin-secondary-foreground: #2f3448;
-  --admin-muted: #f5f6f7;
-  --admin-muted-foreground: #565865;
-  --admin-accent: #f5f6f7;
-  --admin-accent-foreground: #253241;
 
   --admin-destructive: #b91c1c;
-  --admin-destructive-foreground: #ffffff;
   --admin-success: #166534;
-  --admin-success-foreground: #ffffff;
   --admin-warning: #92400e;
-  --admin-warning-foreground: #ffffff;
   --admin-info: #075985;
-  --admin-info-foreground: #ffffff;
 
-  --admin-border: #eaecf0;
-  --admin-input: #eaecf0;
-  --admin-ring: #253241;
-
-  --admin-sidebar: #ffffff;
-  --admin-sidebar-foreground: #2f3448;
-  --admin-sidebar-border: #eaecf0;
-  --admin-sidebar-accent: #f5f6f7;
-  --admin-sidebar-accent-foreground: #2f3448;
-  --admin-sidebar-primary: #253241;
-  --admin-sidebar-primary-foreground: #ffffff;
-
-  --admin-chart-1: #253241;
   --admin-chart-2: #0ea5e9;
   --admin-chart-3: #10b981;
   --admin-chart-4: #f59e0b;
@@ -51,50 +28,4 @@
   --admin-sidebar-width: 16rem;
   --admin-sidebar-collapsed-width: 4rem;
   --admin-header-height: 4rem;
-}
-
-.dark {
-  --admin-background: #09090b;
-  --admin-foreground: #fafafa;
-  --admin-card: #111114;
-  --admin-card-foreground: #fafafa;
-  --admin-popover: #18181b;
-  --admin-popover-foreground: #fafafa;
-
-  --admin-primary: #818cf8;
-  --admin-primary-hover: #6366f1;
-  --admin-primary-foreground: #09090b;
-  --admin-secondary: #27272a;
-  --admin-secondary-foreground: #fafafa;
-  --admin-muted: #18181b;
-  --admin-muted-foreground: #a1a1aa;
-  --admin-accent: #1e1b4b;
-  --admin-accent-foreground: #c7d2fe;
-
-  --admin-destructive: #ef4444;
-  --admin-destructive-foreground: #09090b;
-  --admin-success: #22c55e;
-  --admin-success-foreground: #09090b;
-  --admin-warning: #f59e0b;
-  --admin-warning-foreground: #09090b;
-  --admin-info: #38bdf8;
-  --admin-info-foreground: #09090b;
-
-  --admin-border: #27272a;
-  --admin-input: #3f3f46;
-  --admin-ring: #818cf8;
-
-  --admin-sidebar: #111114;
-  --admin-sidebar-foreground: #fafafa;
-  --admin-sidebar-border: #27272a;
-  --admin-sidebar-accent: #27272a;
-  --admin-sidebar-accent-foreground: #fafafa;
-  --admin-sidebar-primary: #818cf8;
-  --admin-sidebar-primary-foreground: #09090b;
-
-  --admin-chart-1: #818cf8;
-  --admin-chart-2: #38bdf8;
-  --admin-chart-3: #34d399;
-  --admin-chart-4: #fbbf24;
-  --admin-chart-5: #f472b6;
 }

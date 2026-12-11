@@ -90,7 +90,7 @@ function formatVal(v: number): string {
               :width="bar.w"
               :height="Math.max(bar.h, 2)"
               rx="4"
-              :fill="hoveredIndex === idx ? 'var(--admin-chart-2)' : 'var(--admin-chart-1)'"
+              :fill="hoveredIndex === idx ? 'var(--admin-chart-2)' : 'var(--admin-primary)'"
               class="cursor-pointer transition-colors"
               @mouseenter="hoveredIndex = idx"
               @mouseleave="hoveredIndex = null"

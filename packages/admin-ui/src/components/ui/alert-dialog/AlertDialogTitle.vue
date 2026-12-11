@@ -6,7 +6,7 @@ const props = defineProps<{ class?: string }>()
 </script>
 
 <template>
-  <AlertDialogTitle :class="cn('text-lg font-semibold leading-none', props.class)">
+  <AlertDialogTitle :class="cn('text-lg font-semibold leading-none text-title', props.class)">
     <slot />
   </AlertDialogTitle>
 </template>

@@ -100,11 +100,11 @@ function formatVal(v: number): string {
             stroke-dasharray="3 3"
           />
 
-          <path :d="areaPath" fill="var(--admin-chart-1)" opacity="0.12" />
+          <path :d="areaPath" fill="var(--admin-primary)" opacity="0.12" />
 
           <polyline
             fill="none"
-            stroke="var(--admin-chart-1)"
+            stroke="var(--admin-primary)"
             stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -116,8 +116,8 @@ function formatVal(v: number): string {
               :cx="pt.x"
               :cy="pt.y"
               :r="hoveredIndex === idx ? 5 : 3.5"
-              fill="var(--admin-card)"
-              stroke="var(--admin-chart-1)"
+              fill="var(--admin-surface)"
+              stroke="var(--admin-primary)"
               stroke-width="2"
               class="cursor-pointer transition-all"
               @mouseenter="hoveredIndex = idx"

@@ -6,31 +6,29 @@ import { AdminUiProvider, useAdminUi, type AdminUiConfig } from '../src'
 const makeConfig = (storageKey: string): AdminUiConfig => ({
   appName: 'Test App',
   storageKey,
-  defaultTheme: 'light',
   navigation: [{ id: 'home', label: 'Home', href: '/' }],
 })
 
 describe('AdminUiProvider', () => {
   beforeEach(() => {
     localStorage.clear()
-    document.documentElement.classList.remove('dark')
   })
 
-  it('isolates state per provider instance and persists theme/sidebar', async () => {
+  it('isolates state per provider instance and persists sidebar', async () => {
     let ctxA: ReturnType<typeof useAdminUi> | undefined
     let ctxB: ReturnType<typeof useAdminUi> | undefined
 
     const ProbeA = defineComponent({
       setup() {
         ctxA = useAdminUi()
-        return () => h('div', ctxA!.theme.resolvedTheme.value)
+        return () => h('div', String(ctxA!.sidebar.collapsed.value))
       },
     })
 
     const ProbeB = defineComponent({
       setup() {
         ctxB = useAdminUi()
-        return () => h('div', ctxB!.theme.resolvedTheme.value)
+        return () => h('div', String(ctxB!.sidebar.collapsed.value))
       },
     })
 
@@ -44,13 +42,10 @@ describe('AdminUiProvider', () => {
       slots: { default: () => h(ProbeB) },
     })
 
-    ctxA!.theme.setTheme('dark')
     ctxA!.sidebar.setCollapsed(true)
     ctxA!.toast.success('Saved')
 
-    expect(localStorage.getItem('app-a:theme')).toBe('dark')
     expect(localStorage.getItem('app-a:sidebar-collapsed')).toBe('true')
-    expect(ctxB!.theme.mode.value).toBe('light')
     expect(ctxB!.sidebar.collapsed.value).toBe(false)
     expect(ctxB!.toast.toasts.value.length).toBe(0)
     expect(ctxA!.toast.toasts.value.length).toBe(1)

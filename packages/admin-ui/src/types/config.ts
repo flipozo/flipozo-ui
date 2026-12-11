@@ -1,8 +1,6 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 import type { NavItem } from './navigation'
 
-export type ThemeMode = 'light' | 'dark' | 'system'
-
 export interface AdminUiConfig {
   appName: string
   logoUrl?: string
@@ -10,7 +8,6 @@ export interface AdminUiConfig {
   storageKey: string
   navigation: NavItem[]
   headerNavigation?: NavItem[]
-  defaultTheme?: ThemeMode
   locale?: string
 }
 
@@ -33,12 +30,6 @@ export interface ToastOptions {
 
 export interface AdminUiContext {
   config: ComputedRef<AdminUiConfig>
-  theme: {
-    mode: Ref<ThemeMode>
-    resolvedTheme: ComputedRef<'light' | 'dark'>
-    setTheme: (mode: ThemeMode) => void
-    toggleTheme: () => void
-  }
   sidebar: {
     collapsed: Ref<boolean>
     mobileOpen: Ref<boolean>
