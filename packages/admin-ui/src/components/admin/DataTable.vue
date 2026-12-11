@@ -15,6 +15,13 @@ import ErrorState from './ErrorState.vue'
 import LoadingState from './LoadingState.vue'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Pagination } from '@/components/ui/pagination'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { cn } from '@/lib/cn'
 
 const props = withDefaults(
@@ -26,6 +33,7 @@ const props = withDefaults(
     total?: number
     page?: number
     pageSize?: number
+    pageSizeOptions?: number[]
     loading?: boolean
     error?: string | null
     selectable?: boolean
@@ -42,6 +50,7 @@ const props = withDefaults(
     mode: 'client',
     page: 1,
     pageSize: 10,
+    pageSizeOptions: () => [10, 20, 50, 80, 100, 120, 150],
     loading: false,
     error: null,
     selectable: false,
@@ -58,6 +67,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'query-change': [query: DataTableQueryState]
   'update:page': [page: number]
+  'update:pageSize': [pageSize: number]
   retry: []
 }>()
 
@@ -66,6 +76,7 @@ const filterValues = ref<Record<string, string>>({})
 const sortBy = ref<string | undefined>(undefined)
 const sortDir = ref<SortDirection | undefined>(undefined)
 const internalPage = ref(props.page)
+const internalPageSize = ref(props.pageSize)
 const hiddenColumns = ref<Set<string>>(new Set())
 const selectedIds = ref<Set<string>>(new Set())
 
@@ -76,10 +87,17 @@ watch(
   },
 )
 
+watch(
+  () => props.pageSize,
+  (next) => {
+    internalPageSize.value = next
+  },
+)
+
 function emitQuery() {
   emit('query-change', {
     page: internalPage.value,
-    pageSize: props.pageSize,
+    pageSize: internalPageSize.value,
     search: search.value,
     sortBy: sortBy.value,
     sortDir: sortDir.value,
@@ -109,6 +127,7 @@ const columnVisibilityOptions = computed<ColumnVisibilityOption[]>(() =>
     header: col.header,
     visible: !hiddenColumns.value.has(col.id),
     hideable: col.hideable,
+    sortable: col.sortable,
   })),
 )
 
@@ -156,10 +175,12 @@ const totalCount = computed(() =>
   props.mode === 'server' ? (props.total ?? props.rows.length) : clientFilteredRows.value.length,
 )
 
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / internalPageSize.value)))
+
 const displayedRows = computed(() => {
   if (props.mode === 'server') return props.rows
-  const start = (internalPage.value - 1) * props.pageSize
-  return clientFilteredRows.value.slice(start, start + props.pageSize)
+  const start = (internalPage.value - 1) * internalPageSize.value
+  return clientFilteredRows.value.slice(start, start + internalPageSize.value)
 })
 
 const allPageSelected = computed(() => {
@@ -250,6 +271,19 @@ function onPageChange(nextPage: number) {
   emitQuery()
 }
 
+function onPageSizeChange(nextSize: number) {
+  internalPageSize.value = nextSize
+  internalPage.value = 1
+  emit('update:pageSize', nextSize)
+  emit('update:page', 1)
+  emitQuery()
+}
+
+function sortColumnById(columnId: string) {
+  const col = props.columns.find((c) => c.id === columnId)
+  if (col) toggleSort(col)
+}
+
 function toggleColumn(columnId: string) {
   const next = new Set(hiddenColumns.value)
   if (next.has(columnId)) {
@@ -266,7 +300,7 @@ function clearSelection() {
 </script>
 
 <template>
-  <div :class="cn('space-y-4', props.class)">
+  <div :class="cn('w-full overflow-hidden rounded-lg border border-border bg-card', props.class)">
     <DataTableToolbar
       v-if="showToolbar"
       :search="search"
@@ -275,46 +309,48 @@ function clearSelection() {
       :filter-values="filterValues"
       :columns="columnVisibilityOptions"
       :show-column-toggle="showColumnToggle"
+      :sort-by="sortBy"
+      :sort-dir="sortDir"
       @update:search="onSearchChange"
       @update:filter="onFilterChange"
       @reset="onResetFilters"
       @toggle-column="toggleColumn"
+      @sort-column="sortColumnById"
     >
       <template v-if="$slots['toolbar-actions']" #actions>
         <slot name="toolbar-actions" />
       </template>
     </DataTableToolbar>
 
-    <BulkActions
-      v-if="selectable && bulkActions.length > 0"
-      :selected-rows="selectedRowsList"
-      :selected-ids="selectedIdsList"
-      :actions="bulkActions"
-      @clear="clearSelection"
-    />
-
-    <ErrorState
-      v-if="error"
-      :description="error"
-      @retry="emit('retry')"
-    />
-
-    <LoadingState v-else-if="loading && displayedRows.length === 0" :rows="5" />
-
-    <EmptyState
-      v-else-if="!loading && displayedRows.length === 0"
-      :title="emptyTitle"
-      :description="emptyDescription"
-    >
-      <template v-if="$slots.empty" #actions>
-        <slot name="empty" />
-      </template>
-    </EmptyState>
-
     <div
-      v-else
-      class="relative overflow-hidden rounded-lg border border-border bg-card"
+      v-if="selectable && bulkActions.length > 0 && selectedIdsList.length > 0"
+      class="border-b border-border px-4 py-2.5"
     >
+      <BulkActions
+        :selected-rows="selectedRowsList"
+        :selected-ids="selectedIdsList"
+        :actions="bulkActions"
+        @clear="clearSelection"
+      />
+    </div>
+
+    <div v-if="error" class="p-4">
+      <ErrorState :description="error" @retry="emit('retry')" />
+    </div>
+
+    <div v-else-if="loading && displayedRows.length === 0" class="p-4">
+      <LoadingState :rows="5" />
+    </div>
+
+    <div v-else-if="!loading && displayedRows.length === 0" class="p-6">
+      <EmptyState :title="emptyTitle" :description="emptyDescription">
+        <template v-if="$slots.empty" #actions>
+          <slot name="empty" />
+        </template>
+      </EmptyState>
+    </div>
+
+    <div v-else class="relative">
       <div
         v-if="loading"
         class="border-b border-border bg-muted/40 px-4 py-1.5 text-xs text-muted-foreground"
@@ -325,9 +361,9 @@ function clearSelection() {
 
       <div class="w-full overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b border-border bg-muted/50 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <thead class="border-y border-border bg-[#f9fafb] text-sm font-medium text-foreground">
             <tr>
-              <th v-if="selectable" scope="col" class="w-10 px-3 py-2.5">
+              <th v-if="selectable" scope="col" class="w-10 px-4 py-2">
                 <Checkbox
                   :model-value="
                     allPageSelected ? true : somePageSelected ? 'indeterminate' : false
@@ -351,7 +387,7 @@ function clearSelection() {
                 "
                 :class="
                   cn(
-                    'px-4 py-2.5 whitespace-nowrap',
+                    'h-9 px-4 py-2 whitespace-nowrap font-medium',
                     col.align === 'right' && 'text-right',
                     col.align === 'center' && 'text-center',
                     col.widthClass,
@@ -392,7 +428,7 @@ function clearSelection() {
               :data-selected="selectedIds.has(getRowId(row)) ? 'true' : undefined"
               class="transition-colors hover:bg-muted/40 data-[selected=true]:bg-accent/30"
             >
-              <td v-if="selectable" class="w-10 px-3 py-2.5">
+              <td v-if="selectable" class="w-10 px-4 py-3">
                 <Checkbox
                   :model-value="selectedIds.has(getRowId(row))"
                   :aria-label="`Select row ${getRowId(row)}`"
@@ -405,7 +441,7 @@ function clearSelection() {
                 :key="col.id"
                 :class="
                   cn(
-                    'px-4 py-2.5 text-foreground',
+                    'px-4 py-3 text-foreground',
                     col.align === 'right' && 'text-right tabular-nums',
                     col.align === 'center' && 'text-center',
                   )
@@ -430,21 +466,40 @@ function clearSelection() {
 
       <div
         v-if="totalCount > 0"
-        class="flex flex-col items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-xs text-muted-foreground sm:flex-row"
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-sm text-muted-foreground"
       >
-        <span>
-          Showing
-          {{ Math.min((internalPage - 1) * pageSize + 1, totalCount) }}–{{
-            Math.min(internalPage * pageSize, totalCount)
-          }}
-          of {{ totalCount }}
-        </span>
+        <div class="flex flex-wrap items-center gap-3">
+          <span>Page {{ internalPage }} of {{ totalPages }}</span>
+
+          <Select
+            :model-value="String(internalPageSize)"
+            @update:model-value="onPageSizeChange(Number($event))"
+          >
+            <SelectTrigger
+              aria-label="Rows per page"
+              class="h-8 w-[108px] rounded-lg border-border bg-[#fafafa] px-2.5 text-sm text-foreground"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent class="rounded-lg p-1">
+              <SelectItem
+                v-for="size in pageSizeOptions"
+                :key="size"
+                :value="String(size)"
+                class="rounded-md text-sm"
+              >
+                {{ size }} / page
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <span>Total {{ totalCount }}</span>
+        </div>
 
         <Pagination
-          v-if="totalCount > pageSize"
           :page="internalPage"
           :total="totalCount"
-          :items-per-page="pageSize"
+          :items-per-page="internalPageSize"
           @update:page="onPageChange"
         />
       </div>

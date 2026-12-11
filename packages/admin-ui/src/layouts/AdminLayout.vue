@@ -93,7 +93,7 @@ const commandOpen = ref(false)
         :class="
           noPadding
             ? 'flex min-w-0 flex-1 flex-col overflow-hidden bg-background'
-            : 'min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 lg:pt-8 lg:pb-16'
+            : 'min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:px-8 lg:pt-8 lg:pb-16 [scrollbar-gutter:stable]'
         "
       >
         <template v-if="noPadding">

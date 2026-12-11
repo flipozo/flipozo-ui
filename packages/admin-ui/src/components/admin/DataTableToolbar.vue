@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Columns3 } from '@lucide/vue'
+import { computed, ref } from 'vue'
+import { ArrowUpDown, Columns3, Search, X } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
-import FilterBar from './FilterBar.vue'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,15 +13,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/cn'
 
 export interface ColumnVisibilityOption {
   id: string
   header: string
   visible: boolean
   hideable?: boolean
+  sortable?: boolean
 }
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     search?: string
     searchPlaceholder?: string
@@ -27,9 +31,12 @@ withDefaults(
     filterValues?: Record<string, string>
     columns?: ColumnVisibilityOption[]
     showColumnToggle?: boolean
+    sortBy?: string
+    sortDir?: 'asc' | 'desc'
   }>(),
   {
     search: '',
+    searchPlaceholder: 'Search...',
     filters: () => [],
     filterValues: () => ({}),
     columns: () => [],
@@ -42,46 +49,195 @@ const emit = defineEmits<{
   'update:filter': [key: string, value: string]
   reset: []
   toggleColumn: [columnId: string]
+  sortColumn: [columnId: string]
 }>()
+
+const searchOpen = ref(false)
+const advancedOpen = ref(false)
+
+const primaryFilter = computed(() => props.filters[0])
+const extraFilters = computed(() => props.filters.slice(1))
+const sortableColumns = computed(() => props.columns.filter((c) => c.sortable))
+
+const hasActiveFilters = computed(
+  () =>
+    Boolean(props.search?.trim()) ||
+    Object.values(props.filterValues || {}).some((v) => Boolean(v)),
+)
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <FilterBar
-      :search="search"
-      :search-placeholder="searchPlaceholder"
-      :filters="filters"
-      :filter-values="filterValues"
-      @update:search="emit('update:search', $event)"
-      @update:filter="(k, v) => emit('update:filter', k, v)"
-      @reset="emit('reset')"
-    />
-
-    <div class="flex items-center gap-2 shrink-0">
-      <slot name="actions" />
-
-      <DropdownMenu v-if="showColumnToggle && columns.some((c) => c.hideable !== false)">
-        <DropdownMenuTrigger>
-          <Button variant="outline" size="sm">
-            <Columns3 class="h-3.5 w-3.5" aria-hidden="true" />
-            Columns
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" class="w-48">
-          <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            v-for="col in columns.filter((c) => c.hideable !== false)"
-            :key="col.id"
-            @select="emit('toggleColumn', col.id)"
+  <div class="w-full px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-1">
+        <template v-if="primaryFilter">
+          <button
+            type="button"
+            :class="
+              cn(
+                'h-8 rounded-lg px-3 text-[13px] font-medium leading-5 transition-colors cursor-pointer',
+                !(filterValues[primaryFilter.key] || '')
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+              )
+            "
+            @click="emit('update:filter', primaryFilter.key, '')"
           >
-            <span class="flex w-full items-center justify-between">
-              <span>{{ col.header }}</span>
-              <span class="text-xs text-primary">{{ col.visible ? '✓' : '' }}</span>
-            </span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            All
+          </button>
+          <button
+            v-for="opt in primaryFilter.options"
+            :key="opt.value"
+            type="button"
+            :class="
+              cn(
+                'h-8 rounded-lg px-3 text-[13px] font-medium leading-5 transition-colors cursor-pointer',
+                filterValues[primaryFilter.key] === opt.value
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+              )
+            "
+            @click="emit('update:filter', primaryFilter.key, opt.value)"
+          >
+            {{ opt.label }}
+          </button>
+        </template>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground select-none">
+          <Switch v-model="advancedOpen" aria-label="Advanced Filter" />
+          <span class="hidden sm:inline">Advanced Filter</span>
+        </label>
+
+        <slot name="actions" />
+
+        <div class="flex items-center gap-2">
+          <Button
+            v-if="!searchOpen && !search"
+            variant="outline"
+            size="icon"
+            class="h-9 w-9 text-muted-foreground"
+            aria-label="Toggle search"
+            @click="searchOpen = true"
+          >
+            <Search class="h-4 w-4" aria-hidden="true" />
+          </Button>
+
+          <DropdownMenu v-if="showColumnToggle && columns.some((c) => c.hideable !== false)">
+            <DropdownMenuTrigger>
+              <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Toggle columns">
+                <Columns3 class="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-48">
+              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                v-for="col in columns.filter((c) => c.hideable !== false)"
+                :key="col.id"
+                @select="emit('toggleColumn', col.id)"
+              >
+                <span class="flex w-full items-center justify-between">
+                  <span>{{ col.header }}</span>
+                  <span class="text-xs text-foreground">{{ col.visible ? '✓' : '' }}</span>
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu v-if="sortableColumns.length > 0">
+            <DropdownMenuTrigger>
+              <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Sort rows">
+                <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" class="w-48">
+              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                v-for="col in sortableColumns"
+                :key="col.id"
+                @select="emit('sortColumn', col.id)"
+              >
+                <span class="flex w-full items-center justify-between">
+                  <span>{{ col.header }}</span>
+                  <span v-if="sortBy === col.id" class="text-xs text-muted-foreground uppercase">
+                    {{ sortDir }}
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+    </div>
+
+    <div
+      :class="
+        cn(
+          'grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out',
+          searchOpen || search ? 'mt-3 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none',
+        )
+      "
+    >
+      <div class="overflow-hidden">
+        <div class="flex items-center gap-3 p-0.5">
+          <div class="relative flex-1">
+            <Search
+              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              :model-value="search"
+              :placeholder="searchPlaceholder"
+              aria-label="Search table"
+              :tabindex="searchOpen || search ? 0 : -1"
+              class="h-9 w-full rounded-lg pl-9 text-sm"
+              @update:model-value="emit('update:search', String($event))"
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="Close search"
+            :tabindex="searchOpen || search ? 0 : -1"
+            class="shrink-0 px-1 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground cursor-pointer"
+            @click="searchOpen = false; emit('update:search', '')"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="advancedOpen && (extraFilters.length > 0 || hasActiveFilters)"
+      class="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3"
+    >
+      <select
+        v-for="filter in extraFilters"
+        :key="filter.key"
+        :aria-label="filter.label"
+        :value="filterValues[filter.key] ?? ''"
+        class="h-8 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        @change="emit('update:filter', filter.key, ($event.target as HTMLSelectElement).value)"
+      >
+        <option value="">All {{ filter.label }}</option>
+        <option v-for="opt in filter.options" :key="opt.value" :value="opt.value">
+          {{ opt.label }}
+        </option>
+      </select>
+
+      <Button
+        v-if="hasActiveFilters"
+        variant="ghost"
+        size="sm"
+        class="h-8 px-2 text-xs text-muted-foreground"
+        @click="emit('reset')"
+      >
+        <X class="h-3.5 w-3.5" aria-hidden="true" />
+        Reset filters
+      </Button>
     </div>
   </div>
 </template>

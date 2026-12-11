@@ -92,6 +92,7 @@ describe('Core & Admin Components', () => {
 
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
 
+    await wrapper.find('button[aria-label="Toggle search"]').trigger('click')
     const searchInput = wrapper.find('input[aria-label="Search table"]')
     await searchInput.setValue('Alice')
     expect(wrapper.findAll('tbody tr')).toHaveLength(1)
@@ -114,6 +115,7 @@ describe('Core & Admin Components', () => {
     })
 
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+    await wrapper.find('button[aria-label="Toggle search"]').trigger('click')
     const searchInput = wrapper.find('input[aria-label="Search table"]')
     await searchInput.setValue('bob')
 

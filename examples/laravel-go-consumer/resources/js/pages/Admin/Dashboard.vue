@@ -31,7 +31,7 @@ const statusDistribution = computed<ChartDatum[]>(() => [
             <PageHeader :title="title">
                 <template #actions>
                     <Link href="/admin/users">
-                        <Button size="sm">Manage Users</Button>
+                        <Button>Manage Users</Button>
                     </Link>
                 </template>
             </PageHeader>

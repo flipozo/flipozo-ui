@@ -56,7 +56,7 @@ function submit() {
             <PageHeader :title="isEdit ? 'Edit User' : 'Create User'">
                 <template #actions>
                     <Link href="/admin/users">
-                        <Button variant="outline" size="sm">Back to Users</Button>
+                        <Button variant="outline">Back to Users</Button>
                     </Link>
                 </template>
             </PageHeader>

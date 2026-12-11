@@ -93,11 +93,11 @@ async function copyTokens() {
   <div class="space-y-6">
     <PageHeader title="Theme Lab">
       <template #actions>
-        <Button variant="outline" size="sm" @click="resetTokens">
+        <Button variant="outline" @click="resetTokens">
           <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
           Reset
         </Button>
-        <Button size="sm" @click="copyTokens">
+        <Button @click="copyTokens">
           <Copy class="h-3.5 w-3.5" aria-hidden="true" />
           Copy CSS
         </Button>

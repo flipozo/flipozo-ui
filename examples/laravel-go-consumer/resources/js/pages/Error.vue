@@ -18,7 +18,7 @@ defineProps<{
         >
             <template #actions>
                 <Link href="/">
-                    <Button variant="outline" size="sm">Return Home</Button>
+                    <Button variant="outline">Return Home</Button>
                 </Link>
             </template>
         </ErrorState>

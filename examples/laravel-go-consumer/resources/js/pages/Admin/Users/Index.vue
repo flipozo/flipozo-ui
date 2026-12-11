@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Pencil, Trash2 } from '@lucide/vue';
 import {
     Button,
     ConfirmDialog,
@@ -111,10 +111,7 @@ function confirmDelete() {
             <PageHeader title="Users">
                 <template #actions>
                     <Link href="/admin/users/create">
-                        <Button size="sm">
-                            <Plus class="h-4 w-4" aria-hidden="true" />
-                            Add User
-                        </Button>
+                        <Button>Add User</Button>
                     </Link>
                 </template>
             </PageHeader>

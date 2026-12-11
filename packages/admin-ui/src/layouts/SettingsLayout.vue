@@ -172,7 +172,7 @@ function selectItem(id: string) {
         </div>
       </div>
 
-      <div class="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+      <div class="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 [scrollbar-gutter:stable]">
         <div class="mx-auto w-full max-w-4xl space-y-6">
           <slot />
         </div>

@@ -54,7 +54,10 @@ async function handleLogin() {
           <Input
             :id="id"
             v-model="email"
+            name="email"
             type="email"
+            autocomplete="username"
+            spellcheck="false"
             :invalid="invalid"
             :aria-describedby="describedBy"
           />
@@ -66,7 +69,9 @@ async function handleLogin() {
           <Input
             :id="id"
             v-model="password"
+            name="password"
             type="password"
+            autocomplete="current-password"
             :invalid="invalid"
             :aria-describedby="describedBy"
           />

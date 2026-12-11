@@ -27,7 +27,10 @@ function submit() {
                     <Input
                         :id="id"
                         v-model="form.email"
+                        name="email"
                         type="email"
+                        autocomplete="username"
+                        spellcheck="false"
                         :invalid="invalid"
                         :aria-describedby="describedBy"
                         placeholder="admin@example.com"
@@ -40,7 +43,9 @@ function submit() {
                     <Input
                         :id="id"
                         v-model="form.password"
+                        name="password"
                         type="password"
+                        autocomplete="current-password"
                         :invalid="invalid"
                         :aria-describedby="describedBy"
                     />

@@ -119,7 +119,7 @@ const ShellWrapper = defineComponent({
         </template>
 
         <template #header-actions>
-          <Button variant="outline" size="sm" @click="handleReset">
+          <Button variant="outline" @click="handleReset">
             <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
             <span class="hidden sm:inline">Reset Demo</span>
           </Button>

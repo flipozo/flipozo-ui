@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Pencil, Plus } from '@lucide/vue'
+import { ChevronDown, Pencil } from '@lucide/vue'
 import {
   Button,
   DataTable,
@@ -10,6 +10,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   FormField,
   Input,
   PageHeader,
@@ -26,6 +30,26 @@ import {
 } from '@flipozo/admin-ui'
 import { mockApi } from '@/services/mock-api'
 import type { DemoProductRecord } from '@/mocks/data'
+
+const moreActionsOpen = ref(false)
+const moreActionsOpenedByHover = ref(false)
+let moreActionsTimer: ReturnType<typeof setTimeout> | null = null
+
+function openMoreActions() {
+  if (moreActionsTimer) {
+    clearTimeout(moreActionsTimer)
+    moreActionsTimer = null
+  }
+  moreActionsOpenedByHover.value = true
+  moreActionsOpen.value = true
+}
+
+function closeMoreActions() {
+  if (moreActionsTimer) clearTimeout(moreActionsTimer)
+  moreActionsTimer = setTimeout(() => {
+    moreActionsOpen.value = false
+  }, 120)
+}
 
 const toast = useToast()
 const products = ref<DemoProductRecord[]>([])
@@ -123,10 +147,48 @@ onMounted(loadProducts)
   <div class="space-y-6">
     <PageHeader title="Products">
       <template #actions>
-        <Button size="sm" @click="openCreate">
-          <Plus class="h-4 w-4" aria-hidden="true" />
-          Add Product
-        </Button>
+        <DropdownMenu v-model:open="moreActionsOpen" :modal="false">
+          <DropdownMenuTrigger>
+            <Button
+              variant="outline"
+              class="hover:bg-[#f5f6f7]"
+              @mouseenter="openMoreActions"
+              @mouseleave="closeMoreActions"
+              @keydown="moreActionsOpenedByHover = false"
+            >
+              More actions
+              <ChevronDown
+                :class="[
+                  'h-4 w-4 text-muted-foreground transition-transform duration-200',
+                  moreActionsOpen && 'rotate-180',
+                ]"
+                aria-hidden="true"
+              />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            :side-offset="4"
+            class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
+            @mouseenter="openMoreActions"
+            @mouseleave="closeMoreActions"
+            @close-auto-focus="(e: Event) => { if (moreActionsOpenedByHover) e.preventDefault() }"
+          >
+            <DropdownMenuItem
+              class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+              @select="moreActionsOpen = false; loadProducts()"
+            >
+              Refresh list
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+              @select="moreActionsOpen = false; toast.info('Export queued', 'Products CSV is being prepared.')"
+            >
+              Export CSV
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Button @click="openCreate">Add Product</Button>
       </template>
     </PageHeader>
 

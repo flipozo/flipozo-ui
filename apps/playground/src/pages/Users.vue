@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Pencil, Plus, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import {
   Button,
   ConfirmDialog,
@@ -107,10 +107,7 @@ onMounted(loadUsers)
   <div class="space-y-6">
     <PageHeader title="Users">
       <template #actions>
-        <Button size="sm" @click="router.push('/users/new')">
-          <Plus class="h-4 w-4" aria-hidden="true" />
-          New User
-        </Button>
+        <Button @click="router.push('/users/new')">New User</Button>
       </template>
     </PageHeader>
 

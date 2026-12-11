@@ -37,10 +37,10 @@ const emit = defineEmits<{
     :class="cn('flex items-center justify-center', props.class)"
     @update:page="emit('update:page', $event)"
   >
-    <PaginationList v-slot="{ items }" class="flex items-center gap-1">
+    <PaginationList v-slot="{ items }" class="flex items-center gap-1.5">
       <PaginationPrev
         aria-label="Previous page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
         <ChevronLeft class="h-4 w-4" aria-hidden="true" />
       </PaginationPrev>
@@ -49,7 +49,7 @@ const emit = defineEmits<{
         <PaginationListItem
           v-if="item.type === 'page'"
           :value="item.value"
-          class="inline-flex h-8 min-w-8 items-center justify-center rounded-md border border-border bg-card px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground cursor-pointer"
+          class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground cursor-pointer"
         >
           {{ item.value }}
         </PaginationListItem>
@@ -63,7 +63,7 @@ const emit = defineEmits<{
 
       <PaginationNext
         aria-label="Next page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
         <ChevronRight class="h-4 w-4" aria-hidden="true" />
       </PaginationNext>

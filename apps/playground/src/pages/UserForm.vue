@@ -85,7 +85,7 @@ async function handleSubmit() {
   <div class="space-y-6">
     <PageHeader :title="isEdit ? 'Edit User' : 'Create User'">
       <template #actions>
-        <Button variant="outline" size="sm" @click="router.push('/users')">Back to Users</Button>
+        <Button variant="outline" @click="router.push('/users')">Back to Users</Button>
       </template>
     </PageHeader>
 

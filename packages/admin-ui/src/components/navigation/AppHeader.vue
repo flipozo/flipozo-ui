@@ -64,6 +64,7 @@ function handleLinkClick(href: string | undefined, event: MouseEvent) {
 }
 
 const openDropdownId = ref<string | null>(null)
+const dropdownOpenedByHover = ref(false)
 let dropdownCloseTimer: ReturnType<typeof setTimeout> | null = null
 
 function onDropdownEnter(id: string) {
@@ -71,6 +72,7 @@ function onDropdownEnter(id: string) {
     clearTimeout(dropdownCloseTimer)
     dropdownCloseTimer = null
   }
+  dropdownOpenedByHover.value = true
   openDropdownId.value = id
 }
 
@@ -149,6 +151,7 @@ function onDropdownLeave(id: string) {
               "
               @mouseenter="onDropdownEnter(item.id)"
               @mouseleave="onDropdownLeave(item.id)"
+              @keydown="dropdownOpenedByHover = false"
             >
               <span>{{ item.label }}</span>
               <ChevronDown
@@ -168,6 +171,7 @@ function onDropdownLeave(id: string) {
             class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
             @mouseenter="onDropdownEnter(item.id)"
             @mouseleave="onDropdownLeave(item.id)"
+            @close-auto-focus="(e: Event) => { if (dropdownOpenedByHover) e.preventDefault() }"
           >
             <DropdownMenuItem
               v-for="child in item.children"

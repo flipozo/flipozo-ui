@@ -39,6 +39,7 @@ import {
   LoadingState,
   NumberField,
   PageHeader,
+  Pagination,
   PinInput,
   Progress,
   Rating,
@@ -108,6 +109,7 @@ const frameworkOptions = [
   { value: 'go', label: 'Laravel Go' },
   { value: 'inertia', label: 'Inertia.js' },
 ]
+const demoPage = ref(1)
 </script>
 
 <template>
@@ -354,5 +356,13 @@ const frameworkOptions = [
         <CardContent><LoadingState :rows="3" /></CardContent>
       </Card>
     </div>
+
+    <Card>
+      <CardHeader><CardTitle>Pagination</CardTitle></CardHeader>
+      <CardContent class="flex flex-wrap items-center justify-between gap-4">
+        <span class="text-xs text-muted-foreground">Page {{ demoPage }} of 9 (Total 84)</span>
+        <Pagination v-model:page="demoPage" :total="84" :items-per-page="10" />
+      </CardContent>
+    </Card>
   </div>
 </template>

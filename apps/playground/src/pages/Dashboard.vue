@@ -71,7 +71,7 @@ onMounted(async () => {
   <div class="space-y-6">
     <PageHeader title="Dashboard">
       <template #actions>
-        <Button as="a" href="/users/new" size="sm">Invite User</Button>
+        <Button as="a" href="/users/new">Invite User</Button>
       </template>
     </PageHeader>
 
