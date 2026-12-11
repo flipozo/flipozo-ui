@@ -39,7 +39,7 @@ const emit = defineEmits<{
     :disabled="disabled"
     :class="
       cn(
-        'flex h-9 w-full items-center overflow-hidden rounded-md border border-input bg-card text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',
+        'inline-flex h-9 w-36 items-center overflow-hidden rounded-lg border border-border bg-card text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',
         disabled && 'opacity-50',
         props.class,
       )
@@ -48,14 +48,14 @@ const emit = defineEmits<{
   >
     <NumberFieldDecrement
       aria-label="Decrease value"
-      class="flex h-full items-center justify-center border-r border-border px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+      class="flex h-full w-10 shrink-0 items-center justify-center border-r border-border bg-[#f9fafb] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
     >
       <Minus class="h-3.5 w-3.5" aria-hidden="true" />
     </NumberFieldDecrement>
-    <NumberFieldInput class="w-full bg-transparent px-3 text-center tabular-nums focus:outline-none" />
+    <NumberFieldInput class="h-full w-full min-w-0 bg-card px-2 text-center text-sm font-medium tabular-nums text-foreground focus:outline-none" />
     <NumberFieldIncrement
       aria-label="Increase value"
-      class="flex h-full items-center justify-center border-l border-border px-2.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+      class="flex h-full w-10 shrink-0 items-center justify-center border-l border-border bg-[#f9fafb] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
     >
       <Plus class="h-3.5 w-3.5" aria-hidden="true" />
     </NumberFieldIncrement>

@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<RadioGroupItemProps>(), {
     :disabled="disabled"
     :class="
       cn(
-        'aspect-square h-4 w-4 rounded-full border border-input bg-card text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary cursor-pointer',
+        'inline-flex aspect-square h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-card p-0 text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary cursor-pointer',
         props.class,
       )
     "

@@ -43,6 +43,8 @@ import {
   Pagination,
   PinInput,
   Progress,
+  RadioGroup,
+  RadioGroupItem,
   Rating,
   Select,
   SelectContent,
@@ -72,6 +74,7 @@ const textVal = ref('Editable value')
 const notesVal = ref('')
 const checked = ref(true)
 const switched = ref(false)
+const radioVal = ref('standard')
 const sliderVal = ref([40])
 const selectVal = ref('admin')
 const comboVal = ref('vue')
@@ -237,6 +240,23 @@ const demoPage = ref(1)
               <Switch v-model="switched" />
               <span>Switch</span>
             </label>
+          </div>
+          <div class="space-y-2">
+            <span class="block text-sm font-medium text-foreground">Radio Group</span>
+            <RadioGroup v-model="radioVal" class="flex flex-wrap gap-5">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <RadioGroupItem value="standard" />
+                <span>Standard</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <RadioGroupItem value="express" />
+                <span>Express</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-not-allowed opacity-60">
+                <RadioGroupItem value="disabled" disabled />
+                <span>Disabled</span>
+              </label>
+            </RadioGroup>
           </div>
           <Slider v-model="sliderVal" />
         </CardContent>
