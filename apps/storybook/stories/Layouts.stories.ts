@@ -28,7 +28,6 @@ export const AdminShell: StoryObj = {
       <AdminUiProvider :config="config">
         <AdminLayout
           current-path="/admin"
-          :breadcrumbs="[{ label: 'Admin', href: '/admin' }, { label: 'Dashboard' }]"
           :user="user"
         >
           <PageHeader title="Dashboard" description="Shared AdminLayout shell." />

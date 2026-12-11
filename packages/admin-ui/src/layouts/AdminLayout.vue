@@ -3,20 +3,17 @@ import { ref } from 'vue'
 import type {
   AdminNotification,
   AdminUser,
-  BreadcrumbItem,
   CommandAction,
   NavItem,
 } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
 import AppSidebar from '@/components/navigation/AppSidebar.vue'
 import AppHeader from '@/components/navigation/AppHeader.vue'
-import Breadcrumbs from '@/components/navigation/Breadcrumbs.vue'
 import CommandPalette from '@/components/navigation/CommandPalette.vue'
 
 withDefaults(
   defineProps<{
     currentPath?: string
-    breadcrumbs?: BreadcrumbItem[]
     user?: AdminUser
     notifications?: AdminNotification[]
     commandActions?: CommandAction[]
@@ -26,7 +23,6 @@ withDefaults(
   }>(),
   {
     currentPath: '/',
-    breadcrumbs: () => [],
     notifications: () => [],
     commandActions: () => [],
     showCommandPalette: true,
@@ -100,18 +96,6 @@ const commandOpen = ref(false)
           <slot />
         </template>
         <div v-else class="w-full space-y-6">
-          <slot name="breadcrumbs">
-            <Breadcrumbs
-              v-if="breadcrumbs.length > 0"
-              :items="breadcrumbs"
-              @navigate="(href, ev) => emit('navigate', href, ev)"
-            >
-              <template v-if="$slots['breadcrumb-link']" #link="{ item }">
-                <slot name="breadcrumb-link" :item="item" />
-              </template>
-            </Breadcrumbs>
-          </slot>
-
           <slot />
         </div>
       </main>
