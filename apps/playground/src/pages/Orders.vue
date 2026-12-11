@@ -85,10 +85,7 @@ onMounted(() => fetchOrders(lastQuery))
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      title="Orders"
-      description="Server-mode DataTable demo with request sequencing and detail drawer."
-    />
+    <PageHeader title="Orders" />
 
     <DataTable
       :rows="rows"

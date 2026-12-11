@@ -112,10 +112,7 @@ const frameworkOptions = [
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      title="Component Catalog"
-      description="Interactive showcase of @flipozo/admin-ui primitives and admin patterns."
-    />
+    <PageHeader title="Component Catalog" />
 
     <div class="grid gap-6 lg:grid-cols-2">
       <Card>

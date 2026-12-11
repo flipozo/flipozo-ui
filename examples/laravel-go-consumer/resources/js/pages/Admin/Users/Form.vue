@@ -53,10 +53,7 @@ function submit() {
         ]"
     >
         <div class="space-y-6">
-            <PageHeader
-                :title="isEdit ? 'Edit User' : 'Create User'"
-                description="Validated by Laravel Go validation structs."
-            >
+            <PageHeader :title="isEdit ? 'Edit User' : 'Create User'">
                 <template #actions>
                     <Link href="/admin/users">
                         <Button variant="outline" size="sm">Back to Users</Button>

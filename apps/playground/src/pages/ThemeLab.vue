@@ -91,10 +91,7 @@ async function copyTokens() {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      title="Theme Lab"
-      description="Customize semantic CSS tokens live, verify WCAG AA contrast, and copy CSS overrides."
-    >
+    <PageHeader title="Theme Lab">
       <template #actions>
         <Button variant="outline" size="sm" @click="resetTokens">
           <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />

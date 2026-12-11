@@ -29,7 +29,7 @@ withDefaults(
           {{ appName.slice(0, 2).toUpperCase() }}
         </div>
         <span class="text-sm font-medium text-muted-foreground">{{ appName }}</span>
-        <h1 v-if="title" class="text-2xl font-semibold text-title">
+        <h1 v-if="title" class="text-xl font-semibold text-title">
           {{ title }}
         </h1>
         <p v-if="description" class="text-sm text-muted-foreground">

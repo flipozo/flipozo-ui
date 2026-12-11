@@ -83,10 +83,7 @@ async function handleSubmit() {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      :title="isEdit ? 'Edit User' : 'Create User'"
-      description="Tip: enter an @blocked.example email to test simulated server validation errors."
-    >
+    <PageHeader :title="isEdit ? 'Edit User' : 'Create User'">
       <template #actions>
         <Button variant="outline" size="sm" @click="router.push('/users')">Back to Users</Button>
       </template>

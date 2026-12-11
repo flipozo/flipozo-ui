@@ -121,7 +121,7 @@ onMounted(loadProducts)
 
 <template>
   <div class="space-y-6">
-    <PageHeader title="Products" description="Catalog SKUs, pricing, and inventory status.">
+    <PageHeader title="Products">
       <template #actions>
         <Button size="sm" @click="openCreate">
           <Plus class="h-4 w-4" aria-hidden="true" />

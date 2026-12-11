@@ -28,7 +28,7 @@ const statusDistribution = computed<ChartDatum[]>(() => [
 <template>
     <AdminShell :breadcrumbs="[{ label: 'Admin', href: '/admin' }, { label: 'Dashboard' }]">
         <div class="space-y-6">
-            <PageHeader :title="title" description="Live metrics from your Laravel Go SQLite database.">
+            <PageHeader :title="title">
                 <template #actions>
                     <Link href="/admin/users">
                         <Button size="sm">Manage Users</Button>

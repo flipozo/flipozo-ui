@@ -69,10 +69,7 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <PageHeader
-      title="Dashboard"
-      description="Overview of workspace metrics, revenue trends, and recent orders."
-    >
+    <PageHeader title="Dashboard">
       <template #actions>
         <Button as="a" href="/users/new" size="sm">Invite User</Button>
       </template>

@@ -108,7 +108,7 @@ function confirmDelete() {
 <template>
     <AdminShell :breadcrumbs="[{ label: 'Admin', href: '/admin' }, { label: 'Users' }]">
         <div class="space-y-6">
-            <PageHeader title="Users" description="Manage user accounts, roles, and permissions.">
+            <PageHeader title="Users">
                 <template #actions>
                     <Link href="/admin/users/create">
                         <Button size="sm">
