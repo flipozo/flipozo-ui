@@ -126,7 +126,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
       </button>
     </div>
 
-    <nav class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4">
+    <nav class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
       <div
         v-for="(section, sIdx) in sections"
         :key="section.title || `sec-${sIdx}`"
@@ -338,7 +338,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         <span class="text-sm font-semibold text-sidebar-foreground">Navigation</span>
       </div>
 
-      <nav aria-label="Mobile navigation" class="flex-1 space-y-4 overflow-y-auto p-3">
+      <nav aria-label="Mobile navigation" class="flex-1 space-y-4 overflow-y-auto p-3 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
         <div
           v-for="(section, sIdx) in sections"
           :key="section.title || `m-sec-${sIdx}`"

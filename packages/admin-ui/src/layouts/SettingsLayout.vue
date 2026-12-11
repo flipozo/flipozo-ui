@@ -50,7 +50,7 @@ function selectItem(id: string) {
         <h2 class="text-sm font-semibold text-title">{{ title }}</h2>
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav class="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
         <button
           v-for="item in items"
           :key="item.id"
@@ -110,7 +110,7 @@ function selectItem(id: string) {
           <PanelLeft class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <span class="text-sm font-semibold">{{ title }}</span>
         </div>
-        <nav class="flex-1 space-y-1 overflow-y-auto p-3">
+        <nav class="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
           <button
             v-for="item in items"
             :key="item.id"

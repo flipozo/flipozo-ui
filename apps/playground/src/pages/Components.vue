@@ -53,11 +53,13 @@ import {
   SelectValue,
   Separator,
   Slider,
+  SortableList,
   StatusBadge,
   Stepper,
   Switch,
   TagGroup,
   TagsInput,
+  TextEditor,
   Textarea,
   TimeField,
   Toggle,
@@ -114,6 +116,13 @@ const frameworkOptions = [
   { value: 'inertia', label: 'Inertia.js' },
 ]
 const demoPage = ref(1)
+const sortableItems = ref([
+  { id: 's1', label: 'Hero Banner', description: 'Top homepage showcase' },
+  { id: 's2', label: 'Featured Products', description: '4-column product grid' },
+  { id: 's3', label: 'Customer Reviews', description: 'Verified buyer testimonials' },
+  { id: 's4', label: 'Newsletter Signup', description: 'Footer subscription block' },
+])
+const editorHtml = ref('<p>This email footer will be used for all emails sent from your store.</p>')
 </script>
 
 <template>
@@ -387,6 +396,20 @@ const demoPage = ref(1)
       <CardContent class="flex flex-wrap items-center justify-between gap-4">
         <span class="text-xs text-muted-foreground">Page {{ demoPage }} of 9 (Total 84)</span>
         <Pagination v-model:page="demoPage" :total="84" :items-per-page="10" />
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader><CardTitle>Draggable List</CardTitle></CardHeader>
+      <CardContent>
+        <SortableList v-model="sortableItems" />
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader><CardTitle>Text Editor</CardTitle></CardHeader>
+      <CardContent>
+        <TextEditor v-model="editorHtml" placeholder="Write rich text..." />
       </CardContent>
     </Card>
   </div>
