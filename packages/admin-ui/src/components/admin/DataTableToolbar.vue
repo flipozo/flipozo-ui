@@ -3,16 +3,11 @@ import { computed, ref } from 'vue'
 import { ArrowUpDown, Columns3, Search, X } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/cn'
 
 export interface ColumnVisibilityOption {
@@ -50,7 +45,19 @@ const emit = defineEmits<{
   reset: []
   toggleColumn: [columnId: string]
   sortColumn: [columnId: string]
+  setSort: [columnId: string, dir: 'asc' | 'desc']
 }>()
+
+function onSelectSortColumn(columnId: string) {
+  if (!columnId) return
+  emit('setSort', columnId, props.sortDir ?? 'asc')
+}
+
+function onSelectSortDir(dir: 'asc' | 'desc') {
+  const targetCol = props.sortBy || sortableColumns.value[0]?.id
+  if (!targetCol) return
+  emit('setSort', targetCol, dir)
+}
 
 const searchOpen = ref(false)
 const advancedOpen = ref(false)
@@ -58,6 +65,7 @@ const advancedOpen = ref(false)
 const primaryFilter = computed(() => props.filters[0])
 const extraFilters = computed(() => props.filters.slice(1))
 const sortableColumns = computed(() => props.columns.filter((c) => c.sortable))
+const hideableColumns = computed(() => props.columns.filter((c) => c.hideable !== false))
 
 const hasActiveFilters = computed(
   () =>
@@ -124,51 +132,90 @@ const hasActiveFilters = computed(
             <Search class="h-4 w-4" aria-hidden="true" />
           </Button>
 
-          <DropdownMenu v-if="showColumnToggle && columns.some((c) => c.hideable !== false)">
-            <DropdownMenuTrigger>
+          <Popover v-if="showColumnToggle && hideableColumns.length > 0">
+            <PopoverTrigger>
               <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Toggle columns">
                 <Columns3 class="h-4 w-4" aria-hidden="true" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="w-48">
-              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                v-for="col in columns.filter((c) => c.hideable !== false)"
-                :key="col.id"
-                @select="emit('toggleColumn', col.id)"
-              >
-                <span class="flex w-full items-center justify-between">
+            </PopoverTrigger>
+            <PopoverContent align="end" class="w-56 p-4">
+              <p class="text-sm font-semibold text-title">Columns</p>
+              <div class="mt-3 space-y-2.5">
+                <label
+                  v-for="col in hideableColumns"
+                  :key="col.id"
+                  :for="`toggle-col-${col.id}`"
+                  class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+                >
+                  <Checkbox
+                    :id="`toggle-col-${col.id}`"
+                    :model-value="col.visible"
+                    @update:model-value="emit('toggleColumn', col.id)"
+                  />
                   <span>{{ col.header }}</span>
-                  <span class="text-xs text-foreground">{{ col.visible ? '✓' : '' }}</span>
-                </span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </label>
+              </div>
+            </PopoverContent>
+          </Popover>
 
-          <DropdownMenu v-if="sortableColumns.length > 0">
-            <DropdownMenuTrigger>
+          <Popover v-if="sortableColumns.length > 0">
+            <PopoverTrigger>
               <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Sort rows">
                 <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="w-48">
-              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                v-for="col in sortableColumns"
-                :key="col.id"
-                @select="emit('sortColumn', col.id)"
+            </PopoverTrigger>
+            <PopoverContent align="end" class="w-56 p-4">
+              <p class="text-sm font-semibold text-title">Sort By</p>
+              <RadioGroup
+                :model-value="sortBy"
+                class="mt-3 gap-2.5"
+                @update:model-value="onSelectSortColumn"
               >
-                <span class="flex w-full items-center justify-between">
+                <label
+                  v-for="col in sortableColumns"
+                  :key="col.id"
+                  :for="`sort-col-${col.id}`"
+                  class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+                >
+                  <RadioGroupItem :id="`sort-col-${col.id}`" :value="col.id" />
                   <span>{{ col.header }}</span>
-                  <span v-if="sortBy === col.id" class="text-xs text-muted-foreground uppercase">
-                    {{ sortDir }}
-                  </span>
-                </span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                </label>
+              </RadioGroup>
+
+              <div class="my-3.5 border-t border-border" />
+
+              <div class="inline-flex w-full overflow-hidden rounded-lg border border-border bg-card">
+                <button
+                  type="button"
+                  :class="
+                    cn(
+                      'flex-1 cursor-pointer py-1.5 text-xs font-medium transition-colors',
+                      (sortDir ?? 'asc') === 'asc'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-muted',
+                    )
+                  "
+                  @click="onSelectSortDir('asc')"
+                >
+                  Ascending
+                </button>
+                <button
+                  type="button"
+                  :class="
+                    cn(
+                      'flex-1 cursor-pointer border-l border-border py-1.5 text-xs font-medium transition-colors',
+                      sortDir === 'desc'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-muted',
+                    )
+                  "
+                  @click="onSelectSortDir('desc')"
+                >
+                  Descending
+                </button>
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </div>

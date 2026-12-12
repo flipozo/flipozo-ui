@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="TData">
 import { computed, ref, watch } from 'vue'
-import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
 import type {
   BulkActionItem,
   DataTableColumn,
@@ -297,6 +296,14 @@ function sortColumnById(columnId: string) {
   if (col) toggleSort(col)
 }
 
+function setSort(columnId: string, dir: 'asc' | 'desc') {
+  sortBy.value = columnId
+  sortDir.value = dir
+  internalPage.value = 1
+  emit('update:page', 1)
+  emitQuery()
+}
+
 function toggleColumn(columnId: string) {
   const next = new Set(hiddenColumns.value)
   if (next.has(columnId)) {
@@ -329,6 +336,7 @@ function clearSelection() {
       @reset="onResetFilters"
       @toggle-column="toggleColumn"
       @sort-column="sortColumnById"
+      @set-sort="setSort"
     >
       <template v-if="$slots['toolbar-actions']" #actions>
         <slot name="toolbar-actions" />
@@ -353,14 +361,6 @@ function clearSelection() {
 
     <div v-else-if="loading && displayedRows.length === 0" class="p-4">
       <LoadingState :rows="5" />
-    </div>
-
-    <div v-else-if="!loading && displayedRows.length === 0" class="p-6">
-      <EmptyState :title="emptyTitle" :description="emptyDescription">
-        <template v-if="$slots.empty" #actions>
-          <slot name="empty" />
-        </template>
-      </EmptyState>
     </div>
 
     <div v-else class="relative">
@@ -410,21 +410,10 @@ function clearSelection() {
                 <button
                   v-if="col.sortable"
                   type="button"
-                  class="inline-flex items-center gap-1 font-medium hover:text-foreground cursor-pointer"
+                  class="inline-flex items-center font-medium hover:text-foreground cursor-pointer"
                   @click="toggleSort(col)"
                 >
                   <span>{{ col.header }}</span>
-                  <ArrowUp
-                    v-if="sortBy === col.id && sortDir === 'asc'"
-                    class="h-3.5 w-3.5 text-primary"
-                    aria-hidden="true"
-                  />
-                  <ArrowDown
-                    v-else-if="sortBy === col.id && sortDir === 'desc'"
-                    class="h-3.5 w-3.5 text-primary"
-                    aria-hidden="true"
-                  />
-                  <ArrowUpDown v-else class="h-3.5 w-3.5 opacity-50" aria-hidden="true" />
                 </button>
                 <span v-else>{{ col.header }}</span>
               </th>
@@ -435,7 +424,20 @@ function clearSelection() {
           </thead>
 
           <tbody class="divide-y divide-border">
+            <tr v-if="displayedRows.length === 0">
+              <td
+                :colspan="visibleColumns.length + (selectable ? 1 : 0) + ($slots.actions ? 1 : 0)"
+                class="p-6"
+              >
+                <EmptyState :title="emptyTitle" :description="emptyDescription">
+                  <template v-if="$slots.empty" #actions>
+                    <slot name="empty" />
+                  </template>
+                </EmptyState>
+              </td>
+            </tr>
             <tr
+              v-else
               v-for="row in displayedRows"
               :key="getRowId(row)"
               :data-selected="selectedIds.has(getRowId(row)) ? 'true' : undefined"
