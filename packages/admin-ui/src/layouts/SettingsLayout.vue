@@ -43,14 +43,16 @@ function selectItem(id: string) {
     <!-- Desktop Secondary Settings Sidebar -->
     <aside
       aria-label="Settings sections"
-      class="hidden h-full w-72 shrink-0 flex-col border-r border-border bg-card select-none md:flex"
+      class="hidden h-full w-[260px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground select-none md:flex"
     >
-      <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-border px-5">
-        <PanelLeft class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-        <h2 class="text-sm font-semibold text-title">{{ title }}</h2>
+      <div class="shrink-0 border-b border-sidebar-border/70 px-4 py-3">
+        <div class="flex h-7 items-center gap-2.5 px-1.5 text-foreground">
+          <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+          <h2 class="text-base font-medium">{{ title }}</h2>
+        </div>
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
+      <nav class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
         <button
           v-for="item in items"
           :key="item.id"
@@ -58,21 +60,21 @@ function selectItem(id: string) {
           :aria-current="modelValue === item.id ? 'page' : undefined"
           :class="
             cn(
-              'group flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-xs transition-colors',
+              'group flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
               modelValue === item.id
-                ? 'bg-muted font-medium text-foreground'
-                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                ? 'bg-sidebar-accent font-semibold text-foreground'
+                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
             )
           "
           @click="selectItem(item.id)"
         >
-          <div class="flex min-w-0 items-start gap-2.5">
+          <div class="flex min-w-0 items-center gap-2.5">
             <component
               :is="item.icon"
               v-if="item.icon"
               :class="
                 cn(
-                  'mt-0.5 h-4 w-4 shrink-0 transition-colors',
+                  'h-4 w-4 shrink-0 transition-colors',
                   modelValue === item.id
                     ? 'text-foreground'
                     : 'text-muted-foreground group-hover:text-foreground',
@@ -81,14 +83,8 @@ function selectItem(id: string) {
               aria-hidden="true"
             />
             <div class="min-w-0 flex-1">
-              <span class="block truncate font-medium leading-tight text-foreground">
+              <span class="block truncate leading-tight">
                 {{ item.label }}
-              </span>
-              <span
-                v-if="item.description"
-                class="mt-0.5 block truncate text-[11px] font-normal leading-tight text-muted-foreground"
-              >
-                {{ item.description }}
               </span>
             </div>
           </div>
@@ -103,39 +99,35 @@ function selectItem(id: string) {
 
     <!-- Mobile Secondary Settings Drawer -->
     <Sheet v-model:open="mobileOpen">
-      <SheetContent side="left" class="w-72 bg-card p-0 text-foreground">
+      <SheetContent side="left" class="w-[260px] bg-sidebar p-0 text-sidebar-foreground">
         <SheetTitle class="sr-only">{{ title }}</SheetTitle>
         <SheetDescription class="sr-only">Settings navigation sections</SheetDescription>
-        <div class="flex h-14 items-center gap-2 border-b border-border px-4">
-          <PanelLeft class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-          <span class="text-sm font-semibold">{{ title }}</span>
+        <div class="border-b border-sidebar-border/70 px-4 py-3">
+          <div class="flex h-7 items-center gap-2.5 px-1.5 text-foreground">
+            <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span class="text-base font-medium">{{ title }}</span>
+          </div>
         </div>
-        <nav class="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-width:thin] [scrollbar-color:#cfd4dc_transparent]">
+        <nav class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
           <button
             v-for="item in items"
             :key="item.id"
             type="button"
             :class="
               cn(
-                'flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-xs transition-colors',
+                'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
                 modelValue === item.id
-                  ? 'bg-muted font-medium text-foreground'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  ? 'bg-sidebar-accent font-semibold text-foreground'
+                  : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
               )
             "
             @click="selectItem(item.id)"
           >
-            <div class="flex min-w-0 items-start gap-2.5">
-              <component :is="item.icon" v-if="item.icon" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div class="flex min-w-0 items-center gap-2.5">
+              <component :is="item.icon" v-if="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
               <div class="min-w-0 flex-1">
-                <span class="block truncate font-medium leading-tight text-foreground">
+                <span class="block truncate leading-tight">
                   {{ item.label }}
-                </span>
-                <span
-                  v-if="item.description"
-                  class="mt-0.5 block truncate text-[11px] text-muted-foreground"
-                >
-                  {{ item.description }}
                 </span>
               </div>
             </div>
@@ -147,7 +139,7 @@ function selectItem(id: string) {
 
     <!-- Right Workspace with Sub-header Topbar -->
     <div class="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background">
-      <div class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 sm:px-6">
+      <div class="flex min-h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 sm:px-6">
         <div class="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -161,9 +153,6 @@ function selectItem(id: string) {
             <h1 class="truncate text-sm font-semibold text-title">
               {{ activeItem?.label || title }}
             </h1>
-            <p v-if="activeItem?.description" class="hidden truncate text-xs text-muted-foreground sm:block">
-              {{ activeItem.description }}
-            </p>
           </div>
         </div>
 

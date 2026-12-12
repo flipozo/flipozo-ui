@@ -155,7 +155,7 @@ async function handleSubmit() {
 
         <div class="flex items-center justify-end gap-2 pt-2">
           <Button variant="outline" @click="router.push('/users')">Cancel</Button>
-          <Button type="submit" :loading="saving">
+          <Button type="submit" :shortcut="isEdit ? '⌘S' : undefined" :loading="saving">
             {{ isEdit ? 'Save Changes' : 'Create User' }}
           </Button>
         </div>

@@ -42,7 +42,7 @@ function saveProfile() {
 <template>
   <SettingsLayout v-model="activeSection" title="Settings" :items="sections">
     <template #actions>
-      <Button :loading="saving" @click="saveProfile">Save</Button>
+      <Button shortcut="⌘S" :loading="saving" @click="saveProfile">Save</Button>
     </template>
 
     <Tabs v-model="activeSection">

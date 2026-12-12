@@ -269,7 +269,7 @@ onMounted(loadProducts)
 
         <DialogFooter>
           <Button variant="outline" @click="dialogOpen = false">Cancel</Button>
-          <Button :loading="saving" @click="saveProduct">Save Product</Button>
+          <Button shortcut="⌘S" :loading="saving" @click="saveProduct">Save Product</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import VisSingleContainer from '@unovis/vue/containers/single-container'
+import VisDonut from '@unovis/vue/components/donut'
+import VisTooltip from '@unovis/vue/components/tooltip'
+import { Donut } from '@unovis/ts/components/donut'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/formatters'
@@ -20,35 +24,33 @@ const props = withDefaults(
 )
 
 const palette = [
-  'var(--admin-primary)',
-  'var(--admin-chart-2)',
-  'var(--admin-chart-3)',
-  'var(--admin-chart-4)',
-  'var(--admin-chart-5)',
+  'var(--vis-color0)',
+  'var(--vis-color1)',
+  'var(--vis-color2)',
+  'var(--vis-color3)',
+  'var(--vis-color4)',
 ]
 
 const total = computed(() => props.data.reduce((acc, item) => acc + item.value, 0))
 
-const radius = 56
-const circumference = 2 * Math.PI * radius
-
 const segments = computed(() => {
   if (total.value <= 0) return []
-  let offset = 0
-  return props.data.map((item, idx) => {
-    const ratio = item.value / total.value
-    const length = ratio * circumference
-    const seg = {
-      ...item,
-      color: palette[idx % palette.length]!,
-      dashArray: `${length} ${circumference - length}`,
-      dashOffset: -offset,
-      percent: Math.round(ratio * 100),
-    }
-    offset += length
-    return seg
-  })
+  return props.data.map((item, idx) => ({
+    ...item,
+    color: palette[idx % palette.length]!,
+    percent: Math.round((item.value / total.value) * 100),
+  }))
 })
+
+const value = (d: ChartDatum) => d.value
+const color = (_d: ChartDatum, i: number) => palette[i % palette.length]!
+
+const tooltipTriggers = {
+  [Donut.selectors.segment]: (d: { data: ChartDatum }) => {
+    const pct = total.value > 0 ? Math.round((d.data.value / total.value) * 100) : 0
+    return `<div style="font-size:12px;line-height:1.4"><strong>${d.data.label}</strong>: ${formatNumber(d.data.value, props.locale)} (${pct}%)</div>`
+  },
+}
 </script>
 
 <template>
@@ -68,32 +70,18 @@ const segments = computed(() => {
       </div>
 
       <div v-else class="flex flex-col items-center gap-5 sm:flex-row">
-        <div class="relative flex h-40 w-40 shrink-0 items-center justify-center">
-          <svg
-            viewBox="0 0 140 140"
-            class="h-40 w-40 -rotate-90"
-            role="img"
-            :aria-label="title || 'Donut chart'"
-          >
-            <circle
-              v-for="seg in segments"
-              :key="seg.label"
-              cx="70"
-              cy="70"
-              :r="radius"
-              fill="transparent"
-              :stroke="seg.color"
-              stroke-width="18"
-              :stroke-dasharray="seg.dashArray"
-              :stroke-dashoffset="seg.dashOffset"
+        <div class="relative h-40 w-40 shrink-0" role="img" :aria-label="title || 'Donut chart'">
+          <VisSingleContainer :data="data" :height="160">
+            <VisDonut
+              :value="value"
+              :color="color"
+              :arc-width="20"
+              :pad-angle="0.02"
+              :central-label="formatNumber(total, locale)"
+              central-sub-label="Total"
             />
-          </svg>
-          <div class="absolute text-center">
-            <p class="text-lg font-semibold tabular-nums text-foreground">
-              {{ formatNumber(total, locale) }}
-            </p>
-            <p class="text-[11px] text-muted-foreground">Total</p>
-          </div>
+            <VisTooltip :triggers="tooltipTriggers" />
+          </VisSingleContainer>
         </div>
 
         <ul class="w-full space-y-2 text-sm">
@@ -119,14 +107,14 @@ const segments = computed(() => {
           <caption>{{ title || 'Donut chart data' }}</caption>
           <thead>
             <tr>
-              <th>Category</th>
+              <th>Label</th>
               <th>Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in data" :key="item.label">
-              <td>{{ item.label }}</td>
-              <td>{{ formatNumber(item.value, locale) }}</td>
+            <tr v-for="d in data" :key="d.label">
+              <td>{{ d.label }}</td>
+              <td>{{ formatNumber(d.value, locale) }}</td>
             </tr>
           </tbody>
         </table>

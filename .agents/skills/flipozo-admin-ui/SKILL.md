@@ -60,7 +60,8 @@ In GitHub Packages consumers, configure `.npmrc` (with `NODE_AUTH_TOKEN` in env)
   - Sidebar active/hover classes: `text-foreground` (`#2f3448`) on `bg-sidebar-accent` (`#f0f0f1`); inactive: `text-muted-foreground` (`#565865`). Toggle button uses `cursor-ew-resize` with no tooltip.
 - `<PageHeader :title="...">`:
   - Uses `text-xl font-semibold text-title` (`20px`), no subtitle `description` by default.
-  - Page-level `<Button>` actions use default `md` size (`36px` min-height). Avoid adding icons or shortcut badges to `<Button>` unless specifically asked by the user (e.g., use a plain `Save` button for saving settings).
+  - Page-level `<Button>` actions use default `md` size (`36px` min-height). Avoid adding icons to `<Button>` unless specifically asked by the user.
+  - **Save / Update buttons**: Always use `shortcut="⌘S"` with `:loading="saving"` (e.g., `<Button shortcut="⌘S" :loading="saving">Save</Button>`).
   - Header/page `More actions` dropdowns open on hover (`@mouseenter`/`@mouseleave` with `120ms` close delay), `:modal="false"`, and `@close-auto-focus` prevented when opened by hover.
 
 ## DataTable & Forms

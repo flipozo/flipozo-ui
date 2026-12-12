@@ -33,6 +33,7 @@ import {
   ErrorState,
   FileUpload,
   FormField,
+  GettingStarted,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -43,6 +44,7 @@ import {
   Pagination,
   PinInput,
   Progress,
+  RecentActivities,
   RadioGroup,
   RadioGroupItem,
   Rating,
@@ -68,6 +70,8 @@ import {
   Tree,
   useToast,
   type UploadedFileItem,
+  type GettingStartedItem,
+  type RecentActivityItem,
 } from '@flipozo/admin-ui'
 
 const toast = useToast()
@@ -123,6 +127,44 @@ const sortableItems = ref([
   { id: 's4', label: 'Newsletter Signup', description: 'Footer subscription block' },
 ])
 const editorHtml = ref('<p>This email footer will be used for all emails sent from your store.</p>')
+const gettingStartedItems = ref<GettingStartedItem[]>([
+  { id: 'pages', label: 'Setup Pages', completed: false },
+  { id: 'store-details', label: 'Add Details to Store', completed: true },
+  { id: 'first-product', label: 'Add Your First Product', completed: true },
+  { id: 'payments', label: 'Setup Payment Methods', completed: true },
+  { id: 'bricks', label: 'Install Bricks Addon', completed: true },
+])
+function toggleGettingStartedItem(id: string) {
+  const item = gettingStartedItems.value.find((entry) => entry.id === id)
+  if (item) {
+    item.completed = !item.completed
+  }
+}
+const recentActivities: RecentActivityItem[] = [
+  {
+    id: 'c-act-1',
+    title: 'Order status updated',
+    timestamp: 'October 24, 2026 12:21 pm',
+    description: 'Order status has been updated from on-hold to processing',
+    actor: 'By Abhishek',
+    period: 'today',
+  },
+  {
+    id: 'c-act-2',
+    title: 'Order status updated',
+    timestamp: 'October 24, 2026 12:21 pm',
+    description: 'Order status has been updated from processing to completed',
+    actor: 'By Abhishek',
+    period: 'today',
+  },
+  {
+    id: 'c-act-3',
+    title: 'Order Created',
+    timestamp: 'October 24, 2026 12:21 pm',
+    actor: 'By Elena Vance',
+    period: 'yesterday',
+  },
+]
 </script>
 
 <template>
@@ -410,6 +452,21 @@ const editorHtml = ref('<p>This email footer will be used for all emails sent fr
       <CardHeader><CardTitle>Text Editor</CardTitle></CardHeader>
       <CardContent>
         <TextEditor v-model="editorHtml" placeholder="Write rich text..." />
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader><CardTitle>Getting Started &amp; Recent Activities</CardTitle></CardHeader>
+      <CardContent class="max-w-sm space-y-5">
+        <GettingStarted
+          :items="gettingStartedItems"
+          @toggle="toggleGettingStartedItem"
+        />
+        <div class="border-t border-dashed border-border" />
+        <RecentActivities
+          subtitle="6 new activities"
+          :items="recentActivities"
+        />
       </CardContent>
     </Card>
   </div>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import VisXYContainer from '@unovis/vue/containers/xy-container'
+import VisAxis from '@unovis/vue/components/axis'
+import VisGroupedBar from '@unovis/vue/components/grouped-bar'
+import VisTooltip from '@unovis/vue/components/tooltip'
+import { GroupedBar } from '@unovis/ts/components/grouped-bar'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/formatters'
@@ -23,32 +27,24 @@ const props = withDefaults(
   },
 )
 
-const hoveredIndex = ref<number | null>(null)
-
-const width = 560
-const chartHeight = 180
-const padX = 28
-const padY = 16
-
-const maxVal = computed(() => Math.max(...props.data.map((d) => d.value), 1))
-
-const bars = computed(() => {
-  if (props.data.length === 0) return []
-  const innerW = width - padX * 2
-  const innerH = chartHeight - padY * 2
-  const step = innerW / props.data.length
-  const barW = Math.min(36, step * 0.62)
-
-  return props.data.map((d, i) => {
-    const h = (d.value / maxVal.value) * innerH
-    const x = padX + i * step + (step - barW) / 2
-    const y = padY + innerH - h
-    return { ...d, x, y, w: barW, h }
-  })
-})
+const x = (_d: ChartDatum, i: number) => i
+const y = (d: ChartDatum) => d.value
 
 function formatVal(v: number): string {
   return `${props.valuePrefix}${formatNumber(v, props.locale)}`
+}
+
+function tickFormatX(i: number): string {
+  return props.data[Math.round(i)]?.label ?? ''
+}
+
+function tickFormatY(v: number): string {
+  return formatVal(v)
+}
+
+const tooltipTriggers = {
+  [GroupedBar.selectors.bar]: (d: ChartDatum) =>
+    `<div style="font-size:12px;line-height:1.4"><strong>${d.label}</strong>: ${formatVal(d.value)}</div>`,
 }
 </script>
 
@@ -69,53 +65,19 @@ function formatVal(v: number): string {
         No chart data available.
       </div>
 
-      <div v-else>
-        <svg
-          :viewBox="`0 0 ${width} ${chartHeight + 24}`"
-          class="w-full overflow-visible"
-          role="img"
-          :aria-label="title || 'Bar chart'"
-        >
-          <line
-            :x1="padX"
-            :x2="width - padX"
-            :y1="chartHeight - padY"
-            :y2="chartHeight - padY"
-            stroke="var(--admin-border)"
+      <div v-else class="relative" role="img" :aria-label="title || 'Bar chart'">
+        <VisXYContainer :data="data" :height="height">
+          <VisGroupedBar
+            :x="x"
+            :y="y"
+            color="var(--vis-color0)"
+            :rounded-corners="4"
+            :bar-padding="0.2"
           />
-          <g v-for="(bar, idx) in bars" :key="bar.label">
-            <rect
-              :x="bar.x"
-              :y="bar.y"
-              :width="bar.w"
-              :height="Math.max(bar.h, 2)"
-              rx="4"
-              :fill="hoveredIndex === idx ? 'var(--admin-chart-2)' : 'var(--admin-primary)'"
-              class="cursor-pointer transition-colors"
-              @mouseenter="hoveredIndex = idx"
-              @mouseleave="hoveredIndex = null"
-            />
-            <text
-              :x="bar.x + bar.w / 2"
-              :y="chartHeight + 12"
-              text-anchor="middle"
-              fill="var(--admin-muted-foreground)"
-              font-size="10"
-            >
-              {{ bar.label }}
-            </text>
-          </g>
-        </svg>
-
-        <div
-          v-if="hoveredIndex !== null && bars[hoveredIndex]"
-          class="mt-2 flex items-center justify-between rounded-md bg-muted px-3 py-1.5 text-xs"
-        >
-          <span class="font-medium text-foreground">{{ bars[hoveredIndex]!.label }}</span>
-          <span class="tabular-nums font-semibold text-primary">
-            {{ formatVal(bars[hoveredIndex]!.value) }}
-          </span>
-        </div>
+          <VisAxis type="x" :tick-format="tickFormatX" :grid-line="false" :num-ticks="data.length" />
+          <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
+          <VisTooltip :triggers="tooltipTriggers" />
+        </VisXYContainer>
 
         <table class="sr-only">
           <caption>{{ title || 'Bar chart data' }}</caption>
@@ -126,9 +88,9 @@ function formatVal(v: number): string {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in data" :key="item.label">
-              <td>{{ item.label }}</td>
-              <td>{{ formatVal(item.value) }}</td>
+            <tr v-for="d in data" :key="d.label">
+              <td>{{ d.label }}</td>
+              <td>{{ formatVal(d.value) }}</td>
             </tr>
           </tbody>
         </table>

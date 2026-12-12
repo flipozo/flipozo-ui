@@ -12,6 +12,7 @@ export const router = createRouter({
     { path: '/settings', name: 'settings', component: () => import('@/pages/Settings.vue'), meta: { title: 'Settings', noPadding: true } },
     { path: '/login', name: 'login', component: () => import('@/pages/Login.vue'), meta: { title: 'Sign In', public: true } },
     { path: '/components', name: 'components', component: () => import('@/pages/Components.vue'), meta: { title: 'Components' } },
+    { path: '/charts', name: 'charts', component: () => import('@/pages/Charts.vue'), meta: { title: 'Charts' } },
     { path: '/theme', name: 'theme', component: () => import('@/pages/ThemeLab.vue'), meta: { title: 'Theme Lab' } },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/pages/NotFound.vue'), meta: { title: 'Not Found' } },
   ],

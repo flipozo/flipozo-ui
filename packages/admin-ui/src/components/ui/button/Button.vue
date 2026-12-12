@@ -15,7 +15,7 @@ const buttonVariants = cva(
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
         dashed: 'border border-dashed border-border bg-card text-foreground hover:bg-muted hover:border-foreground/40',
         ghost: 'text-foreground hover:bg-muted',
-        destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+        destructive: 'bg-[#f04438] text-destructive-foreground hover:bg-[#b12a07]',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {

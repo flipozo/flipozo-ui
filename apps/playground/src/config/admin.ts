@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Component,
   LayoutDashboard,
   Package,
@@ -45,6 +46,7 @@ export const adminConfig: AdminUiConfig = {
     { id: 'products', label: 'Products', href: '/products', icon: Package, section: 'Operations' },
     { id: 'orders', label: 'Orders', href: '/orders', icon: ShoppingCart, section: 'Operations' },
     { id: 'components', label: 'Components', href: '/components', icon: Component, section: 'Design System' },
+    { id: 'charts', label: 'Charts', href: '/charts', icon: BarChart3, section: 'Design System' },
     { id: 'theme', label: 'Theme Lab', href: '/theme', icon: Palette, section: 'Design System' },
     { id: 'settings', label: 'Settings', href: '/settings', icon: Settings, section: 'System' },
   ],
