@@ -177,6 +177,13 @@ const totalCount = computed(() =>
 
 const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / internalPageSize.value)))
 
+watch(totalPages, (tp) => {
+  if (props.mode === 'client' && internalPage.value > tp) {
+    internalPage.value = tp
+    emit('update:page', tp)
+  }
+})
+
 const displayedRows = computed(() => {
   if (props.mode === 'server') return props.rows
   const start = (internalPage.value - 1) * internalPageSize.value
@@ -251,7 +258,13 @@ function onSearchChange(value: string) {
 }
 
 function onFilterChange(key: string, value: string) {
-  filterValues.value = { ...filterValues.value, [key]: value }
+  const next = { ...filterValues.value }
+  if (value === '') {
+    delete next[key]
+  } else {
+    next[key] = value
+  }
+  filterValues.value = next
   internalPage.value = 1
   emit('update:page', 1)
   emitQuery()

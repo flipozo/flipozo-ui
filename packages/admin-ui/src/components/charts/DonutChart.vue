@@ -42,13 +42,22 @@ const segments = computed(() => {
   }))
 })
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
 const value = (d: ChartDatum) => d.value
 const color = (_d: ChartDatum, i: number) => palette[i % palette.length]!
 
 const tooltipTriggers = {
   [Donut.selectors.segment]: (d: { data: ChartDatum }) => {
     const pct = total.value > 0 ? Math.round((d.data.value / total.value) * 100) : 0
-    return `<div style="font-size:12px;line-height:1.4"><strong>${d.data.label}</strong>: ${formatNumber(d.data.value, props.locale)} (${pct}%)</div>`
+    return `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(d.data.label)}</strong>: ${escapeHtml(formatNumber(d.data.value, props.locale))} (${pct}%)</div>`
   },
 }
 </script>
@@ -86,8 +95,8 @@ const tooltipTriggers = {
 
         <ul class="w-full space-y-2 text-sm">
           <li
-            v-for="seg in segments"
-            :key="seg.label"
+            v-for="(seg, idx) in segments"
+            :key="`${seg.label}-${idx}`"
             class="flex items-center justify-between gap-2"
           >
             <span class="flex items-center gap-2 text-foreground">
@@ -112,7 +121,7 @@ const tooltipTriggers = {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="d in data" :key="d.label">
+            <tr v-for="(d, idx) in data" :key="`${d.label}-${idx}`">
               <td>{{ d.label }}</td>
               <td>{{ formatNumber(d.value, locale) }}</td>
             </tr>

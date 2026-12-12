@@ -53,7 +53,8 @@ function syncOpenGroupsWithRoute() {
   const activeGroupIds = navItems.value
     .filter((item) => item.children?.some((c) => isHrefActive(c.href)))
     .map((item) => item.id)
-  openGroups.value = activeGroupIds
+  if (activeGroupIds.length === 0) return
+  openGroups.value = Array.from(new Set([...openGroups.value, ...activeGroupIds]))
 }
 
 watch(() => props.currentPath, syncOpenGroupsWithRoute, { immediate: true })
@@ -160,9 +161,10 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                           : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                       )
                     "
-                    @click="sidebar.setCollapsed(false); toggleGroup(item.id)"
+                    @click="sidebar.setCollapsed(false); if (!isGroupOpen(item)) toggleGroup(item.id)"
                   >
                     <component :is="item.icon" v-if="item.icon" class="h-4 w-4" aria-hidden="true" />
+                    <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="right">{{ item.label }}</TooltipContent>
@@ -352,7 +354,75 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
           </div>
           <ul class="space-y-1">
             <li v-for="item in section.items" :key="item.id">
+              <template v-if="item.children && item.children.length > 0">
+                <button
+                  type="button"
+                  :aria-expanded="isGroupOpen(item)"
+                  :class="
+                    cn(
+                      'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+                      isItemActive(item)
+                        ? 'bg-sidebar-accent font-semibold text-foreground'
+                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                    )
+                  "
+                  @click="toggleGroup(item.id)"
+                >
+                  <component
+                    :is="item.icon"
+                    v-if="item.icon"
+                    class="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span class="flex-1 truncate text-left">{{ item.label }}</span>
+                  <ChevronRight
+                    :class="
+                      cn(
+                        'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                        isGroupOpen(item) && 'rotate-90',
+                      )
+                    "
+                    aria-hidden="true"
+                  />
+                </button>
+                <div
+                  v-if="isGroupOpen(item)"
+                  class="mt-1.5 ml-4 border-l border-sidebar-border pl-3"
+                >
+                  <ul class="space-y-1">
+                    <li v-for="child in item.children" :key="child.id">
+                      <slot
+                        name="nav-link"
+                        :item="child"
+                        :active="isHrefActive(child.href)"
+                        :collapsed="false"
+                      >
+                        <a
+                          :href="child.disabled ? undefined : child.href"
+                          :aria-current="isHrefActive(child.href) ? 'page' : undefined"
+                          :aria-disabled="child.disabled ? 'true' : undefined"
+                          :target="child.external ? '_blank' : undefined"
+                          :rel="child.external ? 'noopener noreferrer' : undefined"
+                          :class="
+                            cn(
+                              'block rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
+                              isHrefActive(child.href)
+                                ? 'bg-sidebar-accent font-semibold text-foreground'
+                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
+                              child.disabled && 'pointer-events-none opacity-50',
+                            )
+                          "
+                          @click="handleLinkClick(child, $event)"
+                        >
+                          {{ child.label }}
+                        </a>
+                      </slot>
+                    </li>
+                  </ul>
+                </div>
+              </template>
               <slot
+                v-else
                 name="nav-link"
                 :item="item"
                 :active="isItemActive(item)"
@@ -361,6 +431,9 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                 <a
                   :href="item.disabled ? undefined : item.href"
                   :aria-current="isItemActive(item) ? 'page' : undefined"
+                  :aria-disabled="item.disabled ? 'true' : undefined"
+                  :target="item.external ? '_blank' : undefined"
+                  :rel="item.external ? 'noopener noreferrer' : undefined"
                   :class="
                     cn(
                       'flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors',

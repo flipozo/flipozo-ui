@@ -23,7 +23,9 @@ const props = withDefaults(
   >
     <ProgressIndicator
       class="h-full w-full flex-1 bg-primary transition-transform duration-200"
-      :style="{ transform: `translateX(-${100 - Math.min(100, Math.max(0, (modelValue / max) * 100))}%)` }"
+      :style="{
+        transform: `translateX(-${100 - (max > 0 ? Math.min(100, Math.max(0, (modelValue / max) * 100)) : 0)}%)`,
+      }"
     />
   </ProgressRoot>
 </template>

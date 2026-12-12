@@ -46,13 +46,17 @@ const emit = defineEmits<{
 const parsedRange = computed<DateRange | undefined>(() => {
   if (!props.modelValue?.start && !props.modelValue?.end) return undefined
   const refDate = today(getLocalTimeZone())
-  return {
-    start: props.modelValue.start
-      ? parseStringToDateValue(props.modelValue.start, refDate)
-      : undefined,
-    end: props.modelValue.end
-      ? parseStringToDateValue(props.modelValue.end, refDate)
-      : undefined,
+  try {
+    return {
+      start: props.modelValue.start
+        ? parseStringToDateValue(props.modelValue.start, refDate)
+        : undefined,
+      end: props.modelValue.end
+        ? parseStringToDateValue(props.modelValue.end, refDate)
+        : undefined,
+    }
+  } catch {
+    return undefined
   }
 })
 
@@ -76,7 +80,7 @@ function onUpdate(val: DateRange) {
       v-slot="{ segments }"
       :class="
         cn(
-          'flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 py-1.5 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',
+          'flex h-9 w-full items-center justify-between rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',
           disabled && 'cursor-not-allowed opacity-50',
           props.class,
         )
@@ -134,7 +138,7 @@ function onUpdate(val: DateRange) {
                 <DateRangePickerCellTrigger
                   :value="weekDate"
                   :month="month.value"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs hover:bg-muted data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[highlighted]:bg-accent data-[outside-view]:text-muted-foreground/40 cursor-pointer"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[today]:border data-[today]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[outside-view]:text-muted-foreground/40 cursor-pointer"
                 />
               </DateRangePickerCell>
             </DateRangePickerGridRow>

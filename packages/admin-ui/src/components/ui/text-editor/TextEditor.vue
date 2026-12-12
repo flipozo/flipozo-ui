@@ -173,7 +173,7 @@ function insertLink() {
         title="Bold"
         :aria-pressed="activeFormats.bold"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('bold')"
       >
@@ -186,7 +186,7 @@ function insertLink() {
         title="Italic"
         :aria-pressed="activeFormats.italic"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('italic')"
       >
@@ -199,7 +199,7 @@ function insertLink() {
         title="Underline"
         :aria-pressed="activeFormats.underline"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('underline')"
       >
@@ -212,7 +212,7 @@ function insertLink() {
         title="Strikethrough"
         :aria-pressed="activeFormats.strikeThrough"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('strikeThrough')"
       >
@@ -227,7 +227,7 @@ function insertLink() {
         title="Bulleted list"
         :aria-pressed="activeFormats.unorderedList"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('insertUnorderedList')"
       >
@@ -240,7 +240,7 @@ function insertLink() {
         title="Numbered list"
         :aria-pressed="activeFormats.orderedList"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('insertOrderedList')"
       >
@@ -252,7 +252,7 @@ function insertLink() {
         aria-label="Insert link"
         title="Insert link"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
         @mousedown.prevent
         @click="insertLink"
       >
@@ -264,7 +264,7 @@ function insertLink() {
         aria-label="Blockquote"
         title="Blockquote"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
         @mousedown.prevent
         @click="applyBlockFormat('blockquote')"
       >
@@ -279,7 +279,7 @@ function insertLink() {
         title="Align left"
         :aria-pressed="activeFormats.justifyLeft"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('justifyLeft')"
       >
@@ -292,7 +292,7 @@ function insertLink() {
         title="Align center"
         :aria-pressed="activeFormats.justifyCenter"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('justifyCenter')"
       >
@@ -305,7 +305,7 @@ function insertLink() {
         title="Align right"
         :aria-pressed="activeFormats.justifyRight"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer"
         @mousedown.prevent
         @click="exec('justifyRight')"
       >
@@ -319,7 +319,7 @@ function insertLink() {
         aria-label="Clear formatting"
         title="Clear formatting"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
         @mousedown.prevent
         @click="exec('removeFormat')"
       >
@@ -331,7 +331,7 @@ function insertLink() {
         aria-label="Undo"
         title="Undo"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
         @mousedown.prevent
         @click="exec('undo')"
       >
@@ -343,7 +343,7 @@ function insertLink() {
         aria-label="Redo"
         title="Redo"
         :disabled="disabled"
-        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+        class="inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
         @mousedown.prevent
         @click="exec('redo')"
       >
@@ -356,6 +356,7 @@ function insertLink() {
       role="textbox"
       aria-multiline="true"
       aria-label="Rich text editor"
+      :aria-disabled="disabled ? 'true' : undefined"
       :contenteditable="!disabled"
       :data-placeholder="placeholder"
       :class="

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { Bell, ChevronDown, Menu, Search } from '@lucide/vue'
 import type { AdminNotification, AdminUser, NavItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
@@ -58,10 +58,41 @@ function isModifiedClick(event: MouseEvent): boolean {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
 }
 
-function handleLinkClick(href: string | undefined, event: MouseEvent) {
-  if (!href || isModifiedClick(event)) return
-  emit('navigate', href, event)
+function handleLinkClick(target: NavItem | string | undefined, event: MouseEvent) {
+  if (!target) {
+    event.preventDefault()
+    return
+  }
+  if (typeof target === 'string') {
+    if (isModifiedClick(event)) return
+    emit('navigate', target, event)
+    return
+  }
+  if (target.disabled || !target.href) {
+    event.preventDefault()
+    return
+  }
+  if (target.external || isModifiedClick(event)) return
+  emit('navigate', target.href, event)
 }
+
+function handleDropdownSelect(child: NavItem, event: Event) {
+  openDropdownId.value = null
+  if (child.disabled || !child.href) return
+  if (child.external) {
+    if (typeof window !== 'undefined') {
+      window.open(child.href, '_blank', 'noopener,noreferrer')
+    }
+    return
+  }
+  emit('navigate', child.href, event as unknown as MouseEvent)
+}
+
+const shortcutLabel = computed(() =>
+  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)
+    ? '⌘K'
+    : 'Ctrl K',
+)
 
 const openDropdownId = ref<string | null>(null)
 const dropdownOpenedByHover = ref(false)
@@ -83,6 +114,13 @@ function onDropdownLeave(id: string) {
     }
   }, 120)
 }
+
+onBeforeUnmount(() => {
+  if (dropdownCloseTimer) {
+    clearTimeout(dropdownCloseTimer)
+    dropdownCloseTimer = null
+  }
+})
 </script>
 
 <template>
@@ -176,13 +214,9 @@ function onDropdownLeave(id: string) {
             <DropdownMenuItem
               v-for="child in item.children"
               :key="child.id"
+              :disabled="child.disabled"
               class="rounded-lg px-3 py-2 text-sm font-medium"
-              @select="
-                (ev) => {
-                  openDropdownId = null
-                  if (child.href) emit('navigate', child.href, ev as unknown as MouseEvent)
-                }
-              "
+              @select="(ev) => handleDropdownSelect(child, ev)"
             >
               <span
                 :class="isActive(child.href) ? 'font-semibold text-foreground' : 'text-foreground'"
@@ -195,17 +229,21 @@ function onDropdownLeave(id: string) {
 
         <slot v-else name="header-link" :item="item" :active="isActive(item.href)">
           <a
-            :href="item.href || '#'"
+            :href="item.disabled ? undefined : item.href || '#'"
             :aria-current="isActive(item.href) ? 'page' : undefined"
+            :aria-disabled="item.disabled ? 'true' : undefined"
+            :target="item.external ? '_blank' : undefined"
+            :rel="item.external ? 'noopener noreferrer' : undefined"
             :class="
               cn(
                 'flex items-center rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-foreground',
                 isActive(item.href)
                   ? 'bg-muted font-semibold text-foreground'
                   : 'text-foreground',
+                item.disabled && 'pointer-events-none opacity-50',
               )
             "
-            @click="handleLinkClick(item.href, $event)"
+            @click="handleLinkClick(item, $event)"
           >
             {{ item.label }}
           </a>
@@ -225,7 +263,7 @@ function onDropdownLeave(id: string) {
       >
         <Search class="h-3.5 w-3.5" aria-hidden="true" />
         <kbd class="rounded border border-border bg-muted px-1 py-0.5 text-[10px] font-medium">
-          Ctrl K
+          {{ shortcutLabel }}
         </kbd>
         <span class="sr-only">Open command palette</span>
       </button>
@@ -259,10 +297,17 @@ function onDropdownLeave(id: string) {
               </button>
             </div>
             <div class="max-h-72 divide-y divide-border overflow-y-auto">
-              <div
+              <component
+                :is="note.href ? 'a' : 'div'"
                 v-for="note in notifications"
                 :key="note.id"
-                :class="['px-4 py-3 text-sm', !note.read && 'bg-accent/60']"
+                :href="note.href || undefined"
+                :class="[
+                  'block px-4 py-3 text-sm',
+                  !note.read && 'bg-accent/60',
+                  note.href && 'transition-colors hover:bg-muted cursor-pointer',
+                ]"
+                @click="note.href && !isModifiedClick($event) && emit('navigate', note.href, $event)"
               >
                 <p class="font-medium text-foreground">{{ note.title }}</p>
                 <p v-if="note.description" class="mt-0.5 text-xs text-muted-foreground">
@@ -271,7 +316,7 @@ function onDropdownLeave(id: string) {
                 <p v-if="note.time" class="mt-1 text-[11px] text-muted-foreground">
                   {{ note.time }}
                 </p>
-              </div>
+              </component>
             </div>
           </PopoverContent>
         </Popover>

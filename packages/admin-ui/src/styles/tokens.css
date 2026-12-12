@@ -13,6 +13,7 @@
 
   --admin-primary: #253241;
   --admin-primary-hover: #1c2732;
+  --admin-ring: var(--admin-primary);
 
   --admin-destructive: #b91c1c;
   --admin-success: #166534;

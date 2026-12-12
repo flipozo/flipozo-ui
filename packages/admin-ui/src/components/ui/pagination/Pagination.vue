@@ -40,7 +40,7 @@ const emit = defineEmits<{
     <PaginationList v-slot="{ items }" class="flex items-center gap-1.5">
       <PaginationPrev
         aria-label="Previous page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
         <ChevronLeft class="h-4 w-4" aria-hidden="true" />
       </PaginationPrev>
@@ -49,7 +49,7 @@ const emit = defineEmits<{
         <PaginationListItem
           v-if="item.type === 'page'"
           :value="item.value"
-          class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground cursor-pointer"
+          class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-border bg-card px-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground cursor-pointer"
         >
           {{ item.value }}
         </PaginationListItem>
@@ -63,7 +63,7 @@ const emit = defineEmits<{
 
       <PaginationNext
         aria-label="Next page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
         <ChevronRight class="h-4 w-4" aria-hidden="true" />
       </PaginationNext>

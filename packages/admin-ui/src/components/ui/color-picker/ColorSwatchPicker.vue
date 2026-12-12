@@ -4,6 +4,8 @@ import {
   ColorSwatchPickerItemIndicator,
   ColorSwatchPickerItemSwatch,
   ColorSwatchPickerRoot,
+  colorToHex,
+  type Color,
 } from 'reka-ui'
 import { Check } from '@lucide/vue'
 import { cn } from '@/lib/cn'
@@ -22,13 +24,22 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
+
+function onUpdate(val: Color | string | (Color | string)[] | undefined) {
+  const first = Array.isArray(val) ? val[0] : val
+  if (!first) {
+    emit('update:modelValue', '')
+    return
+  }
+  emit('update:modelValue', typeof first === 'string' ? first : colorToHex(first))
+}
 </script>
 
 <template>
   <ColorSwatchPickerRoot
     :model-value="modelValue"
     :class="cn('flex flex-wrap items-center gap-2', props.class)"
-    @update:model-value="emit('update:modelValue', $event ? String($event) : '')"
+    @update:model-value="onUpdate"
   >
     <ColorSwatchPickerItem
       v-for="c in colors"

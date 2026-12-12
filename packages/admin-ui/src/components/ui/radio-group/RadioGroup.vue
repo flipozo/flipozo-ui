@@ -31,7 +31,7 @@ const emit = defineEmits<{
         props.class,
       )
     "
-    @update:model-value="emit('update:modelValue', String($event))"
+    @update:model-value="emit('update:modelValue', $event != null ? String($event) : '')"
   >
     <slot />
   </RadioGroupRoot>

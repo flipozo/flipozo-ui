@@ -34,8 +34,8 @@ const emit = defineEmits<{
     :disabled="disabled"
     :class="
       cn(
-        'flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2.5 py-1.5 text-sm focus-within:ring-2 focus-within:ring-ring',
-        disabled && 'opacity-50',
+        'flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm focus-within:ring-2 focus-within:ring-ring',
+        disabled && 'cursor-not-allowed opacity-50',
         props.class,
       )
     "
@@ -58,7 +58,7 @@ const emit = defineEmits<{
 
     <TagsInputInput
       :placeholder="placeholder"
-      class="min-w-20 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+      class="min-w-20 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
     />
   </TagsInputRoot>
 </template>

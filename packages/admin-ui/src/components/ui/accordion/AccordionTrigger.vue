@@ -11,7 +11,7 @@ const props = defineProps<{ class?: string }>()
     <AccordionTrigger
       :class="
         cn(
-          'flex flex-1 items-center justify-between py-3 text-left text-sm font-medium transition-all hover:text-primary [&[data-state=open]>svg]:rotate-180 cursor-pointer',
+          'flex flex-1 items-center justify-between rounded-md py-3 text-left text-sm font-medium transition-all hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg]:rotate-180 cursor-pointer',
           props.class,
         )
       "

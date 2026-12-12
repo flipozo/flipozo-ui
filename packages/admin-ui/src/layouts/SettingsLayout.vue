@@ -113,6 +113,7 @@ function selectItem(id: string) {
             v-for="item in items"
             :key="item.id"
             type="button"
+            :aria-current="modelValue === item.id ? 'page' : undefined"
             :class="
               cn(
                 'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',

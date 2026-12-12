@@ -102,7 +102,8 @@ function removeFile(id: string) {
   <div :class="cn('space-y-3', props.class)">
     <div
       role="button"
-      tabindex="0"
+      :tabindex="disabled ? -1 : 0"
+      aria-label="Drop files here or click to browse"
       :aria-disabled="disabled ? 'true' : undefined"
       :class="
         cn(
@@ -133,7 +134,13 @@ function removeFile(id: string) {
         :accept="accept"
         :multiple="multiple"
         :disabled="disabled"
-        @change="handleFiles(($event.target as HTMLInputElement).files)"
+        @change="
+          (ev) => {
+            const input = ev.target as HTMLInputElement
+            handleFiles(input.files)
+            input.value = ''
+          }
+        "
       />
     </div>
 

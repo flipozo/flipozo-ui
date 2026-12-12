@@ -30,6 +30,15 @@ const props = withDefaults(
 const x = (_d: ChartDatum, i: number) => i
 const y = (d: ChartDatum) => d.value
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;')
+}
+
 function formatVal(v: number): string {
   return `${props.valuePrefix}${formatNumber(v, props.locale)}`
 }
@@ -44,7 +53,7 @@ function tickFormatY(v: number): string {
 
 const tooltipTriggers = {
   [GroupedBar.selectors.bar]: (d: ChartDatum) =>
-    `<div style="font-size:12px;line-height:1.4"><strong>${d.label}</strong>: ${formatVal(d.value)}</div>`,
+    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(d.label)}</strong>: ${escapeHtml(formatVal(d.value))}</div>`,
 }
 </script>
 
@@ -88,7 +97,7 @@ const tooltipTriggers = {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="d in data" :key="d.label">
+            <tr v-for="(d, idx) in data" :key="`${d.label}-${idx}`">
               <td>{{ d.label }}</td>
               <td>{{ formatVal(d.value) }}</td>
             </tr>

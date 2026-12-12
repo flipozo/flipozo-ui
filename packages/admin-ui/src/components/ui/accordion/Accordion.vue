@@ -7,6 +7,7 @@ const props = withDefaults(
     type?: 'single' | 'multiple'
     collapsible?: boolean
     defaultValue?: string | string[]
+    modelValue?: string | string[]
     class?: string
   }>(),
   {
@@ -14,6 +15,10 @@ const props = withDefaults(
     collapsible: true,
   },
 )
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string | string[] | undefined]
+}>()
 </script>
 
 <template>
@@ -21,7 +26,9 @@ const props = withDefaults(
     :type="type"
     :collapsible="collapsible"
     :default-value="defaultValue"
+    :model-value="modelValue"
     :class="cn('divide-y divide-border rounded-lg border border-border bg-card', props.class)"
+    @update:model-value="emit('update:modelValue', $event)"
   >
     <slot />
   </AccordionRoot>

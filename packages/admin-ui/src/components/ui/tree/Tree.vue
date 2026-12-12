@@ -11,7 +11,7 @@ export interface TreeNode {
 
 const props = defineProps<{
   items: TreeNode[]
-  modelValue?: string | string[]
+  modelValue?: TreeNode | TreeNode[]
   multiple?: boolean
   class?: string
 }>()
@@ -25,6 +25,7 @@ const emit = defineEmits<{
   <TreeRoot
     v-slot="{ flattenItems }"
     :items="items"
+    :model-value="modelValue"
     :get-key="(item) => item.id"
     :multiple="multiple"
     :class="cn('w-full rounded-lg border border-border bg-card p-2 text-sm', props.class)"

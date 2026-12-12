@@ -77,7 +77,7 @@ const filteredItems = computed(() => {
   <div>
     <h3 class="text-[15px] font-semibold text-title">{{ title }}</h3>
     <p class="mt-0.5 text-xs text-muted-foreground">
-      {{ subtitle ?? `${items.length} new activities` }}
+      {{ subtitle ?? `${filteredItems.length} new activities` }}
     </p>
 
     <div v-if="filters.length > 0" class="mt-3 flex flex-wrap items-center gap-1" role="tablist">

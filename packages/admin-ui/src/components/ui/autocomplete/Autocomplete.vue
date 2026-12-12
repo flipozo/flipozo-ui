@@ -46,12 +46,17 @@ const emit = defineEmits<{
     @update:model-value="emit('update:modelValue', $event)"
   >
     <ComboboxAnchor
-      class="flex h-9 w-full items-center rounded-md border border-input bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring"
+      :class="
+        cn(
+          'flex h-9 w-full items-center rounded-lg border border-input bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring',
+          disabled && 'pointer-events-none cursor-not-allowed opacity-50',
+        )
+      "
     >
       <AutocompleteInput
         :id="id"
         :placeholder="placeholder"
-        class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
       />
     </ComboboxAnchor>
 
@@ -59,7 +64,7 @@ const emit = defineEmits<{
       <ComboboxContent
         position="popper"
         :side-offset="4"
-        class="z-50 max-h-60 min-w-[var(--reka-combobox-trigger-width)] overflow-hidden rounded-md border border-border bg-popover text-popover-foreground"
+        class="z-50 max-h-60 min-w-[var(--reka-combobox-trigger-width)] overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground"
       >
         <ComboboxViewport class="p-1">
           <ComboboxEmpty class="px-3 py-2 text-center text-xs text-muted-foreground">

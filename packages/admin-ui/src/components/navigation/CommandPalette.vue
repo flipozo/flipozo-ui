@@ -88,17 +88,26 @@ function selectItem(item: CommandAction | undefined) {
   }
 }
 
+const listboxRef = ref<HTMLElement | null>(null)
+
+function scrollActiveOptionIntoView() {
+  const el = listboxRef.value?.querySelector(`[data-option-index="${activeIndex.value}"]`) as HTMLElement | null
+  el?.scrollIntoView({ block: 'nearest' })
+}
+
 function onInputKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowDown') {
     event.preventDefault()
     if (filteredItems.value.length > 0) {
       activeIndex.value = (activeIndex.value + 1) % filteredItems.value.length
+      scrollActiveOptionIntoView()
     }
   } else if (event.key === 'ArrowUp') {
     event.preventDefault()
     if (filteredItems.value.length > 0) {
       activeIndex.value =
         (activeIndex.value - 1 + filteredItems.value.length) % filteredItems.value.length
+      scrollActiveOptionIntoView()
     }
   } else if (event.key === 'Enter') {
     event.preventDefault()
@@ -139,6 +148,11 @@ onBeforeUnmount(() => {
         <input
           v-model="query"
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          :aria-expanded="open"
+          aria-controls="command-palette-listbox"
+          :aria-activedescendant="filteredItems[activeIndex] ? `command-option-${filteredItems[activeIndex]!.id}` : undefined"
           :placeholder="placeholder"
           aria-label="Search commands"
           class="h-11 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
@@ -151,7 +165,13 @@ onBeforeUnmount(() => {
         </kbd>
       </div>
 
-      <div role="listbox" aria-label="Command results" class="max-h-72 overflow-y-auto p-1.5">
+      <div
+        id="command-palette-listbox"
+        ref="listboxRef"
+        role="listbox"
+        aria-label="Command results"
+        class="max-h-72 overflow-y-auto p-1.5"
+      >
         <p
           v-if="filteredItems.length === 0"
           class="px-3 py-6 text-center text-sm text-muted-foreground"
@@ -161,7 +181,9 @@ onBeforeUnmount(() => {
 
         <button
           v-for="(item, index) in filteredItems"
+          :id="`command-option-${item.id}`"
           :key="item.id"
+          :data-option-index="index"
           type="button"
           role="option"
           :aria-selected="index === activeIndex"

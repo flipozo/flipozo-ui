@@ -44,13 +44,17 @@ const emit = defineEmits<{
 const parsedRange = computed<DateRange | undefined>(() => {
   if (!props.modelValue?.start && !props.modelValue?.end) return undefined
   const refDate = today(getLocalTimeZone())
-  return {
-    start: props.modelValue.start
-      ? parseStringToDateValue(props.modelValue.start, refDate)
-      : undefined,
-    end: props.modelValue.end
-      ? parseStringToDateValue(props.modelValue.end, refDate)
-      : undefined,
+  try {
+    return {
+      start: props.modelValue.start
+        ? parseStringToDateValue(props.modelValue.start, refDate)
+        : undefined,
+      end: props.modelValue.end
+        ? parseStringToDateValue(props.modelValue.end, refDate)
+        : undefined,
+    }
+  } catch {
+    return undefined
   }
 })
 

@@ -54,17 +54,22 @@ const selectedLabel = computed(
     @update:model-value="emit('update:modelValue', String($event ?? ''))"
   >
     <ComboboxAnchor
-      class="flex h-9 w-full items-center justify-between rounded-md border border-input bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring"
+      :class="
+        cn(
+          'flex h-9 w-full items-center justify-between rounded-lg border border-input bg-card px-3 text-sm focus-within:ring-2 focus-within:ring-ring',
+          disabled && 'pointer-events-none cursor-not-allowed opacity-50',
+        )
+      "
     >
       <ComboboxInput
         :id="id"
         :display-value="() => selectedLabel"
         :placeholder="placeholder"
-        class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+        class="w-full bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
       />
       <ComboboxTrigger
         aria-label="Toggle options"
-        class="ml-2 text-muted-foreground hover:text-foreground cursor-pointer"
+        class="ml-2 text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
       >
         <ChevronsUpDown class="h-4 w-4 shrink-0" aria-hidden="true" />
       </ComboboxTrigger>
