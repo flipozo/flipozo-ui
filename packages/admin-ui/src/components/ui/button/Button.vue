@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Loader } from '@lucide/vue'
@@ -55,16 +55,38 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 
 const isDisabled = computed(() => props.disabled || props.loading)
 const isButtonElement = computed(() => props.as === 'button')
+
+const buttonRef = ref<{ $el?: HTMLElement } | HTMLElement | null>(null)
+const lockedWidth = ref<string | undefined>(undefined)
+
+watch(
+  () => props.loading,
+  (isLoading) => {
+    if (isLoading) {
+      const el = (buttonRef.value && '$el' in buttonRef.value
+        ? buttonRef.value.$el
+        : buttonRef.value) as HTMLElement | null
+      if (el?.offsetWidth) {
+        lockedWidth.value = `${el.offsetWidth}px`
+      }
+    } else {
+      lockedWidth.value = undefined
+    }
+  },
+  { flush: 'sync' },
+)
 </script>
 
 <template>
   <Primitive
+    ref="buttonRef"
     :as="as"
     :as-child="asChild"
     :type="isButtonElement ? type : undefined"
     :disabled="isButtonElement ? isDisabled : undefined"
     :aria-disabled="isDisabled ? 'true' : undefined"
     :aria-busy="loading ? 'true' : undefined"
+    :style="lockedWidth ? { minWidth: lockedWidth } : undefined"
     :class="cn(buttonVariants({ variant, size }), props.class)"
   >
     <span v-if="loading" class="absolute inset-0 flex items-center justify-center">

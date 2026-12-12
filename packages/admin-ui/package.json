@@ -4,7 +4,8 @@
   "description": "Backend-independent Vue 3 + Reka UI + Tailwind CSS v4 admin design system",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "SKILL.md"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -16,7 +17,8 @@
     },
     "./theme.css": "./dist/theme.css",
     "./tokens.css": "./dist/tokens.css",
-    "./base.css": "./dist/base.css"
+    "./base.css": "./dist/base.css",
+    "./SKILL.md": "./SKILL.md"
   },
   "sideEffects": [
     "**/*.css"
@@ -32,7 +34,7 @@
   },
   "scripts": {
     "dev": "vite build --watch",
-    "build": "vite build",
+    "build": "vite build && node -e \"require('node:fs').copyFileSync('../../.agents/skills/flipozo-admin-ui/SKILL.md', 'SKILL.md')\"",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest"

@@ -46,7 +46,7 @@ In GitHub Packages consumers, configure `.npmrc` (with `NODE_AUTH_TOKEN` in env)
   - `--admin-primary: #253241`, `--admin-primary-hover: #1c2732`
   - `--admin-radius: 0.5rem` (`8px` — use `rounded-lg`, avoid `rounded-xl`)
 - **Icons**: `@lucide/vue` only. Never add inline `<svg>` icons or other icon libraries.
-- **Badges**: `Badge.vue` uses `leading-none [text-box:trim-both_cap_alphabetic]` for optical vertical centering.
+- **Badges**: `Badge.vue` uses `leading-none` with `inline-flex items-center justify-center` for vertical centering.
 
 ## Layouts & Navigation
 
