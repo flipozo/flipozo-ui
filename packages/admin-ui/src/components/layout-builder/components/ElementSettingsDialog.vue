@@ -1,28 +1,27 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Save, Upload } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  FormField,
-  Input,
+} from '@/components/ui/dialog'
+import { FormField } from '@/components/admin'
+import { Input } from '@/components/ui/input'
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Slider,
-  Switch,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Textarea,
-} from '@flipozo/admin-ui'
+} from '@/components/ui/select'
+import { Slider } from '@/components/ui/slider'
+import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import type { BuilderElement, ElementDefinition } from '../types'
 
 const props = defineProps<{

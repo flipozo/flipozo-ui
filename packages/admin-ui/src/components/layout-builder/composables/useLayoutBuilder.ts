@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { useToast } from '@flipozo/admin-ui'
+import { useToast } from '@/composables/useToast'
 import {
   builderUid,
   createElementFromCatalog,

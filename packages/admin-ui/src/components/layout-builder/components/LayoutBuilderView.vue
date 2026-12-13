@@ -10,17 +10,17 @@ import {
   Smartphone,
   Star,
 } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import {
-  Button,
-  Card,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Input,
-  Switch,
-} from '@flipozo/admin-ui'
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import type { BuilderConfig } from '../types'
 import { useLayoutBuilder } from '../composables/useLayoutBuilder'
 import LayoutListView from './LayoutListView.vue'

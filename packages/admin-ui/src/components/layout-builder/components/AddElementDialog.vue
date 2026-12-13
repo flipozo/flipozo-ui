@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Search } from '@lucide/vue'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, Input } from '@flipozo/admin-ui'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import type { ElementDefinition } from '../types'
 
 const props = defineProps<{

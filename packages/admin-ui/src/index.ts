@@ -41,6 +41,8 @@ export * from './layouts'
 export * from './components/navigation'
 export * from './components/admin'
 export * from './components/charts'
+export * from './components/commerce'
+export * from './components/layout-builder'
 
 export * from './components/ui/button'
 export * from './components/ui/input'

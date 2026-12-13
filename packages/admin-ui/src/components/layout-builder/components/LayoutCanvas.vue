@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Copy, EyeOff, Pencil, Plus, Settings, Trash2 } from '@lucide/vue'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@flipozo/admin-ui'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import type { BuilderRow, ElementDefinition } from '../types'
 
 const props = defineProps<{

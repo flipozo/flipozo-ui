@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { MoreVertical, Pencil, Plus, Search, Star, Upload } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 import {
-  Button,
-  Card,
-  CardContent,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  Input,
-  PageHeader,
-} from '@flipozo/admin-ui'
+} from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { PageHeader } from '@/components/admin'
 import type { BuilderLayout } from '../types'
 
 defineProps<{

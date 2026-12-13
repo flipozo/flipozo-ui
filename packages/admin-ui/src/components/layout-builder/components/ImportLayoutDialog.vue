@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { Button } from '@/components/ui/button'
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Textarea,
-} from '@flipozo/admin-ui'
+} from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
 
 const props = defineProps<{
   open: boolean

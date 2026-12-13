@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  FormField,
-  Input,
-  Switch,
-} from '@flipozo/admin-ui'
+} from '@/components/ui/dialog'
+import { FormField } from '@/components/admin'
+import { Input } from '@/components/ui/input'
+import { Switch } from '@/components/ui/switch'
 import type { BuilderRow } from '../types'
 
 defineProps<{

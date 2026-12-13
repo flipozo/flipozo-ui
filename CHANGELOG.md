@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Playground**:
+  - Added **Pages** dropdown (`All Pages`, `Add Page`) and **Posts** dropdown (`All Posts`, `Add Post`, `Categories`, `Tags`) under the `Content` section in `apps/playground/src/config/admin.ts`, along with routes and pages (`PagesList.vue`, `PageForm.vue`, `PostsList.vue`, `PostForm.vue`, `TaxonomyManager.vue`).
+- **Commerce Views**:
+  - Extracted reusable, data-driven `CreateOrderView`, `OrderDetailsView`, and `CouponFormView` (plus shared TypeScript types) into `packages/admin-ui/src/components/commerce/` and exported them from `@flipozo/admin-ui`.
+  - Refactored playground `CreateOrder.vue`, `OrderDetails.vue`, and `CouponForm.vue` to wrap the shared package views with mock data and router handlers.
+- **Layout Builder**:
+  - Moved the Header & Footer builder (`LayoutBuilderView`, `HEADER_BUILDER_CONFIG`, `HEADER_CATALOG`, `FOOTER_BUILDER_CONFIG`, `FOOTER_CATALOG`, `useLayoutBuilder`, and types) from `apps/playground/src/features/layout-builder/` into `packages/admin-ui/src/components/layout-builder/` and exported it from `@flipozo/admin-ui`.
 - **AppHeader**:
   - When `config.logoUrl` is provided, `config.appName` is no longer rendered as text next to the logo image (it is used as the `<img>` `alt` attribute only).
 

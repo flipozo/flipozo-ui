@@ -2,10 +2,12 @@ import {
   BarChart3,
   Component,
   CreditCard,
+  FileText,
   IdCard,
   LayoutDashboard,
   LayoutGrid,
   LayoutTemplate,
+  Newspaper,
   Package,
   Palette,
   PanelTop,
@@ -83,6 +85,28 @@ export const adminConfig: AdminUiConfig = {
       children: [
         { id: 'coupons-list', label: 'All Coupons', href: '/coupons' },
         { id: 'coupons-create', label: 'Add Coupon', href: '/coupons/create' },
+      ],
+    },
+    {
+      id: 'pages',
+      label: 'Pages',
+      icon: FileText,
+      section: 'Content',
+      children: [
+        { id: 'pages-list', label: 'All Pages', href: '/pages' },
+        { id: 'pages-create', label: 'Add Page', href: '/pages/create' },
+      ],
+    },
+    {
+      id: 'posts',
+      label: 'Posts',
+      icon: Newspaper,
+      section: 'Content',
+      children: [
+        { id: 'posts-list', label: 'All Posts', href: '/posts' },
+        { id: 'posts-create', label: 'Add Post', href: '/posts/create' },
+        { id: 'posts-categories', label: 'Categories', href: '/posts/categories' },
+        { id: 'posts-tags', label: 'Tags', href: '/posts/tags' },
       ],
     },
     {

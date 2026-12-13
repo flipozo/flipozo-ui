@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { HEADER_BUILDER_CONFIG, LayoutBuilderView } from '@/features/layout-builder'
+import { HEADER_BUILDER_CONFIG, LayoutBuilderView } from '@flipozo/admin-ui'
 </script>
 
 <template>
