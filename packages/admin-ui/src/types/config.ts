@@ -3,6 +3,7 @@ import type { NavItem } from './navigation'
 
 export interface AdminUiConfig {
   appName: string
+  version?: string
   logoUrl?: string
   homeHref?: string
   storageKey: string

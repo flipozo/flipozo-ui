@@ -16,6 +16,8 @@
 - **Toast**:
   - Repositioned `Toaster` from bottom-right to top-right (`top-4 right-4`) and reduced max width from `384px` (`max-w-sm`) to `330px` (`max-w-[330px]`)
   - Restyled `ToastItem` across all variants (`default`, `success`, `error`, `warning`, `info`) with solid circular icon badges, bold `text-title` heading, muted description, white card surface, no border, and diffused shadow (`shadow-[0_0_20px_#1c273214]`)
+- **AppHeader**:
+  - Added optional `version?: string` field to `AdminUiConfig` and rendered a compact version pill next to the brand logo in `AppHeader` (set to `'v0.1.2'` in the playground config)
 - **StatsCard**:
   - Reduced default card padding from `p-5` (`20px`) to `p-4` (`16px`)
 - **StatsOverview**:

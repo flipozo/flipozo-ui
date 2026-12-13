@@ -20,6 +20,7 @@ import type { AdminUiConfig, AdminUser } from '@flipozo/admin-ui'
 
 export const adminConfig: AdminUiConfig = {
   appName: 'Acme Admin',
+  version: 'v0.1.2',
   storageKey: 'acme-playground-admin',
   locale: 'en-US',
   headerNavigation: [

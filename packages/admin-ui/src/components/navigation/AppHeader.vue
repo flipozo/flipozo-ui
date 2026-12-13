@@ -158,6 +158,13 @@ onBeforeUnmount(() => {
           <FlipozoLogo v-else class="h-6" />
         </a>
       </slot>
+
+      <span
+        v-if="config.version"
+        class="hidden shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium leading-tight tabular-nums text-muted-foreground sm:inline-flex"
+      >
+        {{ config.version }}
+      </span>
     </div>
 
     <!-- Center: Optional horizontal header nav -->
