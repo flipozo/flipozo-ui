@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/cn'
+import SidebarSubMenu from './SidebarSubMenu.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -49,20 +50,46 @@ const sections = computed<NavSectionGroup[]>(() => {
 
 const openGroups = ref<string[]>([])
 
+function collectActiveGroupIds(items: NavItem[]): string[] {
+  const ids: string[] = []
+  for (const item of items) {
+    if (item.children && item.children.length > 0) {
+      if (item.children.some((c) => isItemActive(c))) {
+        ids.push(item.id)
+      }
+      ids.push(...collectActiveGroupIds(item.children))
+    }
+  }
+  return ids
+}
+
 function syncOpenGroupsWithRoute() {
-  const activeGroupIds = navItems.value
-    .filter((item) => item.children?.some((c) => isHrefActive(c.href)))
-    .map((item) => item.id)
+  const activeGroupIds = collectActiveGroupIds(navItems.value)
   if (activeGroupIds.length === 0) return
   openGroups.value = Array.from(new Set([...openGroups.value, ...activeGroupIds]))
 }
 
 watch(() => props.currentPath, syncOpenGroupsWithRoute, { immediate: true })
 
+function findAncestorPath(items: NavItem[], targetId: string, path: string[] = []): string[] | null {
+  for (const item of items) {
+    const nextPath = [...path, item.id]
+    if (item.id === targetId) return nextPath
+    if (item.children && item.children.length > 0) {
+      const found = findAncestorPath(item.children, targetId, nextPath)
+      if (found) return found
+    }
+  }
+  return null
+}
+
 function toggleGroup(id: string) {
-  openGroups.value = openGroups.value.includes(id)
-    ? openGroups.value.filter((g) => g !== id)
-    : [...openGroups.value, id]
+  const path = findAncestorPath(navItems.value, id)
+  if (openGroups.value.includes(id)) {
+    openGroups.value = path ? path.slice(0, -1) : []
+  } else {
+    openGroups.value = path ?? [id]
+  }
 }
 
 function isGroupOpen(item: NavItem): boolean {
@@ -77,7 +104,7 @@ function isHrefActive(href?: string): boolean {
 
 function isItemActive(item: NavItem): boolean {
   if (isHrefActive(item.href)) return true
-  return Boolean(item.children?.some((c) => isHrefActive(c.href)))
+  return Boolean(item.children?.some((c) => isItemActive(c)))
 }
 
 function isModifiedClick(event: MouseEvent): boolean {
@@ -206,37 +233,18 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   v-if="isGroupOpen(item)"
                   class="mt-1.5 ml-4 border-l border-sidebar-border pl-3"
                 >
-                  <ul class="space-y-1">
-                    <li v-for="child in item.children" :key="child.id" class="relative">
-                      <span
-                        v-if="isHrefActive(child.href)"
-                        class="absolute -left-[13px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
-                        aria-hidden="true"
-                      />
-                      <slot
-                        name="nav-link"
-                        :item="child"
-                        :active="isHrefActive(child.href)"
-                        :collapsed="false"
-                      >
-                        <a
-                          :href="child.disabled ? undefined : child.href"
-                          :aria-current="isHrefActive(child.href) ? 'page' : undefined"
-                          :class="
-                            cn(
-                              'block rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
-                              isHrefActive(child.href)
-                                ? 'bg-sidebar-accent font-semibold text-foreground'
-                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                            )
-                          "
-                          @click="handleLinkClick(child, $event)"
-                        >
-                          {{ child.label }}
-                        </a>
-                      </slot>
-                    </li>
-                  </ul>
+                  <SidebarSubMenu
+                    :items="item.children"
+                    :open-groups="openGroups"
+                    :is-href-active="isHrefActive"
+                    :is-item-active="isItemActive"
+                    @toggle="toggleGroup"
+                    @navigate="handleLinkClick"
+                  >
+                    <template #nav-link="slotProps">
+                      <slot name="nav-link" v-bind="slotProps" />
+                    </template>
+                  </SidebarSubMenu>
                 </div>
               </div>
             </template>
@@ -389,36 +397,19 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   v-if="isGroupOpen(item)"
                   class="mt-1.5 ml-4 border-l border-sidebar-border pl-3"
                 >
-                  <ul class="space-y-1">
-                    <li v-for="child in item.children" :key="child.id">
-                      <slot
-                        name="nav-link"
-                        :item="child"
-                        :active="isHrefActive(child.href)"
-                        :collapsed="false"
-                      >
-                        <a
-                          :href="child.disabled ? undefined : child.href"
-                          :aria-current="isHrefActive(child.href) ? 'page' : undefined"
-                          :aria-disabled="child.disabled ? 'true' : undefined"
-                          :target="child.external ? '_blank' : undefined"
-                          :rel="child.external ? 'noopener noreferrer' : undefined"
-                          :class="
-                            cn(
-                              'block rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
-                              isHrefActive(child.href)
-                                ? 'bg-sidebar-accent font-semibold text-foreground'
-                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                              child.disabled && 'pointer-events-none opacity-50',
-                            )
-                          "
-                          @click="handleLinkClick(child, $event)"
-                        >
-                          {{ child.label }}
-                        </a>
-                      </slot>
-                    </li>
-                  </ul>
+                  <SidebarSubMenu
+                    :items="item.children"
+                    :open-groups="openGroups"
+                    :is-href-active="isHrefActive"
+                    :is-item-active="isItemActive"
+                    :show-active-indicator="false"
+                    @toggle="toggleGroup"
+                    @navigate="handleLinkClick"
+                  >
+                    <template #nav-link="slotProps">
+                      <slot name="nav-link" v-bind="slotProps" />
+                    </template>
+                  </SidebarSubMenu>
                 </div>
               </template>
               <slot

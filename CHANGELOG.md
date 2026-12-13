@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 (2026-12-13)
+
+- **Navigation (`AppSidebar`)**:
+  - Added recursive `SidebarSubMenu` component to support multi-level nested dropdowns in both desktop and mobile sidebars, with recursive active-route group expansion
+  - Added accordion-style dropdown toggling (`findAncestorPath`) so opening a dropdown closes previously opened sibling/unrelated dropdowns while keeping ancestor groups open
+  - Bound `target` and `rel` attributes for `external` links on desktop child items
+- **Playground**:
+  - Added sidebar dropdown groups in `apps/playground/src/config/admin.ts`: **Layouts**, **Cards**, **User interface**, **Extended UI** (with nested **Timeline** sub-dropdown), **Form Layouts**, **Datatables**, **Billing**, and **Authentication** (with nested **Classic** and **Branded** sub-dropdowns and **Reset Password** sub-menus)
+  - Removed duplicated `Cards`, `User interface`, `Extended UI`, `Form Layouts`, and `Datatables` entries and replaced external links with `#`
+
 ## 0.1.1 (2026-12-13)
 
 - **Packaging & Skills**: Bundled `SKILL.md` in `@flipozo/admin-ui` (`files` and `./SKILL.md` export) synced during build
