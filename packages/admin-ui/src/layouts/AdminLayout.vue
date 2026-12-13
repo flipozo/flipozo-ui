@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type {
-  AdminNotification,
-  AdminUser,
-  CommandAction,
-  NavItem,
-} from '@/types/navigation'
+import type { AdminNotification, AdminUser, CommandAction, NavItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
 import AppSidebar from '@/components/navigation/AppSidebar.vue'
 import AppHeader from '@/components/navigation/AppHeader.vue'
@@ -73,10 +68,7 @@ const commandOpen = ref(false)
     </AppHeader>
 
     <div class="relative flex min-w-0 flex-1 overflow-hidden">
-      <AppSidebar
-        :current-path="currentPath"
-        @navigate="(href, ev) => emit('navigate', href, ev)"
-      >
+      <AppSidebar :current-path="currentPath" @navigate="(href, ev) => emit('navigate', href, ev)">
         <template v-if="$slots['nav-link']" #nav-link="slotProps">
           <slot name="nav-link" v-bind="slotProps" />
         </template>

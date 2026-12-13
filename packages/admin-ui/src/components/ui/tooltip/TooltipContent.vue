@@ -30,10 +30,7 @@ const props = withDefaults(
       "
     >
       <slot />
-      <TooltipArrow
-        v-if="arrow"
-        class="fill-popover stroke-border -translate-y-[1px]"
-      />
+      <TooltipArrow v-if="arrow" class="fill-popover stroke-border -translate-y-[1px]" />
     </TooltipContent>
   </TooltipPortal>
 </template>

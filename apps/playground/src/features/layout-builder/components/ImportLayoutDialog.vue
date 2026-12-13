@@ -36,7 +36,9 @@ watch(
     <DialogContent class="max-w-lg">
       <DialogHeader>
         <DialogTitle>Import {{ singularLabel }} JSON</DialogTitle>
-        <DialogDescription>Paste a previously exported {{ singularLabel }} layout JSON schema.</DialogDescription>
+        <DialogDescription
+          >Paste a previously exported {{ singularLabel }} layout JSON schema.</DialogDescription
+        >
       </DialogHeader>
       <Textarea v-model="jsonText" :rows="10" placeholder="{ ... }" />
       <DialogFooter>

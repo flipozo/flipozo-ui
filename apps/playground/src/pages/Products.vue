@@ -99,7 +99,14 @@ async function loadProducts() {
 
 function openCreate() {
   editingId.value = undefined
-  form.value = { sku: '', name: '', category: 'Software', price: '49', stock: '100', status: 'active' }
+  form.value = {
+    sku: '',
+    name: '',
+    category: 'Software',
+    price: '49',
+    stock: '100',
+    status: 'active',
+  }
   dialogOpen.value = true
 }
 
@@ -172,17 +179,31 @@ onMounted(loadProducts)
             class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
             @mouseenter="openMoreActions"
             @mouseleave="closeMoreActions"
-            @close-auto-focus="(e: Event) => { if (moreActionsOpenedByHover) e.preventDefault() }"
+            @close-auto-focus="
+              (e: Event) => {
+                if (moreActionsOpenedByHover) e.preventDefault()
+              }
+            "
           >
             <DropdownMenuItem
               class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-              @select="moreActionsOpen = false; loadProducts()"
+              @select="
+                () => {
+                  moreActionsOpen = false
+                  loadProducts()
+                }
+              "
             >
               Refresh list
             </DropdownMenuItem>
             <DropdownMenuItem
               class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-              @select="moreActionsOpen = false; toast.info('Export queued', 'Products CSV is being prepared.')"
+              @select="
+                () => {
+                  moreActionsOpen = false
+                  toast.info('Export queued', 'Products CSV is being prepared.')
+                }
+              "
             >
               Export CSV
             </DropdownMenuItem>

@@ -113,6 +113,7 @@ function handleCreateOrder() {
   <div class="space-y-5">
     <!-- Top Header -->
     <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="sr-only">Create Order</h1>
       <Breadcrumbs :items="[{ label: 'Orders', href: '/orders' }, { label: 'Create Order' }]" />
       <div class="flex items-center gap-2">
         <Button variant="outline" @click="router.push('/orders')">Cancel</Button>
@@ -141,7 +142,10 @@ function handleCreateOrder() {
               <Button variant="outline" size="sm" @click="browseOpen = true">Browse</Button>
             </div>
 
-            <div v-if="items.length > 0" class="divide-y divide-border rounded-lg border border-border">
+            <div
+              v-if="items.length > 0"
+              class="divide-y divide-border rounded-lg border border-border"
+            >
               <div
                 v-for="item in items"
                 :key="item.product.id"
@@ -149,10 +153,16 @@ function handleCreateOrder() {
               >
                 <div class="min-w-0 flex-1">
                   <p class="truncate font-medium text-title">{{ item.product.name }}</p>
-                  <p class="text-xs text-muted-foreground">{{ item.product.sku }} · {{ formatCurrency(item.product.price) }}</p>
+                  <p class="text-xs text-muted-foreground">
+                    {{ item.product.sku }} · {{ formatCurrency(item.product.price) }}
+                  </p>
                 </div>
                 <div class="flex items-center gap-3">
-                  <Input v-model.number="item.quantity" type="number" class="h-8 w-16 text-center" />
+                  <Input
+                    v-model.number="item.quantity"
+                    type="number"
+                    class="h-8 w-16 text-center"
+                  />
                   <span class="w-20 text-right font-medium text-foreground">
                     {{ formatCurrency(item.product.price * item.quantity) }}
                   </span>
@@ -196,7 +206,9 @@ function handleCreateOrder() {
                 <span class="text-foreground">- {{ formatCurrency(discountAmount) }}</span>
               </div>
 
-              <div class="flex items-center justify-between border-t border-border pt-3 text-base font-semibold text-title">
+              <div
+                class="flex items-center justify-between border-t border-border pt-3 text-base font-semibold text-title"
+              >
                 <span>Total</span>
                 <span>{{ formatCurrency(total) }}</span>
               </div>
@@ -213,8 +225,15 @@ function handleCreateOrder() {
           </CardHeader>
           <CardContent class="space-y-3 pt-5">
             <div class="relative">
-              <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input v-model="customerQuery" placeholder="Search or create a customer" class="pl-9" />
+              <Search
+                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <Input
+                v-model="customerQuery"
+                placeholder="Search or create a customer"
+                class="pl-9"
+              />
             </div>
 
             <div
@@ -241,7 +260,12 @@ function handleCreateOrder() {
                 <p class="truncate font-medium text-title">{{ selectedCustomer.name }}</p>
                 <p class="truncate text-xs text-muted-foreground">{{ selectedCustomer.email }}</p>
               </div>
-              <Button variant="ghost" size="icon" aria-label="Clear customer" @click="selectedCustomer = null">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Clear customer"
+                @click="selectedCustomer = null"
+              >
                 <X class="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -249,27 +273,48 @@ function handleCreateOrder() {
         </Card>
 
         <Card>
-          <CardHeader class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5">
+          <CardHeader
+            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
+          >
             <CardTitle class="text-base">Labels</CardTitle>
-            <Button variant="ghost" size="icon" class="h-7 w-7" aria-label="Edit labels" @click="editingLabels = !editingLabels">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="h-7 w-7"
+              aria-label="Edit labels"
+              @click="editingLabels = !editingLabels"
+            >
               <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="space-y-3 pt-5">
             <div v-if="editingLabels" class="flex items-center gap-2">
-              <Input v-model="labelInput" placeholder="Add label..." class="h-9" @keyup.enter="addLabel" />
+              <Input
+                v-model="labelInput"
+                placeholder="Add label..."
+                class="h-9"
+                @keyup.enter="addLabel"
+              />
               <Button variant="outline" size="icon" aria-label="Add label" @click="addLabel">
                 <Plus class="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
-            <div class="min-h-[38px] flex flex-wrap items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5">
+            <div
+              class="min-h-[38px] flex flex-wrap items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5"
+            >
               <Badge v-for="lbl in labels" :key="lbl" variant="info" class="gap-1">
                 {{ lbl }}
-                <button type="button" class="hover:text-destructive cursor-pointer" @click="removeLabel(lbl)">
+                <button
+                  type="button"
+                  class="hover:text-destructive cursor-pointer"
+                  @click="removeLabel(lbl)"
+                >
                   <X class="h-3 w-3" aria-hidden="true" />
                 </button>
               </Badge>
-              <span v-if="labels.length === 0" class="text-xs text-muted-foreground">No labels</span>
+              <span v-if="labels.length === 0" class="text-xs text-muted-foreground"
+                >No labels</span
+              >
             </div>
           </CardContent>
         </Card>
@@ -283,10 +328,15 @@ function handleCreateOrder() {
           <DialogTitle>Browse Products</DialogTitle>
         </DialogHeader>
         <div class="relative">
-          <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search
+            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
           <Input v-model="productQuery" placeholder="Search by name or SKU..." class="pl-9" />
         </div>
-        <div class="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+        <div
+          class="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border"
+        >
           <button
             v-for="prod in filteredProducts"
             :key="prod.id"

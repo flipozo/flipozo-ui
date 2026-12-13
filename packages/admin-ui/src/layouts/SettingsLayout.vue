@@ -28,8 +28,8 @@ const emit = defineEmits<{
 
 const mobileOpen = ref(false)
 
-const activeItem = computed(() =>
-  props.items.find((item) => item.id === props.modelValue) ?? props.items[0],
+const activeItem = computed(
+  () => props.items.find((item) => item.id === props.modelValue) ?? props.items[0],
 )
 
 function selectItem(id: string) {
@@ -52,7 +52,10 @@ function selectItem(id: string) {
         </div>
       </div>
 
-      <nav class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
+      <nav
+        aria-label="Settings"
+        class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+      >
         <button
           v-for="item in items"
           :key="item.id"
@@ -108,7 +111,10 @@ function selectItem(id: string) {
             <span class="text-base font-medium">{{ title }}</span>
           </div>
         </div>
-        <nav class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
+        <nav
+          aria-label="Settings"
+          class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+        >
           <button
             v-for="item in items"
             :key="item.id"
@@ -125,14 +131,23 @@ function selectItem(id: string) {
             @click="selectItem(item.id)"
           >
             <div class="flex min-w-0 items-center gap-2.5">
-              <component :is="item.icon" v-if="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+              <component
+                :is="item.icon"
+                v-if="item.icon"
+                class="h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               <div class="min-w-0 flex-1">
                 <span class="block truncate leading-tight">
                   {{ item.label }}
                 </span>
               </div>
             </div>
-            <ChevronRight v-if="modelValue === item.id" class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+            <ChevronRight
+              v-if="modelValue === item.id"
+              class="h-3.5 w-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
           </button>
         </nav>
       </SheetContent>
@@ -140,7 +155,9 @@ function selectItem(id: string) {
 
     <!-- Right Workspace with Sub-header Topbar -->
     <div class="flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background">
-      <div class="flex min-h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 sm:px-6">
+      <div
+        class="flex min-h-[53px] shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-2 sm:px-6"
+      >
         <div class="flex min-w-0 items-center gap-3">
           <button
             type="button"

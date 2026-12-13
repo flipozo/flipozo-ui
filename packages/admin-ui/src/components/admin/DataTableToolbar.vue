@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { ArrowUpDown, Columns3, Search, X } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import { Button } from '@/components/ui/button'
@@ -61,6 +61,22 @@ function onSelectSortDir(dir: 'asc' | 'desc') {
 }
 
 const searchOpen = ref(false)
+const searchInput = ref<InstanceType<typeof Input>>()
+const searchButton = ref<InstanceType<typeof Button>>()
+const visibleCount = computed(() => props.columns.filter((col) => col.visible).length)
+
+async function openSearch() {
+  searchOpen.value = true
+  await nextTick()
+  searchInput.value?.$el.focus()
+}
+
+async function closeSearch() {
+  searchOpen.value = false
+  emit('update:search', '')
+  await nextTick()
+  searchButton.value?.$el.focus()
+}
 const advancedOpen = ref(false)
 
 const primaryFilter = computed(() => props.filters[0])
@@ -90,6 +106,7 @@ const hasActiveFilters = computed(
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )
             "
+            :aria-pressed="!filterValues[primaryFilter.key]"
             @click="emit('update:filter', primaryFilter.key, '')"
           >
             All
@@ -106,6 +123,7 @@ const hasActiveFilters = computed(
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
               )
             "
+            :aria-pressed="filterValues[primaryFilter.key] === opt.value"
             @click="emit('update:filter', primaryFilter.key, opt.value)"
           >
             {{ opt.label }}
@@ -114,7 +132,10 @@ const hasActiveFilters = computed(
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <label class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground select-none">
+        <label
+          v-if="extraFilters.length"
+          class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-foreground select-none"
+        >
           <Switch v-model="advancedOpen" aria-label="Advanced Filter" />
           <span class="hidden sm:inline">Advanced Filter</span>
         </label>
@@ -126,11 +147,12 @@ const hasActiveFilters = computed(
             <Tooltip v-if="!searchOpen && !search">
               <TooltipTrigger>
                 <Button
+                  ref="searchButton"
                   variant="outline"
                   size="icon"
                   class="h-9 w-9 text-muted-foreground"
                   aria-label="Toggle search"
-                  @click="searchOpen = true"
+                  @click="openSearch"
                 >
                   <Search class="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -142,7 +164,12 @@ const hasActiveFilters = computed(
               <Tooltip>
                 <TooltipTrigger>
                   <PopoverTrigger>
-                    <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Toggle columns">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      class="h-9 w-9 text-muted-foreground"
+                      aria-label="Toggle columns"
+                    >
                       <Columns3 class="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </PopoverTrigger>
@@ -161,6 +188,7 @@ const hasActiveFilters = computed(
                     <Checkbox
                       :id="`toggle-col-${col.id}`"
                       :model-value="col.visible"
+                      :disabled="col.visible && visibleCount === 1"
                       @update:model-value="emit('toggleColumn', col.id)"
                     />
                     <span>{{ col.header }}</span>
@@ -173,7 +201,12 @@ const hasActiveFilters = computed(
               <Tooltip>
                 <TooltipTrigger>
                   <PopoverTrigger>
-                    <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Sort rows">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      class="h-9 w-9 text-muted-foreground"
+                      aria-label="Sort rows"
+                    >
                       <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
                     </Button>
                   </PopoverTrigger>
@@ -200,7 +233,9 @@ const hasActiveFilters = computed(
 
                 <div class="my-3.5 border-t border-border" />
 
-                <div class="inline-flex w-full overflow-hidden rounded-lg border border-border bg-card">
+                <div
+                  class="inline-flex w-full overflow-hidden rounded-lg border border-border bg-card"
+                >
                   <button
                     type="button"
                     :class="
@@ -238,12 +273,16 @@ const hasActiveFilters = computed(
     </div>
 
     <div
+      :inert="!searchOpen && !search"
       :class="
         cn(
           'grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out',
-          searchOpen || search ? 'mt-3 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none',
+          searchOpen || search
+            ? 'mt-3 grid-rows-[1fr] opacity-100'
+            : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none',
         )
       "
+      @keydown.esc="closeSearch"
     >
       <div class="overflow-hidden">
         <div class="flex items-center gap-3 p-0.5">
@@ -253,6 +292,7 @@ const hasActiveFilters = computed(
               aria-hidden="true"
             />
             <Input
+              ref="searchInput"
               :model-value="search"
               :placeholder="searchPlaceholder"
               aria-label="Search table"
@@ -266,7 +306,7 @@ const hasActiveFilters = computed(
             aria-label="Close search"
             :tabindex="searchOpen || search ? 0 : -1"
             class="shrink-0 px-1 text-sm font-medium text-foreground transition-colors hover:text-muted-foreground cursor-pointer"
-            @click="searchOpen = false; emit('update:search', '')"
+            @click="closeSearch"
           >
             Cancel
           </button>
@@ -275,7 +315,7 @@ const hasActiveFilters = computed(
     </div>
 
     <div
-      v-if="advancedOpen && (extraFilters.length > 0 || hasActiveFilters)"
+      v-if="advancedOpen && extraFilters.length > 0"
       class="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3"
     >
       <select

@@ -30,7 +30,9 @@ const route = useRoute()
 const toast = useToast()
 
 const section = computed(() =>
-  route.params.variant ? `timeline-${String(route.params.variant)}` : String(route.params.section || 'avatar'),
+  route.params.variant
+    ? `timeline-${String(route.params.variant)}`
+    : String(route.params.section || 'avatar'),
 )
 
 const titleMap: Record<string, string> = {
@@ -74,9 +76,24 @@ const treeItems = [
 ]
 
 const events = [
-  { id: 'e1', title: 'Workspace created', time: '09:12 AM', detail: 'Initial configuration applied.' },
-  { id: 'e2', title: 'Team members invited', time: '11:40 AM', detail: 'Sent 4 email invitations.' },
-  { id: 'e3', title: 'First deployment succeeded', time: '02:18 PM', detail: 'Released v0.1.2 to production.' },
+  {
+    id: 'e1',
+    title: 'Workspace created',
+    time: '09:12 AM',
+    detail: 'Initial configuration applied.',
+  },
+  {
+    id: 'e2',
+    title: 'Team members invited',
+    time: '11:40 AM',
+    detail: 'Sent 4 email invitations.',
+  },
+  {
+    id: 'e3',
+    title: 'First deployment succeeded',
+    time: '02:18 PM',
+    detail: 'Released v0.1.2 to production.',
+  },
 ]
 </script>
 
@@ -126,7 +143,9 @@ const events = [
     <Card v-else-if="section === 'media-player'" class="max-w-xl">
       <CardHeader><CardTitle>Audio Preview</CardTitle></CardHeader>
       <CardContent>
-        <div class="rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground">
+        <div
+          class="rounded-lg border border-border bg-background p-4 text-sm text-muted-foreground"
+        >
           Media player container ready for native &lt;audio&gt; / &lt;video&gt; elements.
         </div>
       </CardContent>
@@ -159,7 +178,10 @@ const events = [
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-              <AlertDialogDescription>This confirmation dialog replaces SweetAlert2 with Reka UI AlertDialog.</AlertDialogDescription>
+              <AlertDialogDescription
+                >This confirmation dialog replaces SweetAlert2 with Reka UI
+                AlertDialog.</AlertDialogDescription
+              >
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>

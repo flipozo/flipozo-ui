@@ -15,8 +15,8 @@ Peer dependency: `vue@^3.5.0`.
 Import the design system theme and point Tailwind's `@source` at the package `dist`:
 
 ```css
-@import "tailwindcss";
-@import "@flipozo/admin-ui/theme.css";
+@import 'tailwindcss';
+@import '@flipozo/admin-ui/theme.css';
 @source "../../node_modules/@flipozo/admin-ui/dist";
 ```
 
@@ -31,9 +31,7 @@ import { AdminLayout, AdminUiProvider, type AdminUiConfig } from '@flipozo/admin
 const config: AdminUiConfig = {
   appName: 'My Admin',
   storageKey: 'my-admin',
-  navigation: [
-    { id: 'dashboard', label: 'Dashboard', href: '/' },
-  ],
+  navigation: [{ id: 'dashboard', label: 'Dashboard', href: '/' }],
 }
 </script>
 

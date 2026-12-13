@@ -197,7 +197,9 @@ const recentActivities: RecentActivityItem[] = [
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem @select="toast.info('Edit clicked')">Edit item</DropdownMenuItem>
-                <DropdownMenuItem @select="toast.info('Duplicate clicked')">Duplicate</DropdownMenuItem>
+                <DropdownMenuItem @select="toast.info('Duplicate clicked')"
+                  >Duplicate</DropdownMenuItem
+                >
                 <DropdownMenuSeparator />
                 <DropdownMenuItem destructive @select="toast.error('Delete clicked')">
                   Delete
@@ -223,7 +225,11 @@ const recentActivities: RecentActivityItem[] = [
           <Button variant="outline" size="sm" @click="toast.success('Saved', 'Changes persisted.')">
             Success Toast
           </Button>
-          <Button variant="outline" size="sm" @click="toast.error('Failed', 'Invalid input detected.')">
+          <Button
+            variant="outline"
+            size="sm"
+            @click="toast.error('Failed', 'Invalid input detected.')"
+          >
             Error Toast
           </Button>
           <Button variant="outline" size="sm" @click="toast.warning('Warning', 'Quota at 85%.')">
@@ -245,7 +251,12 @@ const recentActivities: RecentActivityItem[] = [
           </FormField>
           <FormField label="Error State" error="This field is required by the server.">
             <template #default="{ id, invalid, describedBy }">
-              <Input :id="id" :invalid="invalid" :aria-describedby="describedBy" placeholder="Invalid input" />
+              <Input
+                :id="id"
+                :invalid="invalid"
+                :aria-describedby="describedBy"
+                placeholder="Invalid input"
+              />
             </template>
           </FormField>
           <FormField label="Select Dropdown">
@@ -363,7 +374,7 @@ const recentActivities: RecentActivityItem[] = [
           </FormField>
           <div class="flex flex-wrap items-center justify-between gap-4">
             <FormField label="Rating">
-              <Rating v-model="ratingVal" />
+              <Rating v-model="ratingVal" aria-label="Rating" />
             </FormField>
             <FormField label="Toggle &amp; Group">
               <div class="flex items-center gap-2">
@@ -376,10 +387,10 @@ const recentActivities: RecentActivityItem[] = [
             </FormField>
           </div>
           <Separator />
-          <FormField label="Color Field &amp; Swatch Picker">
+          <FormField v-slot="{ id }" label="Color Field &amp; Swatch Picker">
             <div class="space-y-2">
-              <ColorSwatchPicker v-model="colorVal" />
-              <ColorField v-model="colorVal" />
+              <ColorSwatchPicker v-model="colorVal" aria-label="Color swatches" />
+              <ColorField :id="id" v-model="colorVal" />
             </div>
           </FormField>
         </CardContent>
@@ -407,14 +418,18 @@ const recentActivities: RecentActivityItem[] = [
               </HoverCardTrigger>
               <HoverCardContent>
                 <p class="text-sm font-medium">Reka UI 3.0 HoverCard</p>
-                <p class="mt-1 text-xs text-muted-foreground">Accessible preview card on hover/focus.</p>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  Accessible preview card on hover/focus.
+                </p>
               </HoverCardContent>
             </HoverCard>
             <Collapsible>
               <CollapsibleTrigger>
                 <Button variant="outline" size="sm">Toggle Collapsible</Button>
               </CollapsibleTrigger>
-              <CollapsibleContent class="mt-2 rounded-md border border-border p-3 text-xs text-muted-foreground">
+              <CollapsibleContent
+                class="mt-2 rounded-md border border-border p-3 text-xs text-muted-foreground"
+              >
                 Collapsible section content.
               </CollapsibleContent>
             </Collapsible>
@@ -426,7 +441,11 @@ const recentActivities: RecentActivityItem[] = [
 
     <div class="grid gap-6 md:grid-cols-3">
       <EmptyState title="Empty State" description="Shown when a list or search has no items." />
-      <ErrorState title="Error State" description="Shown when a request fails." @retry="toast.info('Retrying...')" />
+      <ErrorState
+        title="Error State"
+        description="Shown when a request fails."
+        @retry="toast.info('Retrying...')"
+      />
       <Card>
         <CardHeader><CardTitle>Loading State</CardTitle></CardHeader>
         <CardContent><LoadingState :rows="3" /></CardContent>
@@ -458,15 +477,9 @@ const recentActivities: RecentActivityItem[] = [
     <Card>
       <CardHeader><CardTitle>Getting Started &amp; Recent Activities</CardTitle></CardHeader>
       <CardContent class="max-w-sm space-y-5">
-        <GettingStarted
-          :items="gettingStartedItems"
-          @toggle="toggleGettingStartedItem"
-        />
+        <GettingStarted :items="gettingStartedItems" @toggle="toggleGettingStartedItem" />
         <div class="border-t border-dashed border-border" />
-        <RecentActivities
-          subtitle="6 new activities"
-          :items="recentActivities"
-        />
+        <RecentActivities subtitle="6 new activities" :items="recentActivities" />
       </CardContent>
     </Card>
   </div>

@@ -104,6 +104,7 @@ function handleSave() {
   <form class="space-y-5" @submit.prevent="handleSave">
     <!-- Top Bar -->
     <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="sr-only">{{ isEdit ? 'Edit Coupon' : 'Create Coupon' }}</h1>
       <Breadcrumbs :items="breadcrumbs" />
       <div class="flex items-center gap-2">
         <Button type="button" variant="outline" @click="router.push('/coupons')">Cancel</Button>
@@ -140,7 +141,9 @@ function handleSave() {
                   </button>
                 </div>
                 <Input id="coupon-code" v-model="form.code" placeholder="Eg. COUPON10" />
-                <p class="text-xs text-muted-foreground">Customers must enter this code at checkout.</p>
+                <p class="text-xs text-muted-foreground">
+                  Customers must enter this code at checkout.
+                </p>
               </div>
 
               <FormField v-slot="{ id }" label="Coupon Priority">
@@ -156,7 +159,12 @@ function handleSave() {
             <CardTitle class="text-base">Discount Details</CardTitle>
           </CardHeader>
           <CardContent class="pt-5">
-            <div :class="['grid gap-4', form.type === 'percentage' ? 'md:grid-cols-3' : 'md:grid-cols-2']">
+            <div
+              :class="[
+                'grid gap-4',
+                form.type === 'percentage' ? 'md:grid-cols-3' : 'md:grid-cols-2',
+              ]"
+            >
               <FormField v-slot="{ id }" label="Type" required>
                 <Select v-model="form.type">
                   <SelectTrigger :id="id"><SelectValue /></SelectTrigger>
@@ -173,17 +181,32 @@ function handleSave() {
                 required
               >
                 <div class="relative">
-                  <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
+                  <span
+                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                  >
                     {{ form.type === 'percentage' ? '%' : '$' }}
                   </span>
                   <Input :id="id" v-model.number="form.amount" type="number" class="pl-7" />
                 </div>
               </FormField>
 
-              <FormField v-if="form.type === 'percentage'" v-slot="{ id }" label="Max Discount Amount">
+              <FormField
+                v-if="form.type === 'percentage'"
+                v-slot="{ id }"
+                label="Max Discount Amount"
+              >
                 <div class="relative">
-                  <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
-                  <Input :id="id" v-model="form.maxDiscount" type="number" placeholder="leave empty or 0 for no max limit" class="pl-7" />
+                  <span
+                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                    >$</span
+                  >
+                  <Input
+                    :id="id"
+                    v-model="form.maxDiscount"
+                    type="number"
+                    placeholder="leave empty or 0 for no max limit"
+                    class="pl-7"
+                  />
                 </div>
               </FormField>
             </div>
@@ -199,14 +222,32 @@ function handleSave() {
             <div class="grid gap-4 md:grid-cols-2">
               <FormField v-slot="{ id }" label="Min Spend Amount">
                 <div class="relative">
-                  <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
-                  <Input :id="id" v-model="form.minSpend" type="number" placeholder="0.00" class="pl-7" />
+                  <span
+                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                    >$</span
+                  >
+                  <Input
+                    :id="id"
+                    v-model="form.minSpend"
+                    type="number"
+                    placeholder="0.00"
+                    class="pl-7"
+                  />
                 </div>
               </FormField>
               <FormField v-slot="{ id }" label="Max Spend Amount">
                 <div class="relative">
-                  <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">$</span>
-                  <Input :id="id" v-model="form.maxSpend" type="number" placeholder="leave empty or 0 for no max limit" class="pl-7" />
+                  <span
+                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
+                    >$</span
+                  >
+                  <Input
+                    :id="id"
+                    v-model="form.maxSpend"
+                    type="number"
+                    placeholder="leave empty or 0 for no max limit"
+                    class="pl-7"
+                  />
                 </div>
               </FormField>
             </div>
@@ -241,7 +282,9 @@ function handleSave() {
               <Select v-model="form.includeProducts">
                 <SelectTrigger :id="id"><SelectValue placeholder="Select product" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-for="p in INITIAL_PRODUCTS" :key="p.id" :value="p.id">{{ p.name }}</SelectItem>
+                  <SelectItem v-for="p in INITIAL_PRODUCTS" :key="p.id" :value="p.id">{{
+                    p.name
+                  }}</SelectItem>
                 </SelectContent>
               </Select>
             </FormField>
@@ -250,13 +293,19 @@ function handleSave() {
               <Select v-model="form.excludeProducts">
                 <SelectTrigger :id="id"><SelectValue placeholder="Select product" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-for="p in INITIAL_PRODUCTS" :key="p.id" :value="p.id">{{ p.name }}</SelectItem>
+                  <SelectItem v-for="p in INITIAL_PRODUCTS" :key="p.id" :value="p.id">{{
+                    p.name
+                  }}</SelectItem>
                 </SelectContent>
               </Select>
             </FormField>
 
             <FormField v-slot="{ id }" label="By Email Address">
-              <Input :id="id" v-model="form.emailPattern" placeholder="email1@domain.com, *@special.com, ... or regex pattern" />
+              <Input
+                :id="id"
+                v-model="form.emailPattern"
+                placeholder="email1@domain.com, *@special.com, ... or regex pattern"
+              />
             </FormField>
 
             <div class="space-y-1.5">
@@ -280,7 +329,12 @@ function handleSave() {
                 <Input :id="id" v-model="form.usageLimit" type="number" placeholder="Total limit" />
               </FormField>
               <FormField v-slot="{ id }" label="Per Logged in User Limit">
-                <Input :id="id" v-model="form.perUserLimit" type="number" placeholder="Max limit per logged in user" />
+                <Input
+                  :id="id"
+                  v-model="form.perUserLimit"
+                  type="number"
+                  placeholder="Max limit per logged in user"
+                />
               </FormField>
             </div>
           </CardContent>
@@ -339,7 +393,10 @@ function handleSave() {
           </CardHeader>
           <CardContent class="pt-5 text-sm">
             <div v-if="form.code" class="flex items-center gap-2">
-              <span class="text-foreground">Coupon code: <strong class="font-semibold text-title">{{ form.code }}</strong></span>
+              <span class="text-foreground"
+                >Coupon code:
+                <strong class="font-semibold text-title">{{ form.code }}</strong></span
+              >
               <button
                 type="button"
                 class="text-muted-foreground hover:text-foreground cursor-pointer"
@@ -378,9 +435,14 @@ function handleSave() {
             <CardTitle class="text-base">Activity</CardTitle>
           </CardHeader>
           <CardContent class="pt-5">
-            <ol v-if="isEdit && existing" class="relative space-y-5 border-l border-dashed border-border pl-6">
+            <ol
+              v-if="isEdit && existing"
+              class="relative space-y-5 border-l border-dashed border-border pl-6"
+            >
               <li class="relative">
-                <span class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white">
+                <span
+                  class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white"
+                >
                   <Check class="h-2.5 w-2.5" aria-hidden="true" />
                 </span>
                 <p class="text-xs text-muted-foreground">{{ existing.updatedAt }}</p>
@@ -388,10 +450,14 @@ function handleSave() {
                   <span class="text-sm font-medium text-title">Coupon Updated</span>
                   <Badge variant="info">Admin</Badge>
                 </div>
-                <p class="mt-0.5 text-xs text-muted-foreground">Coupon "{{ existing.title }}" updated.</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">
+                  Coupon "{{ existing.title }}" updated.
+                </p>
               </li>
               <li class="relative">
-                <span class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white">
+                <span
+                  class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white"
+                >
                   <Check class="h-2.5 w-2.5" aria-hidden="true" />
                 </span>
                 <p class="text-xs text-muted-foreground">{{ existing.createdAt }}</p>
@@ -399,7 +465,9 @@ function handleSave() {
                   <span class="text-sm font-medium text-title">Coupon Created</span>
                   <Badge variant="info">Admin</Badge>
                 </div>
-                <p class="mt-0.5 text-xs text-muted-foreground">Coupon "{{ existing.title }}" created.</p>
+                <p class="mt-0.5 text-xs text-muted-foreground">
+                  Coupon "{{ existing.title }}" created.
+                </p>
               </li>
             </ol>
             <p v-else class="text-center text-sm text-muted-foreground">No activity found.</p>

@@ -6,12 +6,7 @@ const props = defineProps<{ class?: string }>()
 
 <template>
   <div
-    :class="
-      cn(
-        'min-w-0 rounded-lg border border-border bg-card text-card-foreground',
-        props.class,
-      )
-    "
+    :class="cn('min-w-0 rounded-lg border border-border bg-card text-card-foreground', props.class)"
   >
     <slot />
   </div>

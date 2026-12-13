@@ -1,14 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
-import {
-  Button,
-  DataTable,
-  FormField,
-  Input,
-  StatusBadge,
-  type DataTableColumn,
-} from '../src'
+import { Button, DataTable, FormField, Input, StatusBadge, type DataTableColumn } from '../src'
 
 interface UserRow {
   id: string

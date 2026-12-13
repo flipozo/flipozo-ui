@@ -17,7 +17,12 @@ export default defineConfig({
           if (id.includes('node_modules')) {
             if (id.includes('/reka-ui/') || id.includes('\\reka-ui\\')) return 'vendor-reka'
             if (id.includes('/@lucide/') || id.includes('\\@lucide\\')) return 'vendor-lucide'
-            if (id.includes('/vue-router/') || id.includes('\\vue-router\\') || id.includes('/@vue/') || id.includes('\\@vue\\')) {
+            if (
+              id.includes('/vue-router/') ||
+              id.includes('\\vue-router\\') ||
+              id.includes('/@vue/') ||
+              id.includes('\\@vue\\')
+            ) {
               return 'vendor-vue'
             }
           }

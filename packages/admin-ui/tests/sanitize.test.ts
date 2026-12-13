@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { sanitizeHtml, sanitizeUrl } from '../src/lib/sanitize'
 
 describe('sanitize', () => {
+  it('preserves block alignment without admitting arbitrary CSS or align attributes', () => {
+    expect(sanitizeHtml('<p style="color:red;text-align:center">Hello</p>')).toBe(
+      '<p style="text-align: center;">Hello</p>',
+    )
+    expect(sanitizeHtml('<div align="right">Right</div>')).toBe(
+      '<div style="text-align: right;">Right</div>',
+    )
+    expect(sanitizeHtml('<p align="left;position:fixed">Text</p>')).toBe('<p>Text</p>')
+  })
+
   it('allows safe URL schemes and relative paths', () => {
     expect(sanitizeUrl('https://example.com')).toBe('https://example.com')
     expect(sanitizeUrl('http://example.com/a')).toBe('http://example.com/a')

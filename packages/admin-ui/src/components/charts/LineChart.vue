@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escapeHtml } from '@/lib/escapeHtml'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
 import VisArea from '@unovis/vue/components/area'
 import VisAxis from '@unovis/vue/components/axis'
@@ -36,15 +37,6 @@ const props = withDefaults(
 const x = (_d: ChartDatum, i: number) => i
 const y = (d: ChartDatum) => d.value
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}
-
 function formatVal(v: number): string {
   return `${props.valuePrefix}${formatNumber(v, props.locale)}`
 }
@@ -81,16 +73,37 @@ function tooltipTemplate(d: ChartDatum): string {
 
       <div v-else class="relative" role="img" :aria-label="title || 'Line chart'">
         <VisXYContainer :data="data" :height="height">
-          <VisArea :x="x" :y="y" :curve-type="CurveType.MonotoneX" color="var(--vis-color0)" :opacity="0.12" />
-          <VisLine :x="x" :y="y" :curve-type="CurveType.MonotoneX" color="var(--vis-color0)" :line-width="2" />
-          <VisAxis type="x" :tick-format="tickFormatX" :grid-line="false" :num-ticks="data.length" />
+          <VisArea
+            :x="x"
+            :y="y"
+            :curve-type="CurveType.MonotoneX"
+            color="var(--vis-color0)"
+            :opacity="0.12"
+          />
+          <VisLine
+            :x="x"
+            :y="y"
+            :curve-type="CurveType.MonotoneX"
+            color="var(--vis-color0)"
+            :line-width="2"
+          />
+          <VisAxis
+            type="x"
+            :tick-format="tickFormatX"
+            :grid-line="false"
+            :num-ticks="data.length"
+          />
           <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
           <VisCrosshair :template="tooltipTemplate" color="var(--vis-color0)" />
           <VisTooltip />
         </VisXYContainer>
 
         <table class="sr-only">
-          <caption>{{ title || 'Line chart data' }}</caption>
+          <caption>
+            {{
+              title || 'Line chart data'
+            }}
+          </caption>
           <thead>
             <tr>
               <th>Label</th>

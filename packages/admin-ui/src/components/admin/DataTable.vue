@@ -94,6 +94,7 @@ watch(
 )
 
 function emitQuery() {
+  clearSearchDebounce()
   emit('query-change', {
     page: internalPage.value,
     pageSize: internalPageSize.value,
@@ -115,6 +116,12 @@ function getCellDisplayValue(row: TData, col: DataTableColumn<TData>): string {
   const raw = getCellRawValue(row, col)
   return raw === null || raw === undefined ? '' : String(raw)
 }
+
+const pageSizeChoices = computed(() =>
+  props.pageSizeOptions.includes(internalPageSize.value)
+    ? props.pageSizeOptions
+    : [internalPageSize.value, ...props.pageSizeOptions],
+)
 
 const visibleColumns = computed(() =>
   props.columns.filter((col) => !hiddenColumns.value.has(col.id)),
@@ -145,9 +152,7 @@ const clientFilteredRows = computed(() => {
     if (!val) continue
     result = result.filter((row) => {
       const col = props.columns.find((c) => c.id === key || c.accessorKey === key)
-      const raw = col
-        ? getCellRawValue(row, col)
-        : (row as Record<string, unknown>)[key]
+      const raw = col ? getCellRawValue(row, col) : (row as Record<string, unknown>)[key]
       return String(raw ?? '').toLowerCase() === val.toLowerCase()
     })
   }
@@ -217,9 +222,7 @@ const selectedRowsList = computed(() =>
   ),
 )
 
-const selectedIdsList = computed(() =>
-  selectedRowsList.value.map((row) => props.getRowId(row)),
-)
+const selectedIdsList = computed(() => selectedRowsList.value.map((row) => props.getRowId(row)))
 
 watch(clientFilteredRows, (visibleRows) => {
   if (props.mode !== 'client' || selectedIds.value.size === 0) return
@@ -374,6 +377,7 @@ function toggleColumn(columnId: string) {
   if (next.has(columnId)) {
     next.delete(columnId)
   } else {
+    if (visibleColumns.value.length <= 1) return
     next.add(columnId)
   }
   hiddenColumns.value = next
@@ -443,9 +447,7 @@ function clearSelection() {
             <tr>
               <th v-if="selectable" scope="col" class="w-10 px-4 py-2">
                 <Checkbox
-                  :model-value="
-                    allPageSelected ? true : somePageSelected ? 'indeterminate' : false
-                  "
+                  :model-value="allPageSelected ? true : somePageSelected ? 'indeterminate' : false"
                   aria-label="Select all rows on this page"
                   @update:model-value="toggleSelectAll"
                 />
@@ -482,9 +484,7 @@ function clearSelection() {
                 </button>
                 <span v-else>{{ col.header }}</span>
               </th>
-              <th v-if="$slots.actions" scope="col" class="px-4 py-2.5 text-right">
-                Actions
-              </th>
+              <th v-if="$slots.actions" scope="col" class="px-4 py-2.5 text-right">Actions</th>
             </tr>
           </thead>
 
@@ -502,8 +502,8 @@ function clearSelection() {
               </td>
             </tr>
             <tr
-              v-else
               v-for="row in displayedRows"
+              v-else
               :key="getRowId(row)"
               :data-selected="selectedIds.has(getRowId(row)) ? 'true' : undefined"
               class="transition-colors hover:bg-muted/40 data-[selected=true]:bg-accent/30"
@@ -527,11 +527,7 @@ function clearSelection() {
                   )
                 "
               >
-                <slot
-                  :name="`cell-${col.id}`"
-                  :row="row"
-                  :value="getCellRawValue(row, col)"
-                >
+                <slot :name="`cell-${col.id}`" :row="row" :value="getCellRawValue(row, col)">
                   {{ getCellDisplayValue(row, col) }}
                 </slot>
               </td>
@@ -563,7 +559,7 @@ function clearSelection() {
             </SelectTrigger>
             <SelectContent class="rounded-lg p-1">
               <SelectItem
-                v-for="size in pageSizeOptions"
+                v-for="size in pageSizeChoices"
                 :key="size"
                 :value="String(size)"
                 class="rounded-md px-2 text-sm"

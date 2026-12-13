@@ -147,7 +147,12 @@ function onSlotDrop(rowId: string, colKey: string) {
                 class="inline-flex cursor-grab items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background transition-opacity hover:opacity-90 active:cursor-grabbing"
                 @click="emit('editElement', row.id, colKey, el.id)"
               >
-                <component :is="getDef(el.type)?.icon" v-if="getDef(el.type)" class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <component
+                  :is="getDef(el.type)?.icon"
+                  v-if="getDef(el.type)"
+                  class="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{{ getDef(el.type)?.title ?? el.type }}</span>
               </button>
             </div>

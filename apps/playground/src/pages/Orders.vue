@@ -6,12 +6,6 @@ import {
   Button,
   DataTable,
   PageHeader,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
   StatusBadge,
   formatCurrency,
   type DataTableColumn,
@@ -28,8 +22,6 @@ const page = ref(1)
 const pageSize = 8
 const loading = ref(true)
 const error = ref<string | null>(null)
-const selectedOrder = ref<DemoOrderRecord | null>(null)
-const sheetOpen = ref(false)
 
 let requestSequence = 0
 let lastQuery: DataTableQueryState = { page: 1, pageSize, search: '', filters: {} }
@@ -120,45 +112,5 @@ onMounted(() => fetchOrders(lastQuery))
         </Button>
       </template>
     </DataTable>
-
-    <Sheet v-model:open="sheetOpen">
-      <SheetContent v-if="selectedOrder" side="right">
-        <SheetHeader>
-          <SheetTitle>{{ selectedOrder.orderNumber }}</SheetTitle>
-          <SheetDescription>Order summary and billing details</SheetDescription>
-        </SheetHeader>
-
-        <dl class="space-y-3 border-y border-border py-4 text-sm">
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Customer</dt>
-            <dd class="font-medium">{{ selectedOrder.customer }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Billing Email</dt>
-            <dd class="font-medium">{{ selectedOrder.email }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Status</dt>
-            <dd><StatusBadge :status="selectedOrder.status" /></dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Items</dt>
-            <dd class="tabular-nums">{{ selectedOrder.itemsCount }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Total</dt>
-            <dd class="tabular-nums font-semibold">{{ formatCurrency(selectedOrder.total) }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt class="text-muted-foreground">Created</dt>
-            <dd>{{ selectedOrder.createdAt }}</dd>
-          </div>
-        </dl>
-
-        <SheetFooter>
-          <Button variant="outline" @click="sheetOpen = false">Close</Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
   </div>
 </template>

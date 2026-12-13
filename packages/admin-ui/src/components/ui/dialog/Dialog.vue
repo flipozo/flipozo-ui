@@ -8,6 +8,7 @@ export interface DialogProps {
 }
 
 withDefaults(defineProps<DialogProps>(), {
+  open: undefined,
   modal: true,
 })
 

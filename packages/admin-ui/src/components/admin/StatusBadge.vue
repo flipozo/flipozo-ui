@@ -39,9 +39,7 @@ const variant = computed<BadgeProps['variant']>(() => {
 
 const displayLabel = computed(() => {
   if (props.label) return props.label
-  return props.status
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+  return props.status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 })
 </script>
 

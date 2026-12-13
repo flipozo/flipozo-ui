@@ -42,7 +42,9 @@ const emit = defineEmits<{
   >
     <EditableArea class="flex-1 text-sm text-foreground">
       <EditablePreview class="rounded px-2 py-1 hover:bg-muted cursor-text" />
-      <EditableInput class="h-8 w-full rounded-md border border-input bg-card px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring" />
+      <EditableInput
+        class="h-8 w-full rounded-md border border-input bg-card px-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+      />
     </EditableArea>
 
     <EditableEditTrigger

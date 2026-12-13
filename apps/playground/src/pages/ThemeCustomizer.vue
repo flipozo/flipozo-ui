@@ -76,7 +76,8 @@ function resetTokens() {
 }
 
 const cssSnippet = computed(
-  () => `:root {\n  --admin-primary: ${primaryColor.value};\n  --admin-ring: ${primaryColor.value};\n  --admin-radius: ${radius.value};\n}`,
+  () =>
+    `:root {\n  --admin-primary: ${primaryColor.value};\n  --admin-ring: ${primaryColor.value};\n  --admin-radius: ${radius.value};\n}`,
 )
 
 async function copyTokens() {
@@ -133,10 +134,7 @@ async function copyTokens() {
               variant="outline"
               @click="primaryColor = preset.hex"
             >
-              <span
-                class="h-3 w-3 rounded-full"
-                :style="{ backgroundColor: preset.hex }"
-              />
+              <span class="h-3 w-3 rounded-full" :style="{ backgroundColor: preset.hex }" />
               {{ preset.name }}
             </Button>
           </div>
@@ -148,7 +146,8 @@ async function copyTokens() {
           >
             <AlertTriangle class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Contrast with white text is {{ contrastWithWhite }}:1 (below WCAG AA 4.5:1). Choose a darker shade or adjust <code>--admin-primary-foreground</code>.
+              Contrast with white text is {{ contrastWithWhite }}:1 (below WCAG AA 4.5:1). Choose a
+              darker shade or adjust <code>--admin-primary-foreground</code>.
             </span>
           </div>
 
@@ -175,7 +174,9 @@ async function copyTokens() {
           <CardDescription>Contrast vs white: {{ contrastWithWhite }}:1</CardDescription>
         </CardHeader>
         <CardContent>
-          <pre class="overflow-x-auto rounded-md border border-border bg-muted p-4 text-xs text-foreground">{{ cssSnippet }}</pre>
+          <pre
+            class="overflow-x-auto rounded-md border border-border bg-muted p-4 text-xs text-foreground"
+            >{{ cssSnippet }}</pre>
         </CardContent>
       </Card>
     </div>

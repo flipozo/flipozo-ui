@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RadioGroupRoot, RadioGroupItem } from 'reka-ui'
 import { computed, ref, watch, type Component } from 'vue'
 import { Layers } from '@lucide/vue'
 import { cn } from '@/lib/cn'
@@ -9,7 +10,7 @@ export interface RecentActivityItem {
   timestamp: string
   description?: string
   actor?: string
-  period?: 'today' | 'yesterday' | 'week'
+  period?: string
   icon?: Component
 }
 
@@ -58,12 +59,6 @@ function selectFilter(id: string) {
 
 const filteredItems = computed(() => {
   if (activeFilter.value === 'all') return props.items
-  if (activeFilter.value === 'today') {
-    return props.items.filter((item) => item.period === 'today')
-  }
-  if (activeFilter.value === 'yesterday') {
-    return props.items.filter((item) => item.period === 'yesterday')
-  }
   if (activeFilter.value === 'week') {
     return props.items.filter(
       (item) => item.period === 'today' || item.period === 'yesterday' || item.period === 'week',
@@ -80,26 +75,29 @@ const filteredItems = computed(() => {
       {{ subtitle ?? `${filteredItems.length} new activities` }}
     </p>
 
-    <div v-if="filters.length > 0" class="mt-3 flex flex-wrap items-center gap-1" role="tablist">
-      <button
+    <RadioGroupRoot
+      v-if="filters.length > 0"
+      class="mt-3 flex flex-wrap items-center gap-1"
+      aria-label="Activity period"
+      :model-value="activeFilter"
+      @update:model-value="selectFilter(String($event))"
+    >
+      <RadioGroupItem
         v-for="filter in filters"
         :key="filter.id"
-        type="button"
-        role="tab"
-        :aria-selected="activeFilter === filter.id"
+        :value="filter.id"
         :class="
           cn(
-            'cursor-pointer rounded-[6px] px-2.5 py-1 text-xs transition-colors',
+            'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[6px] px-2.5 py-1 text-xs transition-colors',
             activeFilter === filter.id
               ? 'bg-muted font-medium text-title'
               : 'text-muted-foreground hover:text-foreground',
           )
         "
-        @click="selectFilter(filter.id)"
       >
         {{ filter.label }}
-      </button>
-    </div>
+      </RadioGroupItem>
+    </RadioGroupRoot>
 
     <div v-if="filteredItems.length === 0" class="mt-5 text-xs text-muted-foreground">
       No activities for this period.

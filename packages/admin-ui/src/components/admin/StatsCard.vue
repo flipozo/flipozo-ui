@@ -66,7 +66,10 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
         {{ value }}
       </p>
 
-      <div v-if="change || description" class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs">
+      <div
+        v-if="change || description"
+        class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs"
+      >
         <span
           v-if="change"
           :class="

@@ -16,9 +16,7 @@ const props = withDefaults(
 
 <template>
   <DialogPortal>
-    <DialogOverlay
-      class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] transition-opacity"
-    />
+    <DialogOverlay class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] transition-opacity" />
     <DialogContent
       :class="
         cn(

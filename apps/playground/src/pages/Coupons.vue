@@ -133,14 +133,20 @@ function deleteCoupon(id: string) {
 
       <template #cell-status="{ row }">
         <Badge
-          :variant="row.status === 'active' ? 'success' : row.status === 'expired' ? 'destructive' : 'info'"
+          :variant="
+            row.status === 'active' ? 'success' : row.status === 'expired' ? 'destructive' : 'info'
+          "
         >
-          {{ row.status === 'active' ? 'Active' : row.status === 'expired' ? 'Expired' : 'Disabled' }}
+          {{
+            row.status === 'active' ? 'Active' : row.status === 'expired' ? 'Expired' : 'Disabled'
+          }}
         </Badge>
       </template>
 
       <template #cell-endDate="{ row }">
-        <span class="text-muted-foreground">{{ row.endDate ? row.endDate.split('T')[0] : 'n/a' }}</span>
+        <span class="text-muted-foreground">{{
+          row.endDate ? row.endDate.split('T')[0] : 'n/a'
+        }}</span>
       </template>
 
       <template #cell-actions="{ row }">
@@ -151,9 +157,13 @@ function deleteCoupon(id: string) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="router.push(`/coupons/${row.id}/edit`)">Edit</DropdownMenuItem>
+            <DropdownMenuItem @select="router.push(`/coupons/${row.id}/edit`)"
+              >Edit</DropdownMenuItem
+            >
             <DropdownMenuItem @select="duplicateCoupon(row)">Duplicate</DropdownMenuItem>
-            <DropdownMenuItem class="text-destructive" @select="deleteCoupon(row.id)">Delete</DropdownMenuItem>
+            <DropdownMenuItem class="text-destructive" @select="deleteCoupon(row.id)"
+              >Delete</DropdownMenuItem
+            >
           </DropdownMenuContent>
         </DropdownMenu>
       </template>

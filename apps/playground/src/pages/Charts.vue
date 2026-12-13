@@ -190,7 +190,9 @@ const scatterTriggers = {
       <Card>
         <CardHeader>
           <CardTitle>Multi-Series Line Chart</CardTitle>
-          <CardDescription>Revenue vs Expenses using themeable Unovis CSS variables</CardDescription>
+          <CardDescription
+            >Revenue vs Expenses using themeable Unovis CSS variables</CardDescription
+          >
         </CardHeader>
         <CardContent>
           <VisXYContainer :data="financialSeries" :height="220">

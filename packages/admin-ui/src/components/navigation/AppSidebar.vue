@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { visibleNavigation, matchesPath, hasActiveRoute, navigationHref } from '@/lib/navigation'
 import { computed, ref, watch } from 'vue'
 import { ChevronRight, PanelLeft } from '@lucide/vue'
 import type { NavItem } from '@/types/navigation'
@@ -25,9 +26,7 @@ const emit = defineEmits<{
 
 const { config, sidebar } = useAdminUi()
 
-const navItems = computed(() =>
-  (props.navigation ?? config.value.navigation).filter((item) => item.visible !== false),
-)
+const navItems = computed(() => visibleNavigation(props.navigation ?? config.value.navigation))
 
 interface NavSectionGroup {
   title?: string
@@ -54,7 +53,7 @@ function collectActiveGroupIds(items: NavItem[]): string[] {
   const ids: string[] = []
   for (const item of items) {
     if (item.children && item.children.length > 0) {
-      if (item.children.some((c) => isItemActive(c))) {
+      if (item.children.some((c) => hasActiveRoute(props.currentPath, c))) {
         ids.push(item.id)
       }
       ids.push(...collectActiveGroupIds(item.children))
@@ -67,9 +66,17 @@ function syncOpenGroupsWithRoute() {
   openGroups.value = collectActiveGroupIds(navItems.value)
 }
 
+watch(
+  () => props.currentPath,
+  () => sidebar.setMobileOpen(false),
+)
 watch(() => props.currentPath, syncOpenGroupsWithRoute, { immediate: true })
 
-function findAncestorPath(items: NavItem[], targetId: string, path: string[] = []): string[] | null {
+function findAncestorPath(
+  items: NavItem[],
+  targetId: string,
+  path: string[] = [],
+): string[] | null {
   for (const item of items) {
     const nextPath = [...path, item.id]
     if (item.id === targetId) return nextPath
@@ -90,33 +97,28 @@ function toggleGroup(id: string) {
   }
 }
 
+function expandGroup(item: NavItem) {
+  sidebar.setCollapsed(false)
+  if (!isGroupOpen(item)) toggleGroup(item.id)
+}
+
 function isGroupOpen(item: NavItem): boolean {
   return openGroups.value.includes(item.id)
 }
 
 function isHrefActive(href?: string): boolean {
-  if (!href) return false
-  if (href === '/') return props.currentPath === '/'
-  return props.currentPath === href || props.currentPath.startsWith(`${href}/`)
+  return matchesPath(props.currentPath, href)
 }
 
 function isItemActive(item: NavItem): boolean {
-  if (isHrefActive(item.href)) return true
-  return Boolean(item.children?.some((c) => isItemActive(c)))
-}
-
-function isModifiedClick(event: MouseEvent): boolean {
-  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
+  return item.children?.length ? hasActiveRoute(props.currentPath, item) : isHrefActive(item.href)
 }
 
 function handleLinkClick(item: NavItem, event: MouseEvent) {
-  if (item.disabled || !item.href) {
-    event.preventDefault()
-    return
-  }
+  const destination = navigationHref(item, event)
+  if (!destination) return
   sidebar.setMobileOpen(false)
-  if (item.external || isModifiedClick(event)) return
-  emit('navigate', item.href, event)
+  emit('navigate', destination, event)
 }
 </script>
 
@@ -152,7 +154,10 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
       </button>
     </div>
 
-    <nav class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
+    <nav
+      aria-label="Primary"
+      class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+    >
       <div
         v-for="(section, sIdx) in sections"
         :key="section.title || `sec-${sIdx}`"
@@ -186,9 +191,14 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                           : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                       )
                     "
-                    @click="sidebar.setCollapsed(false); if (!isGroupOpen(item)) toggleGroup(item.id)"
+                    @click="expandGroup(item)"
                   >
-                    <component :is="item.icon" v-if="item.icon" class="h-4 w-4" aria-hidden="true" />
+                    <component
+                      :is="item.icon"
+                      v-if="item.icon"
+                      class="h-4 w-4"
+                      aria-hidden="true"
+                    />
                     <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
                   </button>
                 </TooltipTrigger>
@@ -251,13 +261,9 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
             <template v-else>
               <Tooltip v-if="sidebar.collapsed.value">
                 <TooltipTrigger>
-                  <slot
-                    name="nav-link"
-                    :item="item"
-                    :active="isItemActive(item)"
-                    :collapsed="true"
-                  >
+                  <slot name="nav-link" :item="item" :active="isItemActive(item)" :collapsed="true">
                     <a
+                      :aria-label="item.label"
                       :href="item.disabled ? undefined : item.href"
                       :aria-current="isItemActive(item) ? 'page' : undefined"
                       :aria-disabled="item.disabled ? 'true' : undefined"
@@ -274,7 +280,12 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                       "
                       @click="handleLinkClick(item, $event)"
                     >
-                      <component :is="item.icon" v-if="item.icon" class="h-4 w-4" aria-hidden="true" />
+                      <component
+                        :is="item.icon"
+                        v-if="item.icon"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      />
                       <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
                     </a>
                   </slot>
@@ -283,12 +294,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
               </Tooltip>
 
               <div v-else>
-                <slot
-                  name="nav-link"
-                  :item="item"
-                  :active="isItemActive(item)"
-                  :collapsed="false"
-                >
+                <slot name="nav-link" :item="item" :active="isItemActive(item)" :collapsed="false">
                   <a
                     :href="item.disabled ? undefined : item.href"
                     :aria-current="isItemActive(item) ? 'page' : undefined"
@@ -346,7 +352,10 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         <span class="text-sm font-semibold text-sidebar-foreground">Navigation</span>
       </div>
 
-      <nav aria-label="Mobile navigation" class="flex-1 space-y-4 overflow-y-auto p-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden">
+      <nav
+        aria-label="Mobile navigation"
+        class="flex-1 space-y-4 overflow-y-auto p-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+      >
         <div
           v-for="(section, sIdx) in sections"
           :key="section.title || `m-sec-${sIdx}`"
@@ -435,7 +444,12 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   @click="handleLinkClick(item, $event)"
                 >
                   <span class="flex min-w-0 items-center gap-2.5">
-                    <component :is="item.icon" v-if="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <component
+                      :is="item.icon"
+                      v-if="item.icon"
+                      class="h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span class="truncate">{{ item.label }}</span>
                   </span>
                   <Badge

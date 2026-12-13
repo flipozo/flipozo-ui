@@ -109,7 +109,8 @@ const channelOrders = [
         </CardHeader>
         <CardContent>
           <p class="text-sm text-foreground">
-            Cards use a unified 8px border radius, white surface background, and subtle border token.
+            Cards use a unified 8px border radius, white surface background, and subtle border
+            token.
           </p>
         </CardContent>
       </Card>
@@ -230,7 +231,9 @@ const channelOrders = [
         <CardHeader class="flex flex-row items-start justify-between gap-4">
           <div>
             <CardTitle>Sync Inventory</CardTitle>
-            <CardDescription>Manually refresh catalog counts from the warehouse API.</CardDescription>
+            <CardDescription
+              >Manually refresh catalog counts from the warehouse API.</CardDescription
+            >
           </div>
           <Button variant="outline" :loading="refreshing" @click="triggerRefresh">
             <RefreshCw class="h-4 w-4" aria-hidden="true" />

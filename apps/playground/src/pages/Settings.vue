@@ -16,7 +16,12 @@ import {
 const activeSection = ref('profile')
 const sections: SettingsNavItem[] = [
   { id: 'profile', label: 'Profile', description: 'Display name and email', icon: User },
-  { id: 'notifications', label: 'Notifications', description: 'Email and security alerts', icon: Bell },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    description: 'Email and security alerts',
+    icon: Bell,
+  },
 ]
 
 const profile = ref({

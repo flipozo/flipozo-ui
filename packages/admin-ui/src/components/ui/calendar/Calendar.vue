@@ -14,7 +14,7 @@ import {
   CalendarPrev,
   CalendarRoot,
 } from 'reka-ui'
-import { getLocalTimeZone, parseStringToDateValue, today, type DateValue } from 'reka-ui/date'
+import { parseIsoDate } from '@/lib/dates'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
@@ -35,14 +35,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
 }>()
 
-const parsedValue = computed<DateValue | undefined>(() => {
-  if (!props.modelValue) return undefined
-  try {
-    return parseStringToDateValue(props.modelValue, today(getLocalTimeZone()))
-  } catch {
-    return undefined
-  }
-})
+const parsedValue = computed(() => parseIsoDate(props.modelValue))
 </script>
 
 <template>
@@ -51,7 +44,9 @@ const parsedValue = computed<DateValue | undefined>(() => {
     :model-value="parsedValue"
     :locale="locale"
     :disabled="disabled"
-    :class="cn('w-fit rounded-lg border border-border bg-card p-3 text-card-foreground', props.class)"
+    :class="
+      cn('w-fit rounded-lg border border-border bg-card p-3 text-card-foreground', props.class)
+    "
     @update:model-value="emit('update:modelValue', $event ? $event.toString() : undefined)"
   >
     <CalendarHeader class="mb-2 flex items-center justify-between">
@@ -70,7 +65,11 @@ const parsedValue = computed<DateValue | undefined>(() => {
       </CalendarNext>
     </CalendarHeader>
 
-    <CalendarGrid v-for="month in grid" :key="month.value.toString()" class="w-full border-collapse">
+    <CalendarGrid
+      v-for="month in grid"
+      :key="month.value.toString()"
+      class="w-full border-collapse"
+    >
       <CalendarGridHead>
         <CalendarGridRow class="grid grid-cols-7">
           <CalendarHeadCell

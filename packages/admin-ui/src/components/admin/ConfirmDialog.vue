@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { nextTick } from 'vue'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -21,7 +21,7 @@ export interface ConfirmDialogProps {
   loading?: boolean
 }
 
-withDefaults(defineProps<ConfirmDialogProps>(), {
+const props = withDefaults(defineProps<ConfirmDialogProps>(), {
   confirmLabel: 'Confirm',
   cancelLabel: 'Cancel',
   variant: 'destructive',
@@ -33,10 +33,17 @@ const emit = defineEmits<{
   confirm: []
   cancel: []
 }>()
+async function confirm() {
+  if (props.loading) return
+  emit('confirm')
+  // Let the parent enter its pending state before auto-closing synchronous actions.
+  await nextTick()
+  if (props.open && !props.loading) emit('update:open', false)
+}
 </script>
 
 <template>
-  <AlertDialog :open="open" @update:open="emit('update:open', $event)">
+  <AlertDialog :open="open" @update:open="!loading && emit('update:open', $event)">
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>{{ title }}</AlertDialogTitle>
@@ -49,23 +56,17 @@ const emit = defineEmits<{
 
       <AlertDialogFooter>
         <AlertDialogCancel>
-          <Button
-            variant="outline"
-            :disabled="loading"
-            @click="emit('cancel')"
-          >
+          <Button variant="outline" :disabled="loading" @click="emit('cancel')">
             {{ cancelLabel }}
           </Button>
         </AlertDialogCancel>
-        <AlertDialogAction>
-          <Button
-            :variant="variant === 'destructive' ? 'destructive' : 'primary'"
-            :loading="loading"
-            @click="emit('confirm')"
-          >
-            {{ confirmLabel }}
-          </Button>
-        </AlertDialogAction>
+        <Button
+          :variant="variant === 'destructive' ? 'destructive' : 'primary'"
+          :loading="loading"
+          @click="confirm"
+        >
+          {{ confirmLabel }}
+        </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
   </AlertDialog>

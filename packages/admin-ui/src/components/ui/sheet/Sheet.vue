@@ -6,7 +6,7 @@ export interface SheetProps {
   defaultOpen?: boolean
 }
 
-defineProps<SheetProps>()
+withDefaults(defineProps<SheetProps>(), { open: undefined })
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
@@ -14,11 +14,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <DialogRoot
-    :open="open"
-    :default-open="defaultOpen"
-    @update:open="emit('update:open', $event)"
-  >
+  <DialogRoot :open="open" :default-open="defaultOpen" @update:open="emit('update:open', $event)">
     <slot />
   </DialogRoot>
 </template>

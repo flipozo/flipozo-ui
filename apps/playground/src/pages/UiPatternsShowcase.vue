@@ -86,9 +86,21 @@ const dialogOpen = ref(false)
 const sheetOpen = ref(false)
 const page = ref(1)
 const slides = [
-  { id: '1', title: 'Slide 1 — Unified Design Tokens', body: 'Consistent color, spacing, and radius tokens.' },
-  { id: '2', title: 'Slide 2 — Accessible Primitives', body: 'Built on Reka UI with keyboard navigation and ARIA.' },
-  { id: '3', title: 'Slide 3 — Data Tables & Charts', body: 'Server/client DataTable and Unovis charts included.' },
+  {
+    id: '1',
+    title: 'Slide 1 — Unified Design Tokens',
+    body: 'Consistent color, spacing, and radius tokens.',
+  },
+  {
+    id: '2',
+    title: 'Slide 2 — Accessible Primitives',
+    body: 'Built on Reka UI with keyboard navigation and ARIA.',
+  },
+  {
+    id: '3',
+    title: 'Slide 3 — Data Tables & Charts',
+    body: 'Server/client DataTable and Unovis charts included.',
+  },
 ]
 </script>
 
@@ -98,6 +110,7 @@ const slides = [
 
     <!-- Accordion -->
     <Card v-if="section === 'accordion'" class="max-w-2xl">
+      <h2 class="sr-only">Frequently asked questions</h2>
       <CardContent class="pt-6">
         <Accordion type="single" collapsible>
           <AccordionItem value="item-1">
@@ -125,7 +138,9 @@ const slides = [
           <p class="text-muted-foreground">Your workspace configuration is up to date.</p>
         </div>
       </div>
-      <div class="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm">
+      <div
+        class="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
+      >
         <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
         <div>
           <p class="font-medium text-destructive">Action Required</p>
@@ -215,8 +230,12 @@ const slides = [
         <Carousel :items="slides">
           <template #default="{ item }">
             <div class="rounded-lg border border-border bg-background p-8 text-center">
-              <p class="text-base font-semibold text-title">{{ (item as (typeof slides)[number]).title }}</p>
-              <p class="mt-1 text-sm text-muted-foreground">{{ (item as (typeof slides)[number]).body }}</p>
+              <p class="text-base font-semibold text-title">
+                {{ (item as (typeof slides)[number]).title }}
+              </p>
+              <p class="mt-1 text-sm text-muted-foreground">
+                {{ (item as (typeof slides)[number]).body }}
+              </p>
             </div>
           </template>
         </Carousel>
@@ -230,7 +249,9 @@ const slides = [
           <CollapsibleTrigger as-child>
             <Button variant="outline">{{ collapseOpen ? 'Hide Details' : 'Show Details' }}</Button>
           </CollapsibleTrigger>
-          <CollapsibleContent class="rounded-lg border border-border bg-background p-4 text-sm text-foreground">
+          <CollapsibleContent
+            class="rounded-lg border border-border bg-background p-4 text-sm text-foreground"
+          >
             Collapsible content toggled via Reka UI Collapsible primitive.
           </CollapsibleContent>
         </Collapsible>
@@ -246,7 +267,9 @@ const slides = [
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuItem @select="toast.info('Edit selected')">Edit</DropdownMenuItem>
-            <DropdownMenuItem @select="toast.info('Duplicate selected')">Duplicate</DropdownMenuItem>
+            <DropdownMenuItem @select="toast.info('Duplicate selected')"
+              >Duplicate</DropdownMenuItem
+            >
             <DropdownMenuItem @select="toast.info('Archive selected')">Archive</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -260,7 +283,9 @@ const slides = [
         <CardDescription>Compact single-row footer aligned with surface borders.</CardDescription>
       </CardHeader>
       <CardContent>
-        <footer class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+        <footer
+          class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground"
+        >
           <span>© 2026 Acme Admin</span>
           <div class="flex gap-4">
             <a href="#" class="hover:text-foreground">Privacy</a>
@@ -315,7 +340,9 @@ const slides = [
     <!-- Navbar -->
     <Card v-else-if="section === 'navbar'">
       <CardContent class="pt-6">
-        <nav class="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5">
+        <nav
+          class="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5"
+        >
           <span class="text-sm font-semibold text-title">Acme Brand</span>
           <div class="flex items-center gap-4 text-sm">
             <a href="#" class="font-medium text-foreground">Overview</a>
@@ -337,7 +364,9 @@ const slides = [
               <SheetTitle>Offcanvas Panel</SheetTitle>
               <SheetDescription>Slide-over drawer panel built on Sheet primitive.</SheetDescription>
             </SheetHeader>
-            <p class="mt-4 text-sm text-foreground">Place secondary filters, forms, or details here.</p>
+            <p class="mt-4 text-sm text-foreground">
+              Place secondary filters, forms, or details here.
+            </p>
           </SheetContent>
         </Sheet>
       </CardContent>
@@ -346,7 +375,13 @@ const slides = [
     <!-- Pagination & Breadcrumbs -->
     <Card v-else-if="section === 'pagination-breadcrumbs'" class="space-y-6">
       <CardContent class="space-y-6 pt-6">
-        <Breadcrumbs :items="[{ label: 'Home', href: '/' }, { label: 'User interface', href: '/ui/accordion' }, { label: 'Pagination & Breadcrumbs' }]" />
+        <Breadcrumbs
+          :items="[
+            { label: 'Home', href: '/' },
+            { label: 'User interface', href: '/ui/accordion' },
+            { label: 'Pagination & Breadcrumbs' },
+          ]"
+        />
         <Pagination v-model:page="page" :total="120" :items-per-page="10" />
       </CardContent>
     </Card>
@@ -381,9 +416,15 @@ const slides = [
             <TabsTrigger value="activity">Activity</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
           </TabsList>
-          <TabsContent value="overview" class="pt-3 text-sm text-foreground">Overview tab content.</TabsContent>
-          <TabsContent value="activity" class="pt-3 text-sm text-foreground">Activity tab content.</TabsContent>
-          <TabsContent value="settings" class="pt-3 text-sm text-foreground">Settings tab content.</TabsContent>
+          <TabsContent value="overview" class="pt-3 text-sm text-foreground"
+            >Overview tab content.</TabsContent
+          >
+          <TabsContent value="activity" class="pt-3 text-sm text-foreground"
+            >Activity tab content.</TabsContent
+          >
+          <TabsContent value="settings" class="pt-3 text-sm text-foreground"
+            >Settings tab content.</TabsContent
+          >
         </Tabs>
       </CardContent>
     </Card>
@@ -393,7 +434,9 @@ const slides = [
       <CardContent class="flex flex-wrap gap-2 pt-6">
         <Button @click="toast.success('Changes saved')">Success Toast</Button>
         <Button variant="outline" @click="toast.info('Background job queued')">Info Toast</Button>
-        <Button variant="destructive" @click="toast.error('Failed to connect to server')">Error Toast</Button>
+        <Button variant="destructive" @click="toast.error('Failed to connect to server')"
+          >Error Toast</Button
+        >
       </CardContent>
     </Card>
 
@@ -413,7 +456,9 @@ const slides = [
           </PopoverTrigger>
           <PopoverContent class="w-64 text-sm">
             <p class="font-medium text-title">Popover Title</p>
-            <p class="mt-1 text-muted-foreground">Lightweight floating content anchored to the trigger.</p>
+            <p class="mt-1 text-muted-foreground">
+              Lightweight floating content anchored to the trigger.
+            </p>
           </PopoverContent>
         </Popover>
       </CardContent>

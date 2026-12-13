@@ -41,11 +41,20 @@ const emit = defineEmits<{
     >
       <ChevronRight
         v-if="item.hasChildren"
-        :class="cn('h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform', isExpanded && 'rotate-90')"
+        :class="
+          cn(
+            'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform',
+            isExpanded && 'rotate-90',
+          )
+        "
         aria-hidden="true"
       />
       <span v-else class="w-3.5 shrink-0" />
-      <Folder v-if="item.hasChildren" class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <Folder
+        v-if="item.hasChildren"
+        class="h-4 w-4 shrink-0 text-muted-foreground"
+        aria-hidden="true"
+      />
       <FileText v-else class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span class="truncate">{{ item.value.title }}</span>
     </TreeItem>

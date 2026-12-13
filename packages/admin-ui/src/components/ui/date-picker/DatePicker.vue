@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { getLocalTimeZone, parseStringToDateValue, today, type DateValue } from 'reka-ui/date'
+import { parseIsoDate } from '@/lib/dates'
+import type { DateValue } from 'reka-ui/date'
 import {
   DatePickerCalendar,
   DatePickerCell,
@@ -40,14 +41,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
 }>()
 
-const parsedValue = computed<DateValue | undefined>(() => {
-  if (!props.modelValue) return undefined
-  try {
-    return parseStringToDateValue(props.modelValue, today(getLocalTimeZone()))
-  } catch {
-    return undefined
-  }
-})
+const parsedValue = computed(() => parseIsoDate(props.modelValue))
 
 function onUpdate(val: DateValue | undefined) {
   emit('update:modelValue', val ? val.toString() : undefined)
@@ -119,7 +113,11 @@ function onUpdate(val: DateValue | undefined) {
           </DatePickerNext>
         </DatePickerHeader>
 
-        <DatePickerGrid v-for="month in grid" :key="month.value.toString()" class="w-full border-collapse">
+        <DatePickerGrid
+          v-for="month in grid"
+          :key="month.value.toString()"
+          class="w-full border-collapse"
+        >
           <DatePickerGridHead>
             <DatePickerGridRow class="grid grid-cols-7">
               <DatePickerHeadCell

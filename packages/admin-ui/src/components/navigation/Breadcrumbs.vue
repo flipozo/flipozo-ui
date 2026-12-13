@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { navigationHref } from '@/lib/navigation'
 import { computed } from 'vue'
 import { ChevronRight } from '@lucide/vue'
 import type { BreadcrumbItem } from '@/types/navigation'
@@ -15,18 +16,19 @@ const emit = defineEmits<{
 
 const visibleItems = computed(() => props.items ?? [])
 
-function isModifiedClick(event: MouseEvent): boolean {
-  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
-}
-
 function handleClick(href: string | undefined, event: MouseEvent) {
-  if (!href || isModifiedClick(event)) return
-  emit('navigate', href, event)
+  const destination = navigationHref(href, event)
+  if (!destination) return
+  emit('navigate', destination, event)
 }
 </script>
 
 <template>
-  <nav v-if="visibleItems.length > 0" aria-label="Breadcrumb" :class="cn('flex items-center', props.class)">
+  <nav
+    v-if="visibleItems.length > 0"
+    aria-label="Breadcrumb"
+    :class="cn('flex items-center', props.class)"
+  >
     <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
       <li
         v-for="(item, index) in visibleItems"

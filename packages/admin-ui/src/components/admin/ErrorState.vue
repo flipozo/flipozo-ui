@@ -34,7 +34,9 @@ const emit = defineEmits<{
       )
     "
   >
-    <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-destructive/15 text-destructive">
+    <div
+      class="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-destructive/15 text-destructive"
+    >
       <AlertCircle class="h-5 w-5" aria-hidden="true" />
     </div>
     <h3 class="text-sm font-semibold text-foreground">{{ title }}</h3>

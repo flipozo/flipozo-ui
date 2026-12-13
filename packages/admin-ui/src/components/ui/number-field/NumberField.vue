@@ -52,7 +52,9 @@ const emit = defineEmits<{
     >
       <Minus class="h-3.5 w-3.5" aria-hidden="true" />
     </NumberFieldDecrement>
-    <NumberFieldInput class="h-full w-full min-w-0 bg-card px-2 text-center text-sm font-medium tabular-nums text-foreground focus:outline-none" />
+    <NumberFieldInput
+      class="h-full w-full min-w-0 bg-card px-2 text-center text-sm font-medium tabular-nums text-foreground focus:outline-none"
+    />
     <NumberFieldIncrement
       aria-label="Increase value"
       class="flex h-full w-10 shrink-0 items-center justify-center border-l border-border bg-[#f9fafb] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40 cursor-pointer"

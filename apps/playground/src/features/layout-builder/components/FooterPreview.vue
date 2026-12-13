@@ -45,12 +45,20 @@ function gridClassForRow(row: BuilderRow): string {
               @click="emit('editElement', row.id, colKey, el.id)"
             >
               <template v-if="el.type === 'logo'">
-                <p class="text-base font-bold tracking-wider">{{ el.settings.label || 'FLIPOZO' }}</p>
+                <p class="text-base font-bold tracking-wider">
+                  {{ el.settings.label || 'FLIPOZO' }}
+                </p>
               </template>
               <template v-else-if="el.type === 'menu'">
                 <p class="mb-1.5 font-semibold">{{ el.settings.heading }}</p>
                 <ul class="space-y-1 opacity-80">
-                  <li v-for="lnk in String(el.settings.links || '').split(',').map((s) => s.trim()).filter(Boolean)" :key="lnk">
+                  <li
+                    v-for="lnk in String(el.settings.links || '')
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean)"
+                    :key="lnk"
+                  >
                     {{ lnk }}
                   </li>
                 </ul>
@@ -58,7 +66,9 @@ function gridClassForRow(row: BuilderRow): string {
               <template v-else-if="el.type === 'newsletter'">
                 <p class="mb-1 font-semibold">{{ el.settings.heading }}</p>
                 <div class="inline-flex items-center gap-1.5">
-                  <span class="rounded border border-current/25 bg-white px-2.5 py-1 text-foreground">
+                  <span
+                    class="rounded border border-current/25 bg-white px-2.5 py-1 text-foreground"
+                  >
                     {{ el.settings.placeholder }}
                   </span>
                   <span class="rounded bg-primary px-2.5 py-1 font-medium text-primary-foreground">
@@ -79,7 +89,12 @@ function gridClassForRow(row: BuilderRow): string {
               <template v-else>
                 <span class="inline-flex items-center gap-1.5 opacity-85">
                   <component :is="getDef(el.type)?.icon" class="h-3.5 w-3.5" aria-hidden="true" />
-                  {{ el.settings.links || el.settings.methods || el.settings.label || getDef(el.type)?.title }}
+                  {{
+                    el.settings.links ||
+                    el.settings.methods ||
+                    el.settings.label ||
+                    getDef(el.type)?.title
+                  }}
                 </span>
               </template>
             </div>

@@ -1,5 +1,5 @@
-@import "./tokens.css";
-@import "./base.css";
+@import './tokens.css';
+@import './base.css';
 
 @theme inline {
   --font-sans: var(--admin-font-sans);
@@ -38,7 +38,7 @@
 
   --color-border: var(--admin-border);
   --color-input: var(--admin-border);
-  --color-ring: var(--admin-primary);
+  --color-ring: var(--admin-ring);
 
   --color-sidebar: var(--admin-surface);
   --color-sidebar-foreground: var(--admin-foreground);

@@ -78,7 +78,9 @@ function onLogoFileUpload(event: Event) {
             <div class="space-y-2">
               <p class="text-sm font-medium text-foreground">Logo image</p>
               <div class="flex items-center gap-3">
-                <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-muted">
+                <label
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
+                >
                   <Upload class="h-3.5 w-3.5" aria-hidden="true" />
                   Upload
                   <input type="file" accept="image/*" class="hidden" @change="onLogoFileUpload" />
@@ -114,7 +116,9 @@ function onLogoFileUpload(event: Event) {
               </div>
             </div>
             <div class="flex items-center justify-between pt-1">
-              <span class="text-sm font-medium text-foreground">Add width and height attributes</span>
+              <span class="text-sm font-medium text-foreground"
+                >Add width and height attributes</span
+              >
               <Switch
                 :model-value="Boolean(element.settings.addDimensions)"
                 @update:model-value="emit('updateSetting', 'addDimensions', Boolean($event))"
@@ -163,7 +167,12 @@ function onLogoFileUpload(event: Event) {
           </template>
 
           <template v-else>
-            <FormField v-for="key in Object.keys(element.settings)" :key="key" v-slot="{ id }" :label="key">
+            <FormField
+              v-for="key in Object.keys(element.settings)"
+              :key="key"
+              v-slot="{ id }"
+              :label="key"
+            >
               <Switch
                 v-if="typeof element.settings[key] === 'boolean'"
                 :model-value="Boolean(element.settings[key])"
@@ -202,7 +211,12 @@ function onLogoFileUpload(event: Event) {
       </Tabs>
 
       <div v-else-if="element" class="space-y-4">
-        <FormField v-for="key in Object.keys(element.settings)" :key="key" v-slot="{ id }" :label="key">
+        <FormField
+          v-for="key in Object.keys(element.settings)"
+          :key="key"
+          v-slot="{ id }"
+          :label="key"
+        >
           <Textarea
             v-if="key === 'content' || key === 'links'"
             :id="id"

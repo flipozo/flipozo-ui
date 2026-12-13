@@ -95,7 +95,9 @@ const emit = defineEmits<{
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem @select="emit('setDefault', layout.id)">Set as default</DropdownMenuItem>
+                <DropdownMenuItem @select="emit('setDefault', layout.id)"
+                  >Set as default</DropdownMenuItem
+                >
                 <DropdownMenuItem @select="emit('duplicate', layout)">Duplicate</DropdownMenuItem>
                 <DropdownMenuItem @select="emit('export', layout)">Export JSON</DropdownMenuItem>
                 <DropdownMenuItem class="text-destructive" @select="emit('delete', layout.id)">

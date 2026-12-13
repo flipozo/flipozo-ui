@@ -6,7 +6,7 @@ export interface AlertDialogProps {
   defaultOpen?: boolean
 }
 
-defineProps<AlertDialogProps>()
+withDefaults(defineProps<AlertDialogProps>(), { open: undefined })
 
 const emit = defineEmits<{
   'update:open': [value: boolean]

@@ -18,18 +18,21 @@ describe('AdminUiProvider', () => {
     let ctxA: ReturnType<typeof useAdminUi> | undefined
     let ctxB: ReturnType<typeof useAdminUi> | undefined
 
-    const ProbeA = defineComponent({
-      setup() {
-        ctxA = useAdminUi()
-        return () => h('div', String(ctxA!.sidebar.collapsed.value))
-      },
-    })
+    function makeProbe(capture: (ctx: ReturnType<typeof useAdminUi>) => void) {
+      return defineComponent({
+        setup() {
+          const ctx = useAdminUi()
+          capture(ctx)
+          return () => h('div', String(ctx.sidebar.collapsed.value))
+        },
+      })
+    }
 
-    const ProbeB = defineComponent({
-      setup() {
-        ctxB = useAdminUi()
-        return () => h('div', String(ctxB!.sidebar.collapsed.value))
-      },
+    const ProbeA = makeProbe((ctx) => {
+      ctxA = ctx
+    })
+    const ProbeB = makeProbe((ctx) => {
+      ctxB = ctx
     })
 
     const wA = mount(AdminUiProvider, {

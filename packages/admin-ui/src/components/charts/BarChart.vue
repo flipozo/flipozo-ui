@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escapeHtml } from '@/lib/escapeHtml'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
 import VisAxis from '@unovis/vue/components/axis'
 import VisGroupedBar from '@unovis/vue/components/grouped-bar'
@@ -29,15 +30,6 @@ const props = withDefaults(
 
 const x = (_d: ChartDatum, i: number) => i
 const y = (d: ChartDatum) => d.value
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}
 
 function formatVal(v: number): string {
   return `${props.valuePrefix}${formatNumber(v, props.locale)}`
@@ -83,13 +75,22 @@ const tooltipTriggers = {
             :rounded-corners="4"
             :bar-padding="0.2"
           />
-          <VisAxis type="x" :tick-format="tickFormatX" :grid-line="false" :num-ticks="data.length" />
+          <VisAxis
+            type="x"
+            :tick-format="tickFormatX"
+            :grid-line="false"
+            :num-ticks="data.length"
+          />
           <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
           <VisTooltip :triggers="tooltipTriggers" />
         </VisXYContainer>
 
         <table class="sr-only">
-          <caption>{{ title || 'Bar chart data' }}</caption>
+          <caption>
+            {{
+              title || 'Bar chart data'
+            }}
+          </caption>
           <thead>
             <tr>
               <th>Label</th>

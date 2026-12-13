@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  AuthLayout,
-  Badge,
-  Button,
-  Checkbox,
-  FormField,
-  Input,
-  useToast,
-} from '@flipozo/admin-ui'
+import { AuthLayout, Badge, Button, Checkbox, FormField, Input, useToast } from '@flipozo/admin-ui'
 
 const router = useRouter()
 const toast = useToast()
@@ -83,9 +75,7 @@ async function handleLogin() {
         <span>Keep me signed in</span>
       </label>
 
-      <Button type="submit" class="w-full" :loading="loading">
-        Sign In
-      </Button>
+      <Button type="submit" class="w-full" :loading="loading"> Sign In </Button>
     </form>
 
     <template #footer>

@@ -17,20 +17,16 @@ const props = withDefaults(defineProps<FormFieldProps>(), {
 
 const generatedId = useId()
 const fieldId = computed(() => props.forId ?? `field-${generatedId}`)
-const helpId = computed(() => (props.help ? `${fieldId.value}-help` : undefined))
+const helpId = computed(() => (props.help && !props.error ? `${fieldId.value}-help` : undefined))
 const errorId = computed(() => (props.error ? `${fieldId.value}-error` : undefined))
-const describedBy = computed(() =>
-  [errorId.value, helpId.value].filter(Boolean).join(' ') || undefined,
+const describedBy = computed(
+  () => [errorId.value, helpId.value].filter(Boolean).join(' ') || undefined,
 )
 </script>
 
 <template>
   <div :class="cn('space-y-1.5', props.class)">
-    <label
-      v-if="label"
-      :for="fieldId"
-      class="block text-sm font-medium text-foreground"
-    >
+    <label v-if="label" :for="fieldId" class="block text-sm font-medium text-foreground">
       {{ label }}
       <span v-if="required" class="ml-0.5 text-destructive" aria-hidden="true">*</span>
     </label>
@@ -38,6 +34,7 @@ const describedBy = computed(() =>
     <slot
       :id="fieldId"
       :invalid="Boolean(error)"
+      :required="required"
       :described-by="describedBy"
     />
 

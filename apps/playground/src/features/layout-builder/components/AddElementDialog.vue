@@ -53,7 +53,11 @@ const filtered = computed(() => {
           class="flex items-start gap-3 rounded-lg border border-border bg-card p-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 cursor-pointer"
           @click="emit('select', item.type)"
         >
-          <component :is="item.icon" class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <component
+            :is="item.icon"
+            class="mt-0.5 h-5 w-5 shrink-0 text-primary"
+            aria-hidden="true"
+          />
           <div class="min-w-0">
             <p class="truncate text-sm font-semibold text-title">{{ item.title }}</p>
             <p class="truncate text-xs text-muted-foreground">{{ item.description }}</p>

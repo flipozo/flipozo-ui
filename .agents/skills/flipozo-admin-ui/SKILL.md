@@ -20,8 +20,8 @@ Backend-independent Vue 3 + Reka UI (`3.0.0-alpha.1`) + Tailwind CSS v4 admin de
 In a consumer CSS entry (e.g. `src/styles/app.css` or `resources/css/app.css`):
 
 ```css
-@import "tailwindcss";
-@import "@flipozo/admin-ui/theme.css";
+@import 'tailwindcss';
+@import '@flipozo/admin-ui/theme.css';
 @source "../../node_modules/@flipozo/admin-ui/dist";
 ```
 

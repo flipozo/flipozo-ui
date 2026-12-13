@@ -1,9 +1,5 @@
 import { inject, ref } from 'vue'
-import {
-  ADMIN_UI_CONTEXT_KEY,
-  type ToastMessage,
-  type ToastOptions,
-} from '@/types/config'
+import { ADMIN_UI_CONTEXT_KEY, type ToastMessage, type ToastOptions } from '@/types/config'
 
 export function createToastState() {
   const toasts = ref<ToastMessage[]>([])
@@ -53,12 +49,10 @@ export function createToastState() {
     push,
     success: (title: string, description?: string) =>
       push({ title, description, variant: 'success' }),
-    error: (title: string, description?: string) =>
-      push({ title, description, variant: 'error' }),
+    error: (title: string, description?: string) => push({ title, description, variant: 'error' }),
     warning: (title: string, description?: string) =>
       push({ title, description, variant: 'warning' }),
-    info: (title: string, description?: string) =>
-      push({ title, description, variant: 'info' }),
+    info: (title: string, description?: string) => push({ title, description, variant: 'info' }),
     dismiss,
     clear,
   }

@@ -15,15 +15,13 @@ withDefaults(
 </script>
 
 <template>
-  <div class="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground">
+  <main
+    class="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground"
+  >
     <div class="w-full max-w-md space-y-6">
       <div class="flex flex-col items-center gap-2 text-center">
         <template v-if="logoUrl">
-          <img
-            :src="logoUrl"
-            :alt="appName"
-            class="h-9 w-auto max-w-[180px] object-contain"
-          />
+          <img :src="logoUrl" :alt="appName" class="h-9 w-auto max-w-[180px] object-contain" />
           <span class="text-sm font-medium text-muted-foreground">{{ appName }}</span>
         </template>
         <FlipozoLogo v-else class="h-8" />
@@ -43,5 +41,5 @@ withDefaults(
         <slot name="footer" />
       </div>
     </div>
-  </div>
+  </main>
 </template>

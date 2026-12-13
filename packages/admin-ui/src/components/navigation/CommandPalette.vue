@@ -59,8 +59,7 @@ const filteredItems = computed(() => {
   if (!q) return allItems.value
   return allItems.value.filter(
     (item) =>
-      item.label.toLowerCase().includes(q) ||
-      (item.group && item.group.toLowerCase().includes(q)),
+      item.label.toLowerCase().includes(q) || (item.group && item.group.toLowerCase().includes(q)),
   )
 })
 
@@ -91,7 +90,9 @@ function selectItem(item: CommandAction | undefined) {
 const listboxRef = ref<HTMLElement | null>(null)
 
 function scrollActiveOptionIntoView() {
-  const el = listboxRef.value?.querySelector(`[data-option-index="${activeIndex.value}"]`) as HTMLElement | null
+  const el = listboxRef.value?.querySelector(
+    `[data-option-index="${activeIndex.value}"]`,
+  ) as HTMLElement | null
   el?.scrollIntoView({ block: 'nearest' })
 }
 
@@ -152,7 +153,11 @@ onBeforeUnmount(() => {
           aria-autocomplete="list"
           :aria-expanded="open"
           aria-controls="command-palette-listbox"
-          :aria-activedescendant="filteredItems[activeIndex] ? `command-option-${filteredItems[activeIndex]!.id}` : undefined"
+          :aria-activedescendant="
+            filteredItems[activeIndex]
+              ? `command-option-${filteredItems[activeIndex]!.id}`
+              : undefined
+          "
           :placeholder="placeholder"
           aria-label="Search commands"
           class="h-11 w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"

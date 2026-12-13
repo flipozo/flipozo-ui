@@ -130,7 +130,9 @@ export function useLayoutBuilder(config: BuilderConfig) {
     clone.updatedAt = new Date().toISOString().slice(0, 10)
     layouts.value.push(clone)
     persist()
-    toast.success(`${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} duplicated`)
+    toast.success(
+      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} duplicated`,
+    )
   }
 
   function deleteLayout(id: string) {
@@ -171,7 +173,9 @@ export function useLayoutBuilder(config: BuilderConfig) {
       layouts.value.push(parsed)
       persist()
       importModalOpen.value = false
-      toast.success(`${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} imported`)
+      toast.success(
+        `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} imported`,
+      )
       return true
     } catch {
       toast.error('Could not parse JSON')

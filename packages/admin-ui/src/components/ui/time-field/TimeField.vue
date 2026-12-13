@@ -51,7 +51,9 @@ function onUpdate(val: TimeValue | undefined) {
   const h = String(val.hour).padStart(2, '0')
   const m = String(val.minute).padStart(2, '0')
   const s = String(val.second ?? 0).padStart(2, '0')
-  emit('update:modelValue', s !== '00' ? `${h}:${m}:${s}` : `${h}:${m}`)
+  const ms = val.millisecond ?? 0
+  const fraction = ms ? '.' + String(ms).padStart(3, '0') : ''
+  emit('update:modelValue', s !== '00' || ms ? `${h}:${m}:${s}${fraction}` : `${h}:${m}`)
 }
 </script>
 

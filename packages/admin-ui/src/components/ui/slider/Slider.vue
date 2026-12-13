@@ -4,6 +4,7 @@ import { cn } from '@/lib/cn'
 
 export interface SliderProps {
   modelValue?: number[]
+  ariaLabel?: string
   min?: number
   max?: number
   step?: number
@@ -13,6 +14,7 @@ export interface SliderProps {
 
 const props = withDefaults(defineProps<SliderProps>(), {
   modelValue: () => [50],
+  ariaLabel: 'Value',
   min: 0,
   max: 100,
   step: 1,
@@ -46,6 +48,7 @@ const emit = defineEmits<{
     <SliderThumb
       v-for="(_, index) in modelValue"
       :key="index"
+      :aria-label="modelValue.length === 1 ? ariaLabel : `${ariaLabel} ${index + 1}`"
       class="block h-4 w-4 rounded-full border-2 border-primary bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[disabled]:pointer-events-none"
     />
   </SliderRoot>

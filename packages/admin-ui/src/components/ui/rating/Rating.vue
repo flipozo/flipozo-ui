@@ -44,15 +44,14 @@ const emit = defineEmits<{
         v-for="step in steps"
         :key="step"
         :step="step"
-        class="inline-flex"
+        :aria-label="`${item} of ${length}`"
+        class="inline-flex rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Star
           :class="
             cn(
               'h-4 w-4 transition-colors',
-              item <= (modelValue ?? 0)
-                ? 'fill-warning text-warning'
-                : 'text-muted-foreground/40',
+              item <= (modelValue ?? 0) ? 'fill-warning text-warning' : 'text-muted-foreground/40',
             )
           "
           aria-hidden="true"

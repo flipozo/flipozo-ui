@@ -94,6 +94,7 @@ const ShellWrapper = defineComponent({
       >
         <template #nav-link="{ item, active, collapsed }">
           <RouterLink
+            :aria-label="collapsed ? item.label : undefined"
             :to="item.href || '/'"
             :aria-current="active ? 'page' : undefined"
             :class="[
@@ -105,7 +106,12 @@ const ShellWrapper = defineComponent({
             ]"
           >
             <span class="flex min-w-0 items-center gap-2.5">
-              <component :is="item.icon" v-if="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+              <component
+                :is="item.icon"
+                v-if="item.icon"
+                class="h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               <span v-if="!collapsed" class="truncate">{{ item.label }}</span>
             </span>
             <Badge

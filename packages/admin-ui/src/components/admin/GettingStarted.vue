@@ -46,7 +46,7 @@ function onItemClick(item: GettingStartedItem) {
           :class="
             cn(
               'group flex w-full items-center gap-3 text-left text-[13px] text-foreground transition-colors hover:text-title',
-              (interactive || item.href) ? 'cursor-pointer' : 'cursor-default',
+              interactive || item.href ? 'cursor-pointer' : 'cursor-default',
             )
           "
           @click="onItemClick(item)"

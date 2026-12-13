@@ -13,8 +13,8 @@ pnpm add @flipozo/admin-ui@0.1.2
 In your consumer CSS entry (e.g., `resources/css/app.css` or `src/styles/app.css`):
 
 ```css
-@import "tailwindcss";
-@import "@flipozo/admin-ui/theme.css";
+@import 'tailwindcss';
+@import '@flipozo/admin-ui/theme.css';
 @source "../../node_modules/@flipozo/admin-ui/dist";
 ```
 

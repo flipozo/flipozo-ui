@@ -51,7 +51,9 @@ function onUpdate(val: Color | string | (Color | string)[] | undefined) {
         class="h-full w-full rounded-[5px]"
         :style="{ backgroundColor: c }"
       />
-      <ColorSwatchPickerItemIndicator class="absolute inset-0 flex items-center justify-center text-white">
+      <ColorSwatchPickerItemIndicator
+        class="absolute inset-0 flex items-center justify-center text-white"
+      >
         <Check class="h-3.5 w-3.5" aria-hidden="true" />
       </ColorSwatchPickerItemIndicator>
     </ColorSwatchPickerItem>

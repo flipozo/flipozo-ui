@@ -34,7 +34,6 @@ const emit = defineEmits<{
 }>()
 
 const dragging = ref(false)
-const inputRef = ref<HTMLInputElement | null>(null)
 const errorMessage = ref<string | null>(null)
 
 function matchesAccept(file: File, accept: string | undefined): boolean {
@@ -72,6 +71,7 @@ function handleFiles(fileList: FileList | null) {
       continue
     }
     validFiles.push(file)
+    if (!props.multiple) break
   }
 
   if (validFiles.length === 0) return
@@ -82,7 +82,7 @@ function handleFiles(fileList: FileList | null) {
     progress: 100,
   }))
 
-  const next = props.multiple ? [...props.modelValue, ...mapped] : mapped.slice(0, 1)
+  const next = props.multiple ? [...props.modelValue, ...mapped] : mapped
   emit('update:modelValue', next)
   emit('files', validFiles)
 }
@@ -93,6 +93,7 @@ function onDrop(event: DragEvent) {
 }
 
 function removeFile(id: string) {
+  if (props.disabled) return
   const next = props.modelValue.filter((item) => item.id !== id)
   emit('update:modelValue', next)
 }
@@ -100,35 +101,26 @@ function removeFile(id: string) {
 
 <template>
   <div :class="cn('space-y-3', props.class)">
-    <div
-      role="button"
-      :tabindex="disabled ? -1 : 0"
-      aria-label="Drop files here or click to browse"
-      :aria-disabled="disabled ? 'true' : undefined"
+    <label
       :class="
         cn(
-          'flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card px-6 py-8 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+          'flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border bg-card px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-ring cursor-pointer',
           dragging && 'border-primary bg-accent/40',
           disabled && 'pointer-events-none opacity-50',
         )
       "
-      @click="inputRef?.click()"
-      @keydown.enter.prevent="inputRef?.click()"
-      @keydown.space.prevent="inputRef?.click()"
-      @dragover.prevent="dragging = true"
+      @dragover.prevent="dragging = !disabled"
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
     >
       <UploadCloud class="mb-2 h-7 w-7 text-muted-foreground" aria-hidden="true" />
-      <p class="text-sm font-medium text-foreground">
-        Drop files here or click to browse
-      </p>
-      <p class="mt-1 text-xs text-muted-foreground">
+      <span class="text-sm font-medium text-foreground"> Drop files here or click to browse </span>
+      <span class="mt-1 text-xs text-muted-foreground">
         Max size {{ formatFileSize(maxSizeBytes) }}
         <span v-if="accept"> · Accepted: {{ accept }}</span>
-      </p>
+      </span>
       <input
-        ref="inputRef"
+        aria-label="Drop files here or click to browse"
         type="file"
         class="sr-only"
         :accept="accept"
@@ -142,7 +134,7 @@ function removeFile(id: string) {
           }
         "
       />
-    </div>
+    </label>
 
     <p v-if="errorMessage" role="alert" class="text-xs font-medium text-destructive">
       {{ errorMessage }}
@@ -172,6 +164,7 @@ function removeFile(id: string) {
         </div>
         <button
           type="button"
+          :disabled="disabled"
           :aria-label="`Remove ${item.file.name}`"
           class="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
           @click="removeFile(item.id)"

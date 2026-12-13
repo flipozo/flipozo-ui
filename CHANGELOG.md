@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Disabled link buttons ignore keyboard and pointer activation. Loading buttons retain their accessible names.
+- `FileUpload` emits only the first valid file in single-file mode and blocks removal while disabled. The drop area now uses a native file input and label.
+- Dialog triggers and `defaultOpen` work without a controlled open state. `ConfirmDialog` stays open while the parent sets `loading` during confirmation.
+- Navigation filters hidden descendants, identifies the current page by its exact path, labels collapsed links, and closes the mobile sidebar on route changes.
+- `DataTable` cancels the pending search timer when a sort or another query takes effect, shows custom page sizes, and keeps at least one data column visible. Search receives focus when opened, and the toolbar hides the advanced filter switch when there are no additional filters.
+- Form fields reference only visible descriptions, and color labels target the input. Rating controls have accessible names. Range and activity filters support keyboard selection and custom activity periods.
+- Warning badges and destructive buttons use higher-contrast semantic colors. Focus indicators use the shared ring token.
+- `TextEditor` preserves left, center, and right alignment during sanitization. Chart escaping, date and date range conversion, navigation handling, and editor toolbar styles now share internal helpers.
+- `TimeField` preserves milliseconds. Date formatting rejects invalid calendar dates, currency formatting respects currency precision, and file sizes below one byte display as `0 B`.
+- Updated playground headings and the Orders details page test. Added regression tests and automated accessibility scans across 19 routes.
+- Formatted the workspace, configured the GitHub changelog plugin, and updated the Laravel Go example and lockfile to use `@flipozo/admin-ui` at `^0.1.2`.
+
 - **Dependencies**:
   - Removed unused `@tanstack/vue-table` dependency from `@flipozo/admin-ui`
   - Removed `@internationalized/date` by switching `TimeField` to `reka-ui/date` (`setFields`, `toPlainDateTime`, `today`, `getLocalTimeZone`)
@@ -21,7 +33,7 @@
 - **StatsCard**:
   - Reduced default card padding from `p-5` (`20px`) to `p-4` (`16px`)
 - **StatsOverview**:
-  - Added reusable `StatsOverview` component (`@flipozo/admin-ui`) with segmented range tabs (`Today`, `Last 7 days`, `Last 30 days`, `This month`, `All Time`), 4-column KPI cards with icon & comparison caption, and optional `See Full Report` link; wired into `DataTableShowcase.vue` behind **More actions → Show Stats**
+  - Added reusable `StatsOverview` component (`@flipozo/admin-ui`) with a segmented range selector (`Today`, `Last 7 days`, `Last 30 days`, `This month`, `All Time`), 4-column KPI cards with icon & comparison caption, and optional `See Full Report` link; wired into `DataTableShowcase.vue` behind **More actions → Show Stats**
 - **Bug Fixes**:
   - `DataTable`: Pruned hidden rows from selection in client mode, cleared selection on server-mode query/page/filter/sort changes so `selectedIds` always matches `selectedRows`, cleared selection when `selectable` is toggled off, and added a `300ms` debounce on server-mode search (with cleanup on unmount/reset)
   - `useToast`: Now throws a clear error when called outside `<AdminUiProvider>` instead of silently creating an orphaned toast state
@@ -30,7 +42,7 @@
   - Added `packages/admin-ui/README.md` and `packages/admin-ui/LICENSE` (MIT) and included both in `files`
   - Disabled library sourcemap emission (`sourcemap: false` in `vite.config.ts`) to drop the 1.4 MB `dist/index.js.map` from published tarballs, and removed stale `@tanstack/vue-table` / `@internationalized/date` externals
 - **Testing**:
-  - Added `packages/admin-ui/tests/wrappers.test.ts` covering `Badge`, `Input`, `Switch`, `Checkbox`, `Progress`, `Tabs`, `Accordion`, `Pagination`, and `TextEditor` sanitization (23 total unit tests)
+  - Added `packages/admin-ui/tests/wrappers.test.ts` covering `Badge`, `Input`, `Switch`, `Checkbox`, `Progress`, `Tabs`, `Accordion`, `Pagination`, and `TextEditor` sanitization
 - **Performance (Playground)**:
   - Added `manualChunks` splitting in `apps/playground/vite.config.ts` (`vendor-vue`, `vendor-reka`, `vendor-lucide`, `flipozo-admin-ui`) to reduce the main entry bundle size
 - **Security (`TextEditor`)**:
@@ -46,7 +58,7 @@
 - **Branding**:
   - Added `FlipozoLogo.vue` as the default logo in `AppHeader` and `AuthLayout` when `logoUrl` is not provided; custom `logoUrl` or `#logo` slot overrides it cleanly
 - **Tokens & Theme**:
-  - Updated `--admin-destructive` (`#9b2406`), `--admin-success` (`#116a53`), `--admin-warning` (`#ac6305`), and `--admin-info` (`#2f3448`) in `tokens.css`
+  - Updated `--admin-destructive` (`#9b2406`), `--admin-success` (`#116a53`), `--admin-warning` (`#854b04`), and `--admin-info` (`#2f3448`) in `tokens.css`
   - Added `--admin-*-subtle` background tokens (`#f8d6ce`, `#d1eae4`, `#fde8cd`, `#eaecf0`) and mapped them in `theme.css` (`--color-*-subtle`)
 - **Badge**:
   - Added `radius` prop (`md` / `6px` `rounded-md` default, `full` for pill) to `Badge` with single default size (`text-xs/tight`, `font-medium`, `px-2 py-1`)

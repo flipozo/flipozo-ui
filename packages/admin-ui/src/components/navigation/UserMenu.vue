@@ -32,7 +32,10 @@ const emit = defineEmits<{
         <span class="hidden text-sm font-medium text-foreground sm:inline-block">
           {{ user.name }}
         </span>
-        <ChevronDown class="hidden h-4 w-4 shrink-0 text-muted-foreground sm:inline-block" aria-hidden="true" />
+        <ChevronDown
+          class="hidden h-4 w-4 shrink-0 text-muted-foreground sm:inline-block"
+          aria-hidden="true"
+        />
         <span class="sr-only">Open user menu</span>
       </button>
     </DropdownMenuTrigger>

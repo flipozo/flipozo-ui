@@ -57,9 +57,25 @@ const invoiceColumns: DataTableColumn<InvoiceRow>[] = [
 ]
 
 const plans = [
-  { name: 'Starter', price: '$29', desc: 'For small teams getting started.', features: ['5 seats', 'Basic reports', 'Email support'] },
-  { name: 'Pro', price: '$149', desc: 'For growing SaaS operations.', features: ['25 seats', 'Advanced filters', 'Priority support'], current: true },
-  { name: 'Enterprise', price: 'Custom', desc: 'For large organizations.', features: ['Unlimited seats', 'SSO & SAML', 'Dedicated SLA'] },
+  {
+    name: 'Starter',
+    price: '$29',
+    desc: 'For small teams getting started.',
+    features: ['5 seats', 'Basic reports', 'Email support'],
+  },
+  {
+    name: 'Pro',
+    price: '$149',
+    desc: 'For growing SaaS operations.',
+    features: ['25 seats', 'Advanced filters', 'Priority support'],
+    current: true,
+  },
+  {
+    name: 'Enterprise',
+    price: 'Custom',
+    desc: 'For large organizations.',
+    features: ['Unlimited seats', 'SSO & SAML', 'Dedicated SLA'],
+  },
 ]
 </script>
 
@@ -108,15 +124,27 @@ const plans = [
     <!-- Enterprise -->
     <div v-else-if="variant === 'enterprise'" class="space-y-6">
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatsCard title="Annual Contract" value="$24,000" delta="Renews Jan 2027" :icon="DollarSign" />
+        <StatsCard
+          title="Annual Contract"
+          value="$24,000"
+          delta="Renews Jan 2027"
+          :icon="DollarSign"
+        />
         <StatsCard title="Licensed Seats" value="180 / 250" delta="72% utilized" :icon="Users" />
         <StatsCard title="Open Invoices" value="0" delta="All settled" :icon="FileText" />
-        <StatsCard title="Payment Terms" value="Net 30" delta="Invoice billing" :icon="CreditCard" />
+        <StatsCard
+          title="Payment Terms"
+          value="Net 30"
+          delta="Invoice billing"
+          :icon="CreditCard"
+        />
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Enterprise SLA</CardTitle>
-          <CardDescription>99.99% uptime guarantee with dedicated technical account manager.</CardDescription>
+          <CardDescription
+            >99.99% uptime guarantee with dedicated technical account manager.</CardDescription
+          >
         </CardHeader>
         <CardFooter class="flex justify-end">
           <Button @click="toast.info('Account manager contacted')">Contact Account Manager</Button>
@@ -136,7 +164,10 @@ const plans = [
         </CardHeader>
         <CardContent class="flex-1 space-y-4">
           <p class="text-2xl font-semibold text-title">
-            {{ plan.price }}<span v-if="plan.price !== 'Custom'" class="text-sm font-normal text-muted-foreground">/mo</span>
+            {{ plan.price
+            }}<span v-if="plan.price !== 'Custom'" class="text-sm font-normal text-muted-foreground"
+              >/mo</span
+            >
           </p>
           <ul class="space-y-1.5 text-sm text-foreground">
             <li v-for="f in plan.features" :key="f">• {{ f }}</li>

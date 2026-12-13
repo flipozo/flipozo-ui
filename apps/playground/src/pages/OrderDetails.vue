@@ -87,7 +87,10 @@ const activities = computed(() => [
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="space-y-1">
         <div class="flex flex-wrap items-center gap-2.5">
-          <Breadcrumbs :items="[{ label: 'Orders', href: '/orders' }, { label: `#${order.orderNumber}` }]" />
+          <h1 class="sr-only">Order {{ order.orderNumber }}</h1>
+          <Breadcrumbs
+            :items="[{ label: 'Orders', href: '/orders' }, { label: `#${order.orderNumber}` }]"
+          />
           <StatusBadge :status="order.status" />
         </div>
         <p class="text-xs text-muted-foreground">
@@ -102,9 +105,16 @@ const activities = computed(() => [
             <Button variant="outline">More Action</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="toast.info('Invoice downloaded (demo)')">Download Invoice</DropdownMenuItem>
-            <DropdownMenuItem @select="toast.info('Receipt resent (demo)')">Resend Receipt</DropdownMenuItem>
-            <DropdownMenuItem class="text-destructive" @select="toast.info('Order refund opened (demo)')">
+            <DropdownMenuItem @select="toast.info('Invoice downloaded (demo)')"
+              >Download Invoice</DropdownMenuItem
+            >
+            <DropdownMenuItem @select="toast.info('Receipt resent (demo)')"
+              >Resend Receipt</DropdownMenuItem
+            >
+            <DropdownMenuItem
+              class="text-destructive"
+              @select="toast.info('Order refund opened (demo)')"
+            >
               Issue Refund
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -128,14 +138,20 @@ const activities = computed(() => [
               class="flex items-center justify-between gap-4 py-3 text-sm"
             >
               <div class="flex items-center gap-3 min-w-0">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground">
+                <div
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
+                >
                   <Package class="h-4 w-4" aria-hidden="true" />
                 </div>
                 <span class="truncate font-medium text-foreground">{{ item.name }}</span>
               </div>
               <div class="flex shrink-0 items-center gap-6 text-right">
-                <span class="text-muted-foreground">{{ formatCurrency(item.price) }} × {{ item.quantity }}</span>
-                <span class="w-20 font-medium text-foreground">{{ formatCurrency(item.price * item.quantity) }}</span>
+                <span class="text-muted-foreground"
+                  >{{ formatCurrency(item.price) }} × {{ item.quantity }}</span
+                >
+                <span class="w-20 font-medium text-foreground">{{
+                  formatCurrency(item.price * item.quantity)
+                }}</span>
               </div>
             </div>
           </CardContent>
@@ -158,11 +174,15 @@ const activities = computed(() => [
                 <span class="text-foreground">Shipping</span>
                 <span class="font-medium text-foreground">{{ formatCurrency(shipping) }}</span>
               </div>
-              <div class="flex items-center justify-between border-t border-border pt-2.5 font-semibold text-title">
+              <div
+                class="flex items-center justify-between border-t border-border pt-2.5 font-semibold text-title"
+              >
                 <span>Total</span>
                 <span>{{ formatCurrency(order.total) }}</span>
               </div>
-              <div class="flex items-center justify-between border-t border-border pt-2.5 text-muted-foreground">
+              <div
+                class="flex items-center justify-between border-t border-border pt-2.5 text-muted-foreground"
+              >
                 <span>Total Paid</span>
                 <span>{{ formatCurrency(order.total) }}</span>
               </div>
@@ -194,7 +214,9 @@ const activities = computed(() => [
                   </td>
                   <td class="py-3 text-muted-foreground">--</td>
                   <td class="py-3 text-foreground">Card</td>
-                  <td class="py-3 font-medium text-foreground">{{ formatCurrency(order.total) }}</td>
+                  <td class="py-3 font-medium text-foreground">
+                    {{ formatCurrency(order.total) }}
+                  </td>
                   <td class="py-3 text-right">
                     <Badge variant="success">Succeeded</Badge>
                   </td>
@@ -252,7 +274,9 @@ const activities = computed(() => [
           <CardContent class="pt-5">
             <ol class="relative space-y-5 border-l border-dashed border-border pl-6">
               <li v-for="act in activities" :key="act.id" class="relative">
-                <span class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white">
+                <span
+                  class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white"
+                >
                   <Check class="h-2.5 w-2.5" aria-hidden="true" />
                 </span>
                 <p class="text-xs text-muted-foreground">{{ act.time }}</p>
@@ -270,7 +294,9 @@ const activities = computed(() => [
       <!-- Right Sidebar Column -->
       <div class="space-y-5">
         <Card>
-          <CardHeader class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5">
+          <CardHeader
+            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
+          >
             <CardTitle class="text-base">Customer Information</CardTitle>
             <MoreVertical class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
@@ -279,7 +305,9 @@ const activities = computed(() => [
               <Avatar :name="order.customer" size="md" />
               <div class="min-w-0">
                 <p class="truncate font-semibold text-title">{{ order.customer }}</p>
-                <p class="text-xs text-muted-foreground">2 Orders · {{ formatCurrency(order.total * 2) }} LTV</p>
+                <p class="text-xs text-muted-foreground">
+                  2 Orders · {{ formatCurrency(order.total * 2) }} LTV
+                </p>
               </div>
             </div>
 
@@ -310,30 +338,61 @@ const activities = computed(() => [
         </Card>
 
         <Card>
-          <CardHeader class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5">
+          <CardHeader
+            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
+          >
             <CardTitle class="text-base">Notes</CardTitle>
-            <Button variant="ghost" size="icon" class="h-7 w-7" aria-label="Edit notes" @click="editingNotes = !editingNotes">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="h-7 w-7"
+              aria-label="Edit notes"
+              @click="editingNotes = !editingNotes"
+            >
               <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="pt-5 text-sm">
-            <Textarea v-if="editingNotes" v-model="notes" :rows="3" placeholder="Add internal note..." />
+            <Textarea
+              v-if="editingNotes"
+              v-model="notes"
+              :rows="3"
+              placeholder="Add internal note..."
+            />
             <p v-else class="text-muted-foreground">{{ notes || 'No notes' }}</p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5">
+          <CardHeader
+            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
+          >
             <CardTitle class="text-base">Labels</CardTitle>
-            <Button variant="ghost" size="icon" class="h-7 w-7" aria-label="Edit labels" @click="editingLabels = !editingLabels">
+            <Button
+              variant="ghost"
+              size="icon"
+              class="h-7 w-7"
+              aria-label="Edit labels"
+              @click="editingLabels = !editingLabels"
+            >
               <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="space-y-2.5 pt-5">
-            <Input v-if="editingLabels" v-model="labelInput" placeholder="Press Enter to add..." class="h-9" @keyup.enter="addLabel" />
-            <div class="min-h-[36px] flex flex-wrap items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5">
+            <Input
+              v-if="editingLabels"
+              v-model="labelInput"
+              placeholder="Press Enter to add..."
+              class="h-9"
+              @keyup.enter="addLabel"
+            />
+            <div
+              class="min-h-[36px] flex flex-wrap items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5"
+            >
               <Badge v-for="lbl in labels" :key="lbl" variant="info">{{ lbl }}</Badge>
-              <span v-if="labels.length === 0" class="text-xs text-muted-foreground">No labels</span>
+              <span v-if="labels.length === 0" class="text-xs text-muted-foreground"
+                >No labels</span
+              >
             </div>
           </CardContent>
         </Card>

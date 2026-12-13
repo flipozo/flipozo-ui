@@ -50,7 +50,12 @@ const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 export function sanitizeUrl(raw: string): string | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
-  if (trimmed.startsWith('/') || trimmed.startsWith('#') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
+  if (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('#') ||
+    trimmed.startsWith('./') ||
+    trimmed.startsWith('../')
+  ) {
     return trimmed
   }
   try {
@@ -80,6 +85,9 @@ function cleanNode(node: Node): void {
         continue
       }
 
+      const alignment = (
+        (el as HTMLElement).style?.textAlign || el.getAttribute('align')
+      )?.toLowerCase()
       const allowed = ALLOWED_ATTRS[tag]
       for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase()
@@ -95,6 +103,14 @@ function cleanNode(node: Node): void {
             el.setAttribute('href', safe)
           }
         }
+      }
+
+      if (
+        /^(P|DIV|H[1-6]|BLOCKQUOTE|LI)$/.test(tag) &&
+        alignment &&
+        ['left', 'center', 'right'].includes(alignment)
+      ) {
+        el.setAttribute('style', `text-align: ${alignment};`)
       }
 
       if (tag === 'A' && el.getAttribute('target') === '_blank') {

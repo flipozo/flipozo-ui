@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { escapeHtml } from '@/lib/escapeHtml'
 import { computed } from 'vue'
 import VisSingleContainer from '@unovis/vue/containers/single-container'
 import VisDonut from '@unovis/vue/components/donut'
@@ -41,15 +42,6 @@ const segments = computed(() => {
     percent: Math.round((item.value / total.value) * 100),
   }))
 })
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;')
-}
 
 const value = (d: ChartDatum) => d.value
 const color = (_d: ChartDatum, i: number) => palette[i % palette.length]!
@@ -113,7 +105,11 @@ const tooltipTriggers = {
         </ul>
 
         <table class="sr-only">
-          <caption>{{ title || 'Donut chart data' }}</caption>
+          <caption>
+            {{
+              title || 'Donut chart data'
+            }}
+          </caption>
           <thead>
             <tr>
               <th>Label</th>

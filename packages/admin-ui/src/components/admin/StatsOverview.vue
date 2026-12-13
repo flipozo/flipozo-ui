@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { RadioGroupRoot, RadioGroupItem } from 'reka-ui'
 import type { Component } from 'vue'
 import { cn } from '@/lib/cn'
 
@@ -45,37 +46,35 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section
-    :class="cn('overflow-hidden rounded-lg border border-border bg-card', $props.class)"
-  >
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3">
+  <section :class="cn('overflow-hidden rounded-lg border border-border bg-card', $props.class)">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3"
+    >
       <h2 class="text-sm font-semibold text-title">{{ title }}</h2>
 
-      <div
+      <RadioGroupRoot
         v-if="ranges.length > 0"
-        role="tablist"
+        :model-value="modelValue"
         aria-label="Stats time range"
         class="inline-flex flex-wrap items-center rounded-lg bg-muted p-0.5"
+        @update:model-value="emit('update:modelValue', String($event))"
       >
-        <button
+        <RadioGroupItem
           v-for="range in ranges"
           :key="range.value"
-          type="button"
-          role="tab"
-          :aria-selected="modelValue === range.value"
+          :value="range.value"
           :class="
             cn(
-              'h-7 cursor-pointer rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap',
+              'h-7 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md px-2.5 text-xs font-medium transition-colors whitespace-nowrap',
               modelValue === range.value
                 ? 'bg-card text-title shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )
           "
-          @click="emit('update:modelValue', range.value)"
         >
           {{ range.label }}
-        </button>
-      </div>
+        </RadioGroupItem>
+      </RadioGroupRoot>
     </div>
 
     <div class="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">

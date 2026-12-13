@@ -85,7 +85,13 @@ export const adminConfig: AdminUiConfig = {
         { id: 'coupons-create', label: 'Add Coupon', href: '/coupons/create' },
       ],
     },
-    { id: 'components', label: 'Components', href: '/components', icon: Component, section: 'Design System' },
+    {
+      id: 'components',
+      label: 'Components',
+      href: '/components',
+      icon: Component,
+      section: 'Design System',
+    },
     {
       id: 'cards',
       label: 'Cards',
@@ -118,7 +124,11 @@ export const adminConfig: AdminUiConfig = {
         { id: 'ui-modals', label: 'Modals', href: '/ui/modals' },
         { id: 'ui-navbar', label: 'Navbar', href: '/ui/navbar' },
         { id: 'ui-offcanvas', label: 'Offcanvas', href: '/ui/offcanvas' },
-        { id: 'ui-pagination-breadcrumbs', label: 'Pagination & Breadcrumbs', href: '/ui/pagination-breadcrumbs' },
+        {
+          id: 'ui-pagination-breadcrumbs',
+          label: 'Pagination & Breadcrumbs',
+          href: '/ui/pagination-breadcrumbs',
+        },
         { id: 'ui-progress', label: 'Progress', href: '/ui/progress' },
         { id: 'ui-spinners', label: 'Spinners', href: '/ui/spinners' },
         { id: 'ui-tabs-pills', label: 'Tabs & Pills', href: '/ui/tabs-pills' },
@@ -137,7 +147,11 @@ export const adminConfig: AdminUiConfig = {
         { id: 'ext-block-ui', label: 'BlockUI', href: '/extended-ui/block-ui' },
         { id: 'ext-drag-drop', label: 'Drag & Drop', href: '/extended-ui/drag-and-drop' },
         { id: 'ext-media-player', label: 'Media Player', href: '/extended-ui/media-player' },
-        { id: 'ext-perfect-scrollbar', label: 'Perfect Scrollbar', href: '/extended-ui/perfect-scrollbar' },
+        {
+          id: 'ext-perfect-scrollbar',
+          label: 'Perfect Scrollbar',
+          href: '/extended-ui/perfect-scrollbar',
+        },
         { id: 'ext-star-ratings', label: 'Star Ratings', href: '/extended-ui/star-ratings' },
         { id: 'ext-sweetalert2', label: 'SweetAlert2', href: '/extended-ui/sweetalert2' },
         { id: 'ext-text-divider', label: 'Text Divider', href: '/extended-ui/text-divider' },
@@ -146,7 +160,11 @@ export const adminConfig: AdminUiConfig = {
           label: 'Timeline',
           children: [
             { id: 'ext-timeline-basic', label: 'Basic', href: '/extended-ui/timeline/basic' },
-            { id: 'ext-timeline-fullscreen', label: 'Fullscreen', href: '/extended-ui/timeline/fullscreen' },
+            {
+              id: 'ext-timeline-fullscreen',
+              label: 'Fullscreen',
+              href: '/extended-ui/timeline/fullscreen',
+            },
           ],
         },
         { id: 'ext-tour', label: 'Tour', href: '/extended-ui/tour' },
@@ -165,7 +183,13 @@ export const adminConfig: AdminUiConfig = {
         { id: 'forms-sticky-actions', label: 'Sticky Actions', href: '/forms/sticky-actions' },
       ],
     },
-    { id: 'datatables', label: 'DataTable', href: '/datatables', icon: Table2, section: 'Design System' },
+    {
+      id: 'datatables',
+      label: 'DataTable',
+      href: '/datatables',
+      icon: Table2,
+      section: 'Design System',
+    },
     { id: 'charts', label: 'Charts', href: '/charts', icon: BarChart3, section: 'Design System' },
     { id: 'theme', label: 'Theme Lab', href: '/theme', icon: Palette, section: 'Design System' },
     {
@@ -200,18 +224,46 @@ export const adminConfig: AdminUiConfig = {
           id: 'auth-classic',
           label: 'Classic',
           children: [
-            { id: 'auth-classic-signin', label: 'Sign In', href: '/authentication/classic/sign-in' },
-            { id: 'auth-classic-signup', label: 'Sign Up', href: '/authentication/classic/sign-up' },
+            {
+              id: 'auth-classic-signin',
+              label: 'Sign In',
+              href: '/authentication/classic/sign-in',
+            },
+            {
+              id: 'auth-classic-signup',
+              label: 'Sign Up',
+              href: '/authentication/classic/sign-up',
+            },
             { id: 'auth-classic-2fa', label: '2FA', href: '/authentication/classic/2fa' },
-            { id: 'auth-classic-check-email', label: 'Check Email', href: '/authentication/classic/check-email' },
+            {
+              id: 'auth-classic-check-email',
+              label: 'Check Email',
+              href: '/authentication/classic/check-email',
+            },
             {
               id: 'auth-classic-reset-password',
               label: 'Reset Password',
               children: [
-                { id: 'auth-classic-reset-enter-email', label: 'Enter Email', href: '/authentication/classic/reset-password/enter-email' },
-                { id: 'auth-classic-reset-check-email', label: 'Check Email', href: '/authentication/classic/reset-password/check-email' },
-                { id: 'auth-classic-reset-change-password', label: 'Change Password', href: '/authentication/classic/reset-password/change-password' },
-                { id: 'auth-classic-reset-password-changed', label: 'Password is Changed', href: '/authentication/classic/reset-password/password-changed' },
+                {
+                  id: 'auth-classic-reset-enter-email',
+                  label: 'Enter Email',
+                  href: '/authentication/classic/reset-password/enter-email',
+                },
+                {
+                  id: 'auth-classic-reset-check-email',
+                  label: 'Check Email',
+                  href: '/authentication/classic/reset-password/check-email',
+                },
+                {
+                  id: 'auth-classic-reset-change-password',
+                  label: 'Change Password',
+                  href: '/authentication/classic/reset-password/change-password',
+                },
+                {
+                  id: 'auth-classic-reset-password-changed',
+                  label: 'Password is Changed',
+                  href: '/authentication/classic/reset-password/password-changed',
+                },
               ],
             },
           ],
@@ -220,18 +272,46 @@ export const adminConfig: AdminUiConfig = {
           id: 'auth-branded',
           label: 'Branded',
           children: [
-            { id: 'auth-branded-signin', label: 'Sign In', href: '/authentication/branded/sign-in' },
-            { id: 'auth-branded-signup', label: 'Sign Up', href: '/authentication/branded/sign-up' },
+            {
+              id: 'auth-branded-signin',
+              label: 'Sign In',
+              href: '/authentication/branded/sign-in',
+            },
+            {
+              id: 'auth-branded-signup',
+              label: 'Sign Up',
+              href: '/authentication/branded/sign-up',
+            },
             { id: 'auth-branded-2fa', label: '2FA', href: '/authentication/branded/2fa' },
-            { id: 'auth-branded-check-email', label: 'Check Email', href: '/authentication/branded/check-email' },
+            {
+              id: 'auth-branded-check-email',
+              label: 'Check Email',
+              href: '/authentication/branded/check-email',
+            },
             {
               id: 'auth-branded-reset-password',
               label: 'Reset Password',
               children: [
-                { id: 'auth-branded-reset-enter-email', label: 'Enter Email', href: '/authentication/branded/reset-password/enter-email' },
-                { id: 'auth-branded-reset-check-email', label: 'Check Email', href: '/authentication/branded/reset-password/check-email' },
-                { id: 'auth-branded-reset-change-password', label: 'Change Password', href: '/authentication/branded/reset-password/change-password' },
-                { id: 'auth-branded-reset-password-changed', label: 'Password is Changed', href: '/authentication/branded/reset-password/password-changed' },
+                {
+                  id: 'auth-branded-reset-enter-email',
+                  label: 'Enter Email',
+                  href: '/authentication/branded/reset-password/enter-email',
+                },
+                {
+                  id: 'auth-branded-reset-check-email',
+                  label: 'Check Email',
+                  href: '/authentication/branded/reset-password/check-email',
+                },
+                {
+                  id: 'auth-branded-reset-change-password',
+                  label: 'Change Password',
+                  href: '/authentication/branded/reset-password/change-password',
+                },
+                {
+                  id: 'auth-branded-reset-password-changed',
+                  label: 'Password is Changed',
+                  href: '/authentication/branded/reset-password/password-changed',
+                },
               ],
             },
           ],

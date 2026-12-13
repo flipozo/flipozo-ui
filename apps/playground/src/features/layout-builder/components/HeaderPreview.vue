@@ -67,7 +67,10 @@ function getIcon(type: string) {
             </template>
             <template v-else-if="el.type === 'main-menu' || el.type === 'menu'">
               <span
-                v-for="link in String(el.settings.label || '').split(',').map((s) => s.trim()).filter(Boolean)"
+                v-for="link in String(el.settings.label || '')
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean)"
                 :key="link"
                 class="font-medium"
               >
@@ -75,7 +78,9 @@ function getIcon(type: string) {
               </span>
             </template>
             <template v-else-if="el.type === 'search'">
-              <span class="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-2.5 py-1 text-xs text-muted-foreground">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-2.5 py-1 text-xs text-muted-foreground"
+              >
                 <Search class="h-3.5 w-3.5" aria-hidden="true" />
                 <span v-if="device !== 'mobile'">{{ el.settings.placeholder }}</span>
               </span>
@@ -89,10 +94,16 @@ function getIcon(type: string) {
               </span>
             </template>
             <template v-else-if="el.type === 'divider'">
-              <span class="inline-block w-px bg-current/30" :style="{ height: `${Number(el.settings.height ?? 20)}px` }" />
+              <span
+                class="inline-block w-px bg-current/30"
+                :style="{ height: `${Number(el.settings.height ?? 20)}px` }"
+              />
             </template>
             <template v-else-if="el.type === 'space'">
-              <span class="inline-block" :style="{ width: `${Number(el.settings.width ?? 24)}px` }" />
+              <span
+                class="inline-block"
+                :style="{ width: `${Number(el.settings.width ?? 24)}px` }"
+              />
             </template>
             <template v-else>
               <component :is="getIcon(el.type)" class="h-4 w-4" aria-hidden="true" />

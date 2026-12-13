@@ -23,6 +23,11 @@ test.describe('Playground E2E', () => {
 
     await page.getByRole('button', { name: 'Open navigation menu' }).click()
     await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeVisible()
+    const mobileMenu = page.getByRole('navigation', { name: 'Mobile navigation' })
+    await mobileMenu.getByText('Users', { exact: true }).first().click()
+    await mobileMenu.getByText('All Users', { exact: true }).click()
+    await expect(page).toHaveURL(/\/users$/)
+    await expect(mobileMenu).toBeHidden()
   })
 
   test('supports users CRUD and delete confirmation', async ({ page }) => {
@@ -36,17 +41,41 @@ test.describe('Playground E2E', () => {
 
     await expect(page).toHaveURL(/\/users$/)
     await expect(page.getByText('Playwright Tester')).toBeVisible()
+    await page.getByRole('button', { name: 'Delete Playwright Tester' }).click()
+    const dialog = page.getByRole('alertdialog', { name: 'Delete user(s)' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText('Playwright Tester')).toHaveCount(0)
   })
 
-  test('supports server-mode orders table and detail drawer', async ({ page }) => {
+  test('supports server-mode orders table and order details page', async ({ page }) => {
     await page.goto('/orders')
     await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible()
-
-    const inspectBtn = page.getByRole('button', { name: 'Inspect' }).first()
-    await inspectBtn.click()
-    await expect(page.getByText('Order summary and billing details')).toBeVisible()
+    await expect(page.getByLabel('Rows per page')).toHaveText('8 / page')
+    await page.getByRole('button', { name: 'Toggle search' }).click()
+    await expect(page.getByLabel('Search table')).toBeFocused()
     await page.keyboard.press('Escape')
-    await expect(page.getByText('Order summary and billing details')).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Toggle search' })).toBeFocused()
+
+    const row = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('button', { name: 'Inspect' }) })
+      .first()
+    const orderNumber = (await row.getByRole('cell').first().innerText()).trim()
+    expect(orderNumber).toBeTruthy()
+    await row.getByRole('button', { name: 'Inspect' }).click()
+    await expect(page).toHaveURL(/\/orders\/[^/]+$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Order ' + orderNumber)
+  })
+
+  test('opens and dismisses the offcanvas sheet', async ({ page }) => {
+    await page.goto('/ui/offcanvas')
+    await page.getByRole('button', { name: 'Open Offcanvas Sheet' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Offcanvas Panel' })
+    await expect(sheet).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toBeHidden()
   })
 
   test('passes automated axe-core scan on dashboard', async ({ page }) => {
@@ -55,4 +84,67 @@ test.describe('Playground E2E', () => {
     const results = await new AxeBuilder({ page }).analyze()
     expect(results.violations).toEqual([])
   })
+
+  test('collapsed links keep accessible names and only one current page', async ({ page }) => {
+    await page.goto('/users/new')
+    const nav = page.getByRole('navigation', { name: 'Primary', exact: true })
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Collapse navigation' }).click()
+    await expect(page.getByRole('button', { name: 'Expand navigation' })).toBeVisible()
+    await expect(nav.getByRole('link', { name: '', exact: true })).toHaveCount(0)
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  })
+
+  test('stats range supports keyboard selection', async ({ page }) => {
+    await page.goto('/datatables')
+    await page.getByText('More actions', { exact: true }).hover()
+    await page.getByText('Show Stats', { exact: true }).click()
+    const group = page.getByRole('radiogroup', { name: 'Stats time range' })
+    const choices = group.getByRole('radio')
+    await choices.first().click()
+    await page.keyboard.press('ArrowRight')
+    await expect(choices.nth(1)).toBeFocused()
+    await expect(choices.nth(1)).toBeChecked()
+    await page.keyboard.press('ArrowLeft')
+    await expect(choices.first()).toBeChecked()
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+  })
+
+  for (const path of [
+    '/components',
+    '/orders',
+    '/ui/buttons',
+    '/ui/badges',
+    '/ui/accordion',
+    '/users/new',
+    '/login',
+    '/settings',
+    '/orders/create',
+    '/coupons/create',
+    '/orders/ord-1001',
+    '/users',
+    '/charts',
+    '/ui/progress',
+    '/ui/tabs-pills',
+    '/products',
+    '/ui/modals',
+  ]) {
+    test(`passes axe-core on ${path}`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+      if (path === '/orders' || path === '/users')
+        await expect(page.getByLabel('Rows per page')).toContainText('8 / page')
+      if (path === '/ui/buttons')
+        await expect(page.getByRole('button', { name: 'Loading', exact: true })).toBeDisabled()
+      if (path === '/components')
+        await expect(page.getByRole('radio', { name: /^\d of 5$/ })).toHaveCount(5)
+      const report = await new AxeBuilder({ page }).analyze()
+      expect(
+        report.violations.map(({ id, nodes }) => ({
+          id,
+          nodes: nodes.map((n) => [n.target, n.failureSummary]),
+        })),
+      ).toEqual([])
+    })
+  }
 })

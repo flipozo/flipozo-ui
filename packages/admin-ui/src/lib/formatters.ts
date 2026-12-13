@@ -1,13 +1,7 @@
-export function formatCurrency(
-  amount: number,
-  currency = 'USD',
-  locale = 'en-US',
-): string {
+export function formatCurrency(amount: number, currency = 'USD', locale = 'en-US'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
   }).format(amount)
 }
 
@@ -35,9 +29,19 @@ export function formatDate(
   const parsed = (() => {
     if (date instanceof Date) return date
     if (typeof date === 'string') {
-      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.trim())
+      const value = date.trim()
+      const match = /^(\d{4})-(\d{2})-(\d{2})(?=$|[Tt\s])/.exec(value)
       if (match) {
-        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+        const year = Number(match[1])
+        const month = Number(match[2]) - 1
+        const day = Number(match[3])
+        const local = new Date(0)
+        local.setFullYear(year, month, day)
+        local.setHours(0, 0, 0, 0)
+        if (local.getFullYear() !== year || local.getMonth() !== month || local.getDate() !== day) {
+          return new Date(NaN)
+        }
+        return match[0] === value ? local : new Date(value)
       }
     }
     return new Date(date)
@@ -49,7 +53,7 @@ export function formatDate(
 }
 
 export function formatFileSize(bytes: number): string {
-  if (bytes <= 0) return '0 B'
+  if (!Number.isFinite(bytes) || bytes < 1) return '0 B'
   const units = ['B', 'KB', 'MB', 'GB', 'TB']
   const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
   const value = bytes / 1024 ** exponent

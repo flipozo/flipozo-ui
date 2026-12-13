@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ChevronDown, Download, Eye, EyeOff, List, ShoppingBag, Trash2, UserCheck, Users } from '@lucide/vue'
+import {
+  ChevronDown,
+  Download,
+  Eye,
+  EyeOff,
+  List,
+  ShoppingBag,
+  Trash2,
+  UserCheck,
+  Users,
+} from '@lucide/vue'
 import {
   Button,
   DataTable,
@@ -53,15 +63,36 @@ function onCloseAutoFocus(event: Event) {
 }
 
 const statsItems = computed<StatOverviewItem[]>(() => {
-  const multiplier = statsRange.value === 'all' ? 1 : statsRange.value === 'month' ? 0.75 : statsRange.value === '30d' ? 0.6 : statsRange.value === '7d' ? 0.4 : 0.25
+  const multiplier =
+    statsRange.value === 'all'
+      ? 1
+      : statsRange.value === 'month'
+        ? 0.75
+        : statsRange.value === '30d'
+          ? 0.6
+          : statsRange.value === '7d'
+            ? 0.4
+            : 0.25
   const total = Math.round(rows.value.length * multiplier)
   const active = Math.round(rows.value.filter((r) => r.status === 'active').length * multiplier)
   const pending = Math.round(rows.value.filter((r) => r.status === 'pending').length * multiplier)
   const admins = Math.round(rows.value.filter((r) => r.role === 'admin').length * multiplier)
 
   return [
-    { id: 'all', label: 'All Records', value: total, comparison: 'Same as previous', icon: ShoppingBag },
-    { id: 'active', label: 'Active', value: active, comparison: 'Same as previous', icon: UserCheck },
+    {
+      id: 'all',
+      label: 'All Records',
+      value: total,
+      comparison: 'Same as previous',
+      icon: ShoppingBag,
+    },
+    {
+      id: 'active',
+      label: 'Active',
+      value: active,
+      comparison: 'Same as previous',
+      icon: UserCheck,
+    },
     { id: 'pending', label: 'Pending', value: pending, comparison: 'Same as previous', icon: List },
     { id: 'admins', label: 'Admins', value: admins, comparison: 'Same as previous', icon: Users },
   ]

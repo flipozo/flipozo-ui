@@ -16,6 +16,9 @@ const props = defineProps<{ class?: string }>()
     "
   >
     <slot />
-    <ChevronDown class="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+    <ChevronDown
+      class="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180"
+      aria-hidden="true"
+    />
   </NavigationMenuTrigger>
 </template>

@@ -15,14 +15,9 @@ import {
   RangeCalendarRoot,
   type DateRange,
 } from 'reka-ui'
-import { getLocalTimeZone, parseStringToDateValue, today } from 'reka-ui/date'
+import { parseIsoRange, serializeRange, type IsoDateRange } from '@/lib/dates'
 import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { cn } from '@/lib/cn'
-
-export interface IsoDateRange {
-  start?: string
-  end?: string
-}
 
 const props = withDefaults(
   defineProps<{
@@ -41,28 +36,10 @@ const emit = defineEmits<{
   'update:modelValue': [value: IsoDateRange]
 }>()
 
-const parsedRange = computed<DateRange | undefined>(() => {
-  if (!props.modelValue?.start && !props.modelValue?.end) return undefined
-  const refDate = today(getLocalTimeZone())
-  try {
-    return {
-      start: props.modelValue.start
-        ? parseStringToDateValue(props.modelValue.start, refDate)
-        : undefined,
-      end: props.modelValue.end
-        ? parseStringToDateValue(props.modelValue.end, refDate)
-        : undefined,
-    }
-  } catch {
-    return undefined
-  }
-})
+const parsedRange = computed(() => parseIsoRange(props.modelValue))
 
 function onUpdate(val: DateRange) {
-  emit('update:modelValue', {
-    start: val.start ? val.start.toString() : undefined,
-    end: val.end ? val.end.toString() : undefined,
-  })
+  emit('update:modelValue', serializeRange(val))
 }
 </script>
 
@@ -72,7 +49,9 @@ function onUpdate(val: DateRange) {
     :model-value="parsedRange"
     :locale="locale"
     :disabled="disabled"
-    :class="cn('w-fit rounded-lg border border-border bg-card p-3 text-card-foreground', props.class)"
+    :class="
+      cn('w-fit rounded-lg border border-border bg-card p-3 text-card-foreground', props.class)
+    "
     @update:model-value="onUpdate"
   >
     <RangeCalendarHeader class="mb-2 flex items-center justify-between">
@@ -91,7 +70,11 @@ function onUpdate(val: DateRange) {
       </RangeCalendarNext>
     </RangeCalendarHeader>
 
-    <RangeCalendarGrid v-for="month in grid" :key="month.value.toString()" class="w-full border-collapse">
+    <RangeCalendarGrid
+      v-for="month in grid"
+      :key="month.value.toString()"
+      class="w-full border-collapse"
+    >
       <RangeCalendarGridHead>
         <RangeCalendarGridRow class="grid grid-cols-7">
           <RangeCalendarHeadCell

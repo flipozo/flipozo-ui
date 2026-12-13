@@ -21,10 +21,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <CarouselRoot
-    :loop="loop"
-    :class="cn('relative w-full', props.class)"
-  >
+  <CarouselRoot :loop="loop" :class="cn('relative w-full', props.class)">
     <div class="flex items-center gap-2">
       <CarouselPrevious
         aria-label="Previous slide"
@@ -35,11 +32,7 @@ const props = withDefaults(
 
       <CarouselViewport class="flex-1 overflow-hidden rounded-lg border border-border">
         <CarouselContent class="flex">
-          <CarouselItem
-            v-for="(item, index) in items"
-            :key="index"
-            class="min-w-full shrink-0 p-4"
-          >
+          <CarouselItem v-for="(item, index) in items" :key="index" class="min-w-full shrink-0 p-4">
             <slot :item="item" :index="index" />
           </CarouselItem>
         </CarouselContent>

@@ -117,7 +117,17 @@ export const FormInputs: StoryObj = {
 
 export const DisplayPrimitives: StoryObj = {
   render: () => ({
-    components: { Avatar, Badge, Card, CardHeader, CardTitle, CardDescription, CardContent, Skeleton, Pagination },
+    components: {
+      Avatar,
+      Badge,
+      Card,
+      CardHeader,
+      CardTitle,
+      CardDescription,
+      CardContent,
+      Skeleton,
+      Pagination,
+    },
     setup() {
       const page = ref(2)
       return { page }

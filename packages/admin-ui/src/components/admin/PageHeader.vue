@@ -10,12 +10,7 @@ const props = defineProps<{
 
 <template>
   <div
-    :class="
-      cn(
-        'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between',
-        props.class,
-      )
-    "
+    :class="cn('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between', props.class)"
   >
     <div class="min-w-0 space-y-1">
       <h1 class="text-xl font-semibold text-title">

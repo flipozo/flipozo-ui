@@ -52,9 +52,7 @@ const planDistribution: ChartDatum[] = [
   { label: 'Starter', value: 215 },
 ]
 
-const totalRevenue = computed(() =>
-  recentOrders.value.reduce((sum, item) => sum + item.total, 0),
-)
+const totalRevenue = computed(() => recentOrders.value.reduce((sum, item) => sum + item.total, 0))
 
 const gettingStartedItems = ref<GettingStartedItem[]>([
   { id: 'pages', label: 'Setup Pages', completed: false },
@@ -229,15 +227,9 @@ onMounted(async () => {
 
       <Card class="h-fit">
         <CardContent class="p-5">
-          <GettingStarted
-            :items="gettingStartedItems"
-            @toggle="toggleGettingStartedItem"
-          />
+          <GettingStarted :items="gettingStartedItems" @toggle="toggleGettingStartedItem" />
           <div class="my-5 border-t border-dashed border-border" />
-          <RecentActivities
-            subtitle="6 new activities"
-            :items="recentActivities"
-          />
+          <RecentActivities subtitle="6 new activities" :items="recentActivities" />
         </CardContent>
       </Card>
     </div>

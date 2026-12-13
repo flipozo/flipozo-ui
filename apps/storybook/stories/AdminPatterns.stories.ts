@@ -67,7 +67,17 @@ export const HeaderAndStats: StoryObj = {
 
 export const TableStatesAndUpload: StoryObj = {
   render: () => ({
-    components: { DataTable, StatusBadge, FormSection, FormField, Input, FileUpload, EmptyState, ErrorState, LoadingState },
+    components: {
+      DataTable,
+      StatusBadge,
+      FormSection,
+      FormField,
+      Input,
+      FileUpload,
+      EmptyState,
+      ErrorState,
+      LoadingState,
+    },
     setup() {
       const files = ref<UploadedFileItem[]>([])
       return { rows, columns, files }

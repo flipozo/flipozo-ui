@@ -30,13 +30,13 @@ function onUpdate(val: Color | string | null | undefined) {
 
 <template>
   <ColorFieldRoot
-    :id="id"
     :model-value="modelValue"
     :disabled="disabled"
     :class="cn('w-full', props.class)"
     @update:model-value="onUpdate"
   >
     <ColorFieldInput
+      :id="id"
       class="flex h-9 w-full rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
     />
   </ColorFieldRoot>

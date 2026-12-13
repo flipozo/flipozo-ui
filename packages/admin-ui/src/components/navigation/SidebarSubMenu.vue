@@ -58,10 +58,7 @@ function isOpen(id: string): boolean {
             aria-hidden="true"
           />
         </button>
-        <div
-          v-if="isOpen(child.id)"
-          class="mt-1 ml-3 border-l border-sidebar-border pl-3"
-        >
+        <div v-if="isOpen(child.id)" class="mt-1 ml-3 border-l border-sidebar-border pl-3">
           <SidebarSubMenu
             :items="child.children"
             :open-groups="openGroups"
@@ -83,12 +80,7 @@ function isOpen(id: string): boolean {
           class="absolute -left-[13px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
           aria-hidden="true"
         />
-        <slot
-          name="nav-link"
-          :item="child"
-          :active="isHrefActive(child.href)"
-          :collapsed="false"
-        >
+        <slot name="nav-link" :item="child" :active="isHrefActive(child.href)" :collapsed="false">
           <a
             :href="child.disabled ? undefined : child.href"
             :aria-current="isHrefActive(child.href) ? 'page' : undefined"

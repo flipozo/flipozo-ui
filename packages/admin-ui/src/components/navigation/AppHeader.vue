@@ -1,4 +1,11 @@
 <script setup lang="ts">
+import {
+  isModifiedClick,
+  visibleNavigation,
+  matchesPath,
+  hasActiveRoute,
+  navigationHref,
+} from '@/lib/navigation'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { Bell, ChevronDown, Menu, Search } from '@lucide/vue'
 import type { AdminNotification, AdminUser, NavItem } from '@/types/navigation'
@@ -40,41 +47,21 @@ const emit = defineEmits<{
 const { config, sidebar } = useAdminUi()
 const unreadCount = computed(() => props.notifications.filter((n) => !n.read).length)
 const centerNav = computed(() =>
-  (props.headerNavigation ?? config.value.headerNavigation ?? []).filter(
-    (item) => item.visible !== false,
-  ),
+  visibleNavigation(props.headerNavigation ?? config.value.headerNavigation ?? []),
 )
 
 function isActive(href?: string): boolean {
-  if (!href) return false
-  if (href === '/') return props.currentPath === '/'
-  return props.currentPath === href || props.currentPath.startsWith(`${href}/`)
+  return matchesPath(props.currentPath, href)
 }
 
 function hasActiveChild(item: NavItem): boolean {
-  return Boolean(item.children?.some((child) => isActive(child.href)))
-}
-
-function isModifiedClick(event: MouseEvent): boolean {
-  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0
+  return Boolean(item.children?.some((child) => hasActiveRoute(props.currentPath, child)))
 }
 
 function handleLinkClick(target: NavItem | string | undefined, event: MouseEvent) {
-  if (!target) {
-    event.preventDefault()
-    return
-  }
-  if (typeof target === 'string') {
-    if (isModifiedClick(event)) return
-    emit('navigate', target, event)
-    return
-  }
-  if (target.disabled || !target.href) {
-    event.preventDefault()
-    return
-  }
-  if (target.external || isModifiedClick(event)) return
-  emit('navigate', target.href, event)
+  const destination = navigationHref(target, event)
+  if (!destination) return
+  emit('navigate', destination, event)
 }
 
 function handleDropdownSelect(child: NavItem, event: Event) {
@@ -90,7 +77,8 @@ function handleDropdownSelect(child: NavItem, event: Event) {
 }
 
 const shortcutLabel = computed(() =>
-  typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)
+  typeof navigator !== 'undefined' &&
+  /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)
     ? '⌘K'
     : 'Ctrl K',
 )
@@ -213,7 +201,11 @@ onBeforeUnmount(() => {
             class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
             @mouseenter="onDropdownEnter(item.id)"
             @mouseleave="onDropdownLeave(item.id)"
-            @close-auto-focus="(e: Event) => { if (dropdownOpenedByHover) e.preventDefault() }"
+            @close-auto-focus="
+              (e: Event) => {
+                if (dropdownOpenedByHover) e.preventDefault()
+              }
+            "
           >
             <DropdownMenuItem
               v-for="child in item.children"
@@ -241,9 +233,7 @@ onBeforeUnmount(() => {
             :class="
               cn(
                 'flex items-center rounded-lg px-3 py-[10px] text-sm font-medium leading-none transition-colors select-none hover:bg-muted hover:text-foreground',
-                isActive(item.href)
-                  ? 'bg-muted font-semibold text-foreground'
-                  : 'text-foreground',
+                isActive(item.href) ? 'bg-muted font-semibold text-foreground' : 'text-foreground',
                 item.disabled && 'pointer-events-none opacity-50',
               )
             "
@@ -311,7 +301,9 @@ onBeforeUnmount(() => {
                   !note.read && 'bg-accent/60',
                   note.href && 'transition-colors hover:bg-muted cursor-pointer',
                 ]"
-                @click="note.href && !isModifiedClick($event) && emit('navigate', note.href, $event)"
+                @click="
+                  note.href && !isModifiedClick($event) && emit('navigate', note.href, $event)
+                "
               >
                 <p class="font-medium text-foreground">{{ note.title }}</p>
                 <p v-if="note.description" class="mt-0.5 text-xs text-muted-foreground">
@@ -327,12 +319,7 @@ onBeforeUnmount(() => {
       </slot>
 
       <slot name="user-menu">
-        <UserMenu
-          v-if="user"
-          :user="user"
-          @logout="emit('logout')"
-          @profile="emit('profile')"
-        />
+        <UserMenu v-if="user" :user="user" @logout="emit('logout')" @profile="emit('profile')" />
       </slot>
     </div>
   </header>

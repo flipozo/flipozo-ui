@@ -6,7 +6,11 @@ const props = defineProps<{ defaultSize?: number; minSize?: number; class?: stri
 </script>
 
 <template>
-  <RekaSplitterPanel :default-size="defaultSize" :min-size="minSize" :class="cn('p-4', props.class)">
+  <RekaSplitterPanel
+    :default-size="defaultSize"
+    :min-size="minSize"
+    :class="cn('p-4', props.class)"
+  >
     <slot />
   </RekaSplitterPanel>
 </template>

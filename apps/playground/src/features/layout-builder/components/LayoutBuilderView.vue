@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { ArrowLeft, Download, Monitor, PanelBottom, PanelTop, Save, Settings, Smartphone, Star } from '@lucide/vue'
+import {
+  ArrowLeft,
+  Download,
+  Monitor,
+  PanelBottom,
+  PanelTop,
+  Save,
+  Settings,
+  Smartphone,
+  Star,
+} from '@lucide/vue'
 import {
   Button,
   Card,
@@ -50,19 +60,32 @@ const b = useLayoutBuilder(props.config)
   <!-- EDITOR VIEW (BACKEND & FRONTEND) -->
   <div v-else-if="b.activeLayout.value" class="space-y-4">
     <!-- Top Editor Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
+    >
       <div class="flex items-center gap-3">
-        <Button variant="ghost" size="icon" aria-label="Back to list" @click="b.mode.value = 'list'">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Back to list"
+          @click="b.mode.value = 'list'"
+        >
           <ArrowLeft class="h-4 w-4" aria-hidden="true" />
         </Button>
-        <Input v-model="b.activeLayout.value.name" class="h-9 w-64 font-medium" aria-label="Layout name" />
+        <Input
+          v-model="b.activeLayout.value.name"
+          class="h-9 w-64 font-medium"
+          aria-label="Layout name"
+        />
       </div>
 
       <Button variant="outline" @click="b.setAsDefault(b.activeLayout.value.id)">
         <Star
           :class="[
             'h-4 w-4',
-            b.activeLayout.value.isDefault ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground',
+            b.activeLayout.value.isDefault
+              ? 'fill-amber-400 text-amber-400'
+              : 'text-muted-foreground',
           ]"
           aria-hidden="true"
         />
@@ -104,7 +127,9 @@ const b = useLayoutBuilder(props.config)
           type="button"
           :class="[
             'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer',
-            b.device.value === 'desktop' ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted',
+            b.device.value === 'desktop'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-foreground hover:bg-muted',
           ]"
           @click="b.device.value = 'desktop'"
         >
@@ -115,7 +140,9 @@ const b = useLayoutBuilder(props.config)
           type="button"
           :class="[
             'inline-flex items-center gap-1.5 border-l border-border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer',
-            b.device.value === 'mobile' ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted',
+            b.device.value === 'mobile'
+              ? 'bg-primary text-primary-foreground'
+              : 'text-foreground hover:bg-muted',
           ]"
           @click="b.device.value = 'mobile'"
         >
@@ -154,7 +181,11 @@ const b = useLayoutBuilder(props.config)
           variant="outline"
           @click="b.mode.value = b.mode.value === 'frontend' ? 'backend' : 'frontend'"
         >
-          <component :is="config.kind === 'header' ? PanelTop : PanelBottom" class="h-4 w-4" aria-hidden="true" />
+          <component
+            :is="config.kind === 'header' ? PanelTop : PanelBottom"
+            class="h-4 w-4"
+            aria-hidden="true"
+          />
           {{ b.mode.value === 'frontend' ? 'Backend editor' : 'Frontend editor' }}
         </Button>
         <Button variant="outline" @click="b.exportJson(b.activeLayout.value)">
@@ -198,7 +229,10 @@ const b = useLayoutBuilder(props.config)
   <Dialog v-model:open="b.settingsModalOpen.value">
     <DialogContent class="max-w-md">
       <DialogHeader>
-        <DialogTitle>{{ config.singularLabel[0]!.toUpperCase() }}{{ config.singularLabel.slice(1) }} settings</DialogTitle>
+        <DialogTitle
+          >{{ config.singularLabel[0]!.toUpperCase()
+          }}{{ config.singularLabel.slice(1) }} settings</DialogTitle
+        >
       </DialogHeader>
       <div v-if="b.activeLayout.value" class="space-y-4">
         <div

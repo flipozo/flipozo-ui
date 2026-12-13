@@ -66,23 +66,14 @@ const hasActiveFilters = computed(
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">All {{ filter.label }}</SelectItem>
-          <SelectItem
-            v-for="option in filter.options"
-            :key="option.value"
-            :value="option.value"
-          >
+          <SelectItem v-for="option in filter.options" :key="option.value" :value="option.value">
             {{ option.label }}
           </SelectItem>
         </SelectContent>
       </Select>
     </div>
 
-    <Button
-      v-if="hasActiveFilters"
-      variant="ghost"
-      size="sm"
-      @click="emit('reset')"
-    >
+    <Button v-if="hasActiveFilters" variant="ghost" size="sm" @click="emit('reset')">
       <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
       Reset
     </Button>
