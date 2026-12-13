@@ -99,7 +99,7 @@ const ShellWrapper = defineComponent({
             :aria-current="active ? 'page' : undefined"
             :class="[
               'flex h-9 items-center overflow-hidden whitespace-nowrap rounded-lg text-sm font-medium transition-colors select-none',
-              collapsed ? 'w-full justify-center px-2' : 'justify-between gap-2.5 px-2.5',
+              collapsed ? 'w-full justify-center' : 'justify-between gap-2.5 px-2.5',
               active
                 ? 'bg-sidebar-accent font-semibold text-foreground'
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',

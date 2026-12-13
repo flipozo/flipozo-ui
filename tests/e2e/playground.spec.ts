@@ -95,6 +95,34 @@ test.describe('Playground E2E', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   })
 
+  test('collapsed sidebar keeps links and groups square and centered when scrolling', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 540 })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Collapse navigation' }).click()
+    const sidebar = page.getByRole('complementary', { name: 'Primary navigation' })
+    const nav = sidebar.getByRole('navigation', { name: 'Primary', exact: true })
+    await expect(sidebar).toHaveCSS('width', '64px')
+    const link = nav.getByRole('link', { name: 'Dashboard' })
+    const group = nav.getByRole('button', { name: 'Layouts', exact: true })
+    const rail = (await sidebar.boundingBox())!
+    for (const item of [link, group]) {
+      await expect(item).toBeVisible()
+      const box = (await item.boundingBox())!
+      const icon = (await item.locator('svg').boundingBox())!
+      expect(box.width).toBe(36)
+      expect(box.height).toBe(36)
+      expect(Math.abs(icon.x + icon.width / 2 - (rail.x + rail.width / 2))).toBeLessThanOrEqual(1)
+    }
+    const last = nav.locator('li').last()
+    await expect(last).not.toBeInViewport()
+    await last.locator('a, button').focus()
+    await expect(last).toBeInViewport()
+    await page.getByRole('button', { name: 'Expand navigation' }).click()
+    await expect(sidebar).toHaveCSS('width', '260px')
+  })
+
   test('stats range supports keyboard selection', async ({ page }) => {
     await page.goto('/datatables')
     await page.getByText('More actions', { exact: true }).hover()

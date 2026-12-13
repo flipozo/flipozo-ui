@@ -138,30 +138,28 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         type="button"
         :aria-label="sidebar.collapsed.value ? 'Expand navigation' : 'Collapse navigation'"
         class="flex h-7 w-full cursor-ew-resize items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-lg px-1.5 text-base font-medium text-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        :class="{ 'justify-center': sidebar.collapsed.value }"
         @click="sidebar.toggleCollapsed"
       >
         <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
-        <span
-          :class="
-            cn(
-              'truncate text-base font-medium transition-opacity duration-200',
-              sidebar.collapsed.value ? 'w-0 opacity-0' : 'opacity-100',
-            )
-          "
-        >
-          Navigation
-        </span>
+        <span v-if="!sidebar.collapsed.value" class="truncate"> Navigation </span>
       </button>
     </div>
 
     <nav
       aria-label="Primary"
-      class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+      class="flex flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto py-4"
+      :class="
+        sidebar.collapsed.value
+          ? 'items-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          : 'px-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden'
+      "
     >
       <div
         v-for="(section, sIdx) in sections"
         :key="section.title || `sec-${sIdx}`"
         class="flex flex-col gap-1"
+        :class="{ 'w-9': sidebar.collapsed.value }"
       >
         <div
           v-if="sidebar.collapsed.value && sIdx > 0"
@@ -202,7 +200,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
                   </button>
                 </TooltipTrigger>
-                <TooltipContent side="right">{{ item.label }}</TooltipContent>
+                <TooltipContent side="right" :side-offset="16">{{ item.label }}</TooltipContent>
               </Tooltip>
 
               <div v-else>
@@ -290,7 +288,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     </a>
                   </slot>
                 </TooltipTrigger>
-                <TooltipContent side="right">{{ item.label }}</TooltipContent>
+                <TooltipContent side="right" :side-offset="16">{{ item.label }}</TooltipContent>
               </Tooltip>
 
               <div v-else>
