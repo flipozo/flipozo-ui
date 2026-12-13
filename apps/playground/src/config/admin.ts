@@ -164,17 +164,7 @@ export const adminConfig: AdminUiConfig = {
         { id: 'forms-sticky-actions', label: 'Sticky Actions', href: '/forms/sticky-actions' },
       ],
     },
-    {
-      id: 'datatables',
-      label: 'Datatables',
-      icon: Table2,
-      section: 'Design System',
-      children: [
-        { id: 'datatables-basic', label: 'Basic', href: '/datatables/basic' },
-        { id: 'datatables-advanced', label: 'Advanced', href: '/datatables/advanced' },
-        { id: 'datatables-extensions', label: 'Extensions', href: '/datatables/extensions' },
-      ],
-    },
+    { id: 'datatables', label: 'DataTable', href: '/datatables', icon: Table2, section: 'Design System' },
     { id: 'charts', label: 'Charts', href: '/charts', icon: BarChart3, section: 'Design System' },
     { id: 'theme', label: 'Theme Lab', href: '/theme', icon: Palette, section: 'Design System' },
     {

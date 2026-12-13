@@ -202,6 +202,15 @@ const somePageSelected = computed(() => {
   return count > 0 && count < displayedRows.value.length
 })
 
+watch(
+  () => props.selectable,
+  (enabled) => {
+    if (!enabled && selectedIds.value.size > 0) {
+      selectedIds.value = new Set()
+    }
+  },
+)
+
 const selectedRowsList = computed(() =>
   (props.mode === 'server' ? props.rows : clientFilteredRows.value).filter((row) =>
     selectedIds.value.has(props.getRowId(row)),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
+import { AlertTriangle, Check, Info, X } from '@lucide/vue'
 import type { ToastMessage } from '@/types/config'
 import { cn } from '@/lib/cn'
 
@@ -14,20 +14,12 @@ const emit = defineEmits<{
 
 const isError = computed(() => props.toast.variant === 'error')
 
-const variantClasses: Record<ToastMessage['variant'], string> = {
-  default: 'border-border bg-card text-card-foreground',
-  success: 'border-success/30 bg-card text-card-foreground',
-  error: 'border-destructive/40 bg-card text-card-foreground',
-  warning: 'border-warning/40 bg-card text-card-foreground',
-  info: 'border-info/40 bg-card text-card-foreground',
-}
-
-const iconColorClasses: Record<ToastMessage['variant'], string> = {
-  default: 'text-foreground',
-  success: 'text-success',
-  error: 'text-destructive',
-  warning: 'text-warning',
-  info: 'text-info',
+const iconBgClasses: Record<ToastMessage['variant'], string> = {
+  default: 'bg-primary text-primary-foreground',
+  success: 'bg-success text-white',
+  error: 'bg-destructive text-white',
+  warning: 'bg-warning text-white',
+  info: 'bg-info text-white',
 }
 </script>
 
@@ -37,35 +29,28 @@ const iconColorClasses: Record<ToastMessage['variant'], string> = {
     :aria-live="isError ? 'assertive' : 'polite'"
     :class="
       cn(
-        'pointer-events-auto relative flex w-full items-start gap-3 rounded-lg border p-4',
-        variantClasses[toast.variant],
+        'pointer-events-auto relative flex w-full items-start gap-3 rounded-lg bg-card px-4 py-3.5 shadow-[0_0_20px_#1c273214]',
       )
     "
   >
-    <CheckCircle2
-      v-if="toast.variant === 'success'"
-      :class="cn('mt-0.5 h-4 w-4 shrink-0', iconColorClasses[toast.variant])"
+    <span
+      :class="
+        cn(
+          'flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+          iconBgClasses[toast.variant],
+        )
+      "
       aria-hidden="true"
-    />
-    <AlertCircle
-      v-else-if="toast.variant === 'error'"
-      :class="cn('mt-0.5 h-4 w-4 shrink-0', iconColorClasses[toast.variant])"
-      aria-hidden="true"
-    />
-    <AlertTriangle
-      v-else-if="toast.variant === 'warning'"
-      :class="cn('mt-0.5 h-4 w-4 shrink-0', iconColorClasses[toast.variant])"
-      aria-hidden="true"
-    />
-    <Info
-      v-else
-      :class="cn('mt-0.5 h-4 w-4 shrink-0', iconColorClasses[toast.variant])"
-      aria-hidden="true"
-    />
+    >
+      <Check v-if="toast.variant === 'success'" class="h-3.5 w-3.5 stroke-[2.75]" />
+      <X v-else-if="toast.variant === 'error'" class="h-3.5 w-3.5 stroke-[2.75]" />
+      <AlertTriangle v-else-if="toast.variant === 'warning'" class="h-3.5 w-3.5" />
+      <Info v-else class="h-3.5 w-3.5" />
+    </span>
 
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-medium leading-tight">{{ toast.title }}</p>
-      <p v-if="toast.description" class="mt-1 text-xs text-muted-foreground">
+      <p class="text-sm font-semibold leading-snug text-title">{{ toast.title }}</p>
+      <p v-if="toast.description" class="mt-0.5 text-sm leading-snug text-muted-foreground">
         {{ toast.description }}
       </p>
     </div>
@@ -73,10 +58,10 @@ const iconColorClasses: Record<ToastMessage['variant'], string> = {
     <button
       type="button"
       aria-label="Dismiss notification"
-      class="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+      class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       @click="emit('dismiss', toast.id)"
     >
-      <X class="h-3.5 w-3.5" aria-hidden="true" />
+      <X class="h-4 w-4" aria-hidden="true" />
     </button>
   </div>
 </template>

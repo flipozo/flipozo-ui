@@ -13,8 +13,15 @@
   - Changed default `delayDuration` to `0` in `TooltipProvider` and `DataTableToolbar`
 - **Navigation (`AppSidebar`)**:
   - Fixed `syncOpenGroupsWithRoute` to replace `openGroups` with the active route's ancestor group IDs instead of accumulating previously opened groups
+- **Toast**:
+  - Repositioned `Toaster` from bottom-right to top-right (`top-4 right-4`) and reduced max width from `384px` (`max-w-sm`) to `330px` (`max-w-[330px]`)
+  - Restyled `ToastItem` across all variants (`default`, `success`, `error`, `warning`, `info`) with solid circular icon badges, bold `text-title` heading, muted description, white card surface, no border, and diffused shadow (`shadow-[0_0_20px_#1c273214]`)
+- **StatsCard**:
+  - Reduced default card padding from `p-5` (`20px`) to `p-4` (`16px`)
+- **StatsOverview**:
+  - Added reusable `StatsOverview` component (`@flipozo/admin-ui`) with segmented range tabs (`Today`, `Last 7 days`, `Last 30 days`, `This month`, `All Time`), 4-column KPI cards with icon & comparison caption, and optional `See Full Report` link; wired into `DataTableShowcase.vue` behind **More actions → Show Stats**
 - **Bug Fixes**:
-  - `DataTable`: Pruned hidden rows from selection in client mode, cleared selection on server-mode query/page/filter/sort changes so `selectedIds` always matches `selectedRows`, and added a `300ms` debounce on server-mode search (with cleanup on unmount/reset)
+  - `DataTable`: Pruned hidden rows from selection in client mode, cleared selection on server-mode query/page/filter/sort changes so `selectedIds` always matches `selectedRows`, cleared selection when `selectable` is toggled off, and added a `300ms` debounce on server-mode search (with cleanup on unmount/reset)
   - `useToast`: Now throws a clear error when called outside `<AdminUiProvider>` instead of silently creating an orphaned toast state
   - `formatDate`: Parses date-only `YYYY-MM-DD` strings as local calendar dates so users in negative UTC offsets never see the previous day
 - **Packaging**:
@@ -44,6 +51,7 @@
   - Fixed `tailwind-merge` stripping `leading-none` by using `text-xs/tight` (`leading-tight` / `1.25`) directly in the base class
   - Switched `success`, `warning`, `destructive`, and `info` variants to semantic `bg-*-subtle text-*` tokens; removed `secondary` variant (mapped `StatusBadge` neutral states to `info`)
 - **Playground**:
+  - Simplified **Datatables** sidebar dropdown (`Basic`, `Advanced`, `Extensions`) into a single **DataTable** link (`/datatables`) in `DataTableShowcase.vue` with bulk selection hidden by default and toggled via **More actions → Show Bulk Actions**
   - Renamed playground page files for clarity: `Components.vue` → `ComponentShowcase.vue`, `UiShowcase.vue` → `UiPatternsShowcase.vue`, `ExtendedUiShowcase.vue` → `AdvancedComponentsShowcase.vue`, `DatatablesShowcase.vue` → `DataTableShowcase.vue`, `ThemeLab.vue` → `ThemeCustomizer.vue`, `OrderCreate.vue` → `CreateOrder.vue`, and `OrderView.vue` → `OrderDetails.vue`
   - Added showcase pages and routes for all sidebar links (**Cards**, **User interface**, **Extended UI**, **Form Layouts**, **Datatables**, **Billing**, and **Authentication** Classic/Branded flows) so no sidebar item resolves to 404
   - Added **Button Variants with Icon** set (including icon-only buttons) and **Badge** cards (`Default (radius="md")`, `radius="full"`) and used a 2-column grid (`grid gap-4 md:grid-cols-2`) across multi-card **Alerts**, **Badges**, and **Buttons** sections in `UiShowcase.vue`

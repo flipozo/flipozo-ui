@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
 </script>
 
 <template>
-  <Card :class="cn('p-5', props.class)">
+  <Card :class="cn('p-4', props.class)">
     <div v-if="loading" class="space-y-3">
       <Skeleton class="h-10 w-10 rounded-lg" />
       <Skeleton class="h-4 w-24" />
