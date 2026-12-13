@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.3 (2026-12-14)
+
 - Disabled link buttons ignore keyboard and pointer activation. Loading buttons retain their accessible names.
 - `FileUpload` emits only the first valid file in single-file mode and blocks removal while disabled. The drop area now uses a native file input and label.
 - Dialog triggers and `defaultOpen` work without a controlled open state. `ConfirmDialog` stays open while the parent sets `loading` during confirmation.

@@ -5,7 +5,7 @@
 `@flipozo/admin-ui` is published publicly to the npm registry (`https://registry.npmjs.org`):
 
 ```bash
-pnpm add @flipozo/admin-ui@0.1.2
+pnpm add @flipozo/admin-ui@0.1.3
 ```
 
 ## 2. Configure Tailwind CSS v4
