@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **AppHeader**:
+  - When `config.logoUrl` is provided, `config.appName` is no longer rendered as text next to the logo image (it is used as the `<img>` `alt` attribute only).
+
 ## 0.1.3 (2026-12-14)
 
 - Disabled link buttons ignore keyboard and pointer activation. Loading buttons retain their accessible names.

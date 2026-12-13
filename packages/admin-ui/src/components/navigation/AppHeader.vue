@@ -133,16 +133,12 @@ onBeforeUnmount(() => {
           class="flex items-center gap-2.5 text-foreground no-underline"
           @click="handleLinkClick(config.homeHref || '/', $event)"
         >
-          <template v-if="config.logoUrl">
-            <img
-              :src="config.logoUrl"
-              :alt="config.appName"
-              class="h-7 w-auto max-w-[160px] shrink-0 object-contain"
-            />
-            <span class="truncate text-base font-bold text-foreground">
-              {{ config.appName }}
-            </span>
-          </template>
+          <img
+            v-if="config.logoUrl"
+            :src="config.logoUrl"
+            :alt="config.appName"
+            class="h-7 w-auto max-w-[160px] shrink-0 object-contain"
+          />
           <FlipozoLogo v-else class="h-6" />
         </a>
       </slot>
