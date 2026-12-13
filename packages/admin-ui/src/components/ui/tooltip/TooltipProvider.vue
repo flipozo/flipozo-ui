@@ -2,7 +2,7 @@
 import { TooltipProvider as RekaTooltipProvider } from 'reka-ui'
 
 withDefaults(defineProps<{ delayDuration?: number }>(), {
-  delayDuration: 250,
+  delayDuration: 0,
 })
 </script>
 

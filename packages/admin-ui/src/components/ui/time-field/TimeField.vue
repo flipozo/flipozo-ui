@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { TimeFieldInput, TimeFieldRoot, type TimeValue } from 'reka-ui'
-import { parseTime } from '@internationalized/date'
+import { getLocalTimeZone, setFields, today, toPlainDateTime } from 'reka-ui/date'
 import { cn } from '@/lib/cn'
 
 const props = withDefaults(
@@ -22,17 +22,36 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-const parsedValue = computed(() => {
+const parsedValue = computed<TimeValue | undefined>(() => {
   if (!props.modelValue) return undefined
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(props.modelValue.trim())
+  if (!match) return undefined
+  const hour = Number(match[1])
+  const minute = Number(match[2])
+  const second = match[3] ? Number(match[3]) : 0
+  const millisecond = match[4] ? Number(match[4].padEnd(3, '0')) : 0
+  if (hour > 23 || minute > 59 || second > 59) return undefined
   try {
-    return parseTime(props.modelValue)
+    return setFields(toPlainDateTime(today(getLocalTimeZone())), {
+      hour,
+      minute,
+      second,
+      millisecond,
+    })
   } catch {
     return undefined
   }
 })
 
 function onUpdate(val: TimeValue | undefined) {
-  emit('update:modelValue', val ? val.toString() : '')
+  if (!val) {
+    emit('update:modelValue', '')
+    return
+  }
+  const h = String(val.hour).padStart(2, '0')
+  const m = String(val.minute).padStart(2, '0')
+  const s = String(val.second ?? 0).padStart(2, '0')
+  emit('update:modelValue', s !== '00' ? `${h}:${m}:${s}` : `${h}:${m}`)
 }
 </script>
 

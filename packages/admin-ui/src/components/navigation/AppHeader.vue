@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/cn'
+import FlipozoLogo from './FlipozoLogo.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -144,21 +145,17 @@ onBeforeUnmount(() => {
           class="flex items-center gap-2.5 text-foreground no-underline"
           @click="handleLinkClick(config.homeHref || '/', $event)"
         >
-          <img
-            v-if="config.logoUrl"
-            :src="config.logoUrl"
-            :alt="config.appName"
-            class="h-7 w-7 shrink-0 rounded-md object-contain"
-          />
-          <div
-            v-else
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground"
-          >
-            {{ config.appName.slice(0, 2).toUpperCase() }}
-          </div>
-          <span class="truncate text-base font-bold text-foreground">
-            {{ config.appName }}
-          </span>
+          <template v-if="config.logoUrl">
+            <img
+              :src="config.logoUrl"
+              :alt="config.appName"
+              class="h-7 w-auto max-w-[160px] shrink-0 object-contain"
+            />
+            <span class="truncate text-base font-bold text-foreground">
+              {{ config.appName }}
+            </span>
+          </template>
+          <FlipozoLogo v-else class="h-6" />
         </a>
       </slot>
     </div>

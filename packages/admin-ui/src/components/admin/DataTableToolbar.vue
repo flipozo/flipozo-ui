@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Switch } from '@/components/ui/switch'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/cn'
 
 export interface ColumnVisibilityOption {
@@ -120,103 +121,119 @@ const hasActiveFilters = computed(
 
         <slot name="actions" />
 
-        <div class="flex items-center gap-2">
-          <Button
-            v-if="!searchOpen && !search"
-            variant="outline"
-            size="icon"
-            class="h-9 w-9 text-muted-foreground"
-            aria-label="Toggle search"
-            @click="searchOpen = true"
-          >
-            <Search class="h-4 w-4" aria-hidden="true" />
-          </Button>
-
-          <Popover v-if="showColumnToggle && hideableColumns.length > 0">
-            <PopoverTrigger>
-              <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Toggle columns">
-                <Columns3 class="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" class="w-56 p-4">
-              <p class="text-sm font-semibold text-title">Columns</p>
-              <div class="mt-3 space-y-2.5">
-                <label
-                  v-for="col in hideableColumns"
-                  :key="col.id"
-                  :for="`toggle-col-${col.id}`"
-                  class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+        <TooltipProvider :delay-duration="0">
+          <div class="flex items-center gap-2">
+            <Tooltip v-if="!searchOpen && !search">
+              <TooltipTrigger>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  class="h-9 w-9 text-muted-foreground"
+                  aria-label="Toggle search"
+                  @click="searchOpen = true"
                 >
-                  <Checkbox
-                    :id="`toggle-col-${col.id}`"
-                    :model-value="col.visible"
-                    @update:model-value="emit('toggleColumn', col.id)"
-                  />
-                  <span>{{ col.header }}</span>
-                </label>
-              </div>
-            </PopoverContent>
-          </Popover>
+                  <Search class="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Search</TooltipContent>
+            </Tooltip>
 
-          <Popover v-if="sortableColumns.length > 0">
-            <PopoverTrigger>
-              <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Sort rows">
-                <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" class="w-56 p-4">
-              <p class="text-sm font-semibold text-title">Sort By</p>
-              <RadioGroup
-                :model-value="sortBy"
-                class="mt-3 gap-2.5"
-                @update:model-value="onSelectSortColumn"
-              >
-                <label
-                  v-for="col in sortableColumns"
-                  :key="col.id"
-                  :for="`sort-col-${col.id}`"
-                  class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
-                >
-                  <RadioGroupItem :id="`sort-col-${col.id}`" :value="col.id" />
-                  <span>{{ col.header }}</span>
-                </label>
-              </RadioGroup>
+            <Popover v-if="showColumnToggle && hideableColumns.length > 0">
+              <Tooltip>
+                <TooltipTrigger>
+                  <PopoverTrigger>
+                    <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Toggle columns">
+                      <Columns3 class="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Toggle columns</TooltipContent>
+              </Tooltip>
+              <PopoverContent align="end" class="w-56 p-4">
+                <p class="text-sm font-semibold text-title">Columns</p>
+                <div class="mt-3 space-y-2.5">
+                  <label
+                    v-for="col in hideableColumns"
+                    :key="col.id"
+                    :for="`toggle-col-${col.id}`"
+                    class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+                  >
+                    <Checkbox
+                      :id="`toggle-col-${col.id}`"
+                      :model-value="col.visible"
+                      @update:model-value="emit('toggleColumn', col.id)"
+                    />
+                    <span>{{ col.header }}</span>
+                  </label>
+                </div>
+              </PopoverContent>
+            </Popover>
 
-              <div class="my-3.5 border-t border-border" />
+            <Popover v-if="sortableColumns.length > 0">
+              <Tooltip>
+                <TooltipTrigger>
+                  <PopoverTrigger>
+                    <Button variant="outline" size="icon" class="h-9 w-9 text-muted-foreground" aria-label="Sort rows">
+                      <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </PopoverTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Sort</TooltipContent>
+              </Tooltip>
+              <PopoverContent align="end" class="w-56 p-4">
+                <p class="text-sm font-semibold text-title">Sort By</p>
+                <RadioGroup
+                  :model-value="sortBy"
+                  class="mt-3 gap-2.5"
+                  @update:model-value="onSelectSortColumn"
+                >
+                  <label
+                    v-for="col in sortableColumns"
+                    :key="col.id"
+                    :for="`sort-col-${col.id}`"
+                    class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+                  >
+                    <RadioGroupItem :id="`sort-col-${col.id}`" :value="col.id" />
+                    <span>{{ col.header }}</span>
+                  </label>
+                </RadioGroup>
 
-              <div class="inline-flex w-full overflow-hidden rounded-lg border border-border bg-card">
-                <button
-                  type="button"
-                  :class="
-                    cn(
-                      'flex-1 cursor-pointer py-1.5 text-xs font-medium transition-colors',
-                      (sortDir ?? 'asc') === 'asc'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-card text-foreground hover:bg-muted',
-                    )
-                  "
-                  @click="onSelectSortDir('asc')"
-                >
-                  Ascending
-                </button>
-                <button
-                  type="button"
-                  :class="
-                    cn(
-                      'flex-1 cursor-pointer border-l border-border py-1.5 text-xs font-medium transition-colors',
-                      sortDir === 'desc'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-card text-foreground hover:bg-muted',
-                    )
-                  "
-                  @click="onSelectSortDir('desc')"
-                >
-                  Descending
-                </button>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
+                <div class="my-3.5 border-t border-border" />
+
+                <div class="inline-flex w-full overflow-hidden rounded-lg border border-border bg-card">
+                  <button
+                    type="button"
+                    :class="
+                      cn(
+                        'flex-1 cursor-pointer py-1.5 text-xs font-medium transition-colors',
+                        (sortDir ?? 'asc') === 'asc'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-card text-foreground hover:bg-muted',
+                      )
+                    "
+                    @click="onSelectSortDir('asc')"
+                  >
+                    Ascending
+                  </button>
+                  <button
+                    type="button"
+                    :class="
+                      cn(
+                        'flex-1 cursor-pointer border-l border-border py-1.5 text-xs font-medium transition-colors',
+                        sortDir === 'desc'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-card text-foreground hover:bg-muted',
+                      )
+                    "
+                    @click="onSelectSortDir('desc')"
+                  >
+                    Descending
+                  </button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </TooltipProvider>
       </div>
     </div>
 

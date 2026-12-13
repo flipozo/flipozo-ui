@@ -24,12 +24,16 @@
   --color-accent-foreground: var(--admin-primary);
 
   --color-destructive: var(--admin-destructive);
+  --color-destructive-subtle: var(--admin-destructive-subtle);
   --color-destructive-foreground: var(--admin-surface);
   --color-success: var(--admin-success);
+  --color-success-subtle: var(--admin-success-subtle);
   --color-success-foreground: var(--admin-surface);
   --color-warning: var(--admin-warning);
+  --color-warning-subtle: var(--admin-warning-subtle);
   --color-warning-foreground: var(--admin-surface);
   --color-info: var(--admin-info);
+  --color-info-subtle: var(--admin-info-subtle);
   --color-info-foreground: var(--admin-surface);
 
   --color-border: var(--admin-border);

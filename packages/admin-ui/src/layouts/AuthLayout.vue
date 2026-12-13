@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import FlipozoLogo from '@/components/navigation/FlipozoLogo.vue'
+
 withDefaults(
   defineProps<{
     appName?: string
@@ -16,19 +18,15 @@ withDefaults(
   <div class="relative flex min-h-screen flex-col items-center justify-center bg-background p-4 text-foreground">
     <div class="w-full max-w-md space-y-6">
       <div class="flex flex-col items-center gap-2 text-center">
-        <img
-          v-if="logoUrl"
-          :src="logoUrl"
-          :alt="appName"
-          class="h-10 w-10 rounded-lg object-contain"
-        />
-        <div
-          v-else
-          class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-        >
-          {{ appName.slice(0, 2).toUpperCase() }}
-        </div>
-        <span class="text-sm font-medium text-muted-foreground">{{ appName }}</span>
+        <template v-if="logoUrl">
+          <img
+            :src="logoUrl"
+            :alt="appName"
+            class="h-9 w-auto max-w-[180px] object-contain"
+          />
+          <span class="text-sm font-medium text-muted-foreground">{{ appName }}</span>
+        </template>
+        <FlipozoLogo v-else class="h-8" />
         <h1 v-if="title" class="text-xl font-semibold text-title">
           {{ title }}
         </h1>

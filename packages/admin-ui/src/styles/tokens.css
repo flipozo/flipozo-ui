@@ -15,10 +15,14 @@
   --admin-primary-hover: #1c2732;
   --admin-ring: var(--admin-primary);
 
-  --admin-destructive: #b91c1c;
-  --admin-success: #166534;
-  --admin-warning: #92400e;
-  --admin-info: #075985;
+  --admin-destructive: #9b2406;
+  --admin-destructive-subtle: #f8d6ce;
+  --admin-success: #116a53;
+  --admin-success-subtle: #d1eae4;
+  --admin-warning: #ac6305;
+  --admin-warning-subtle: #fde8cd;
+  --admin-info: #2f3448;
+  --admin-info-subtle: #eaecf0;
 
   --admin-chart-2: #0ea5e9;
   --admin-chart-3: #10b981;

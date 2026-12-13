@@ -110,7 +110,7 @@ const ShellWrapper = defineComponent({
             </span>
             <Badge
               v-if="!collapsed && item.badge !== undefined"
-              :variant="active ? 'secondary' : 'outline'"
+              :variant="active ? 'info' : 'outline'"
               class="px-1.5 py-0 text-[10px]"
             >
               {{ item.badge }}

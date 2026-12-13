@@ -28,6 +28,93 @@ export interface DemoOrderRecord {
   createdAt: string
 }
 
+export interface DemoCouponRecord {
+  id: string
+  numericId: number
+  title: string
+  code: string
+  priority: number
+  type: 'fixed' | 'percentage'
+  amount: number
+  maxDiscount?: number
+  usageCount: number
+  usageLimit?: number
+  perUserLimit?: number
+  minSpend?: number
+  maxSpend?: number
+  spendBasedOn: 'subtotal' | 'total'
+  includeCategories: string
+  excludeCategories: string
+  includeProducts: string
+  excludeProducts: string
+  emailPattern: string
+  recurring: boolean
+  stackable: boolean
+  status: 'active' | 'disabled' | 'expired'
+  notes: string
+  startDate: string
+  hasEndDate: boolean
+  endDate: string
+  updatedAt: string
+  createdAt: string
+}
+
+export const INITIAL_COUPONS: DemoCouponRecord[] = [
+  {
+    id: 'cpn-1',
+    numericId: 1,
+    title: 'Testing Coupon Code',
+    code: 'FLZ100',
+    priority: 0,
+    type: 'percentage',
+    amount: 100,
+    usageCount: 1,
+    spendBasedOn: 'total',
+    includeCategories: '',
+    excludeCategories: '',
+    includeProducts: '',
+    excludeProducts: '',
+    emailPattern: '',
+    recurring: false,
+    stackable: false,
+    status: 'disabled',
+    notes: '',
+    startDate: '',
+    hasEndDate: false,
+    endDate: '',
+    updatedAt: 'July 15, 2026 2:56 am',
+    createdAt: 'May 30, 2026 3:02 pm',
+  },
+  {
+    id: 'cpn-2',
+    numericId: 2,
+    title: 'Holiday Welcome 20',
+    code: 'WELCOME20',
+    priority: 1,
+    type: 'fixed',
+    amount: 20,
+    usageCount: 14,
+    usageLimit: 100,
+    perUserLimit: 1,
+    minSpend: 50,
+    spendBasedOn: 'subtotal',
+    includeCategories: '',
+    excludeCategories: '',
+    includeProducts: '',
+    excludeProducts: '',
+    emailPattern: '',
+    recurring: false,
+    stackable: true,
+    status: 'active',
+    notes: 'Seasonal launch promotion.',
+    startDate: '2026-12-01T00:00',
+    hasEndDate: true,
+    endDate: '2026-12-31T23:59',
+    updatedAt: 'December 1, 2026 10:00 am',
+    createdAt: 'November 28, 2026 4:15 pm',
+  },
+]
+
 export const INITIAL_USERS: DemoUserRecord[] = [
   { id: 'u-1', name: 'Elena Vance', email: 'elena@example.com', role: 'admin', status: 'active', createdAt: '2026-01-12' },
   { id: 'u-2', name: 'Marcus Chen', email: 'marcus@example.com', role: 'editor', status: 'active', createdAt: '2026-02-04' },

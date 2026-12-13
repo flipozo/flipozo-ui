@@ -49,7 +49,7 @@ const props = withDefaults(
     mode: 'client',
     page: 1,
     pageSize: 10,
-    pageSizeOptions: () => [10, 20, 50, 80, 100, 120, 150],
+    pageSizeOptions: () => [10, 20, 50, 100, 150],
     loading: false,
     error: null,
     selectable: false,
@@ -492,7 +492,7 @@ function clearSelection() {
           >
             <SelectTrigger
               aria-label="Rows per page"
-              class="h-8 w-[108px] rounded-lg border-border bg-[#fafafa] px-2.5 text-sm text-foreground"
+              class="h-8 w-auto min-w-[108px] gap-2 whitespace-nowrap rounded-lg border-border bg-[#fafafa] px-2.5 text-sm text-foreground"
             >
               <SelectValue />
             </SelectTrigger>
@@ -501,7 +501,7 @@ function clearSelection() {
                 v-for="size in pageSizeOptions"
                 :key="size"
                 :value="String(size)"
-                class="rounded-md text-sm"
+                class="rounded-md px-2 text-sm"
               >
                 {{ size }} / page
               </SelectItem>

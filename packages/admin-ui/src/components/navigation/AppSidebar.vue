@@ -64,9 +64,7 @@ function collectActiveGroupIds(items: NavItem[]): string[] {
 }
 
 function syncOpenGroupsWithRoute() {
-  const activeGroupIds = collectActiveGroupIds(navItems.value)
-  if (activeGroupIds.length === 0) return
-  openGroups.value = Array.from(new Set([...openGroups.value, ...activeGroupIds]))
+  openGroups.value = collectActiveGroupIds(navItems.value)
 }
 
 watch(() => props.currentPath, syncOpenGroupsWithRoute, { immediate: true })

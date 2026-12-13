@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased
+
+- **Dependencies**:
+  - Removed unused `@tanstack/vue-table` dependency from `@flipozo/admin-ui`
+  - Removed `@internationalized/date` by switching `TimeField` to `reka-ui/date` (`setFields`, `toPlainDateTime`, `today`, `getLocalTimeZone`)
+- **DataTable**:
+  - Added hover tooltips (`Search`, `Toggle columns`, `Sort`) to the toolbar icon buttons in `DataTableToolbar`
+  - Changed the pagination page-size `SelectTrigger` to `w-auto min-w-[108px] gap-2 whitespace-nowrap` so options display without `...`, set pagination dropdown item padding to `px-2`, and removed `80` and `120` from default `pageSizeOptions` (`[10, 20, 50, 100, 150]`)
+- **Tooltip**:
+  - Added Reka UI `TooltipArrow` caret to `TooltipContent` (enabled by default, configurable via `:arrow="false"`, with `-translate-y-[1px]` seam alignment) and removed `overflow-hidden` so the arrow renders cleanly
+  - Changed default `delayDuration` to `0` in `TooltipProvider` and `DataTableToolbar`
+- **Navigation (`AppSidebar`)**:
+  - Fixed `syncOpenGroupsWithRoute` to replace `openGroups` with the active route's ancestor group IDs instead of accumulating previously opened groups
+- **Branding**:
+  - Added `FlipozoLogo.vue` as the default logo in `AppHeader` and `AuthLayout` when `logoUrl` is not provided; custom `logoUrl` or `#logo` slot overrides it cleanly
+- **Tokens & Theme**:
+  - Updated `--admin-destructive` (`#9b2406`), `--admin-success` (`#116a53`), `--admin-warning` (`#ac6305`), and `--admin-info` (`#2f3448`) in `tokens.css`
+  - Added `--admin-*-subtle` background tokens (`#f8d6ce`, `#d1eae4`, `#fde8cd`, `#eaecf0`) and mapped them in `theme.css` (`--color-*-subtle`)
+- **Badge**:
+  - Added `radius` prop (`md` / `6px` `rounded-md` default, `full` for pill) to `Badge` with single default size (`text-xs/tight`, `font-medium`, `px-2 py-1`)
+  - Fixed `tailwind-merge` stripping `leading-none` by using `text-xs/tight` (`leading-tight` / `1.25`) directly in the base class
+  - Switched `success`, `warning`, `destructive`, and `info` variants to semantic `bg-*-subtle text-*` tokens; removed `secondary` variant (mapped `StatusBadge` neutral states to `info`)
+- **Playground**:
+  - Added showcase pages and routes for all sidebar links (**Cards**, **User interface**, **Extended UI**, **Form Layouts**, **Datatables**, **Billing**, and **Authentication** Classic/Branded flows) so no sidebar item resolves to 404
+  - Added **Button Variants with Icon** set (including icon-only buttons) and **Badge** cards (`Default (radius="md")`, `radius="full"`) and used a 2-column grid (`grid gap-4 md:grid-cols-2`) across multi-card **Alerts**, **Badges**, and **Buttons** sections in `UiShowcase.vue`
+  - Refactored **Header Builder** (`/header-builder`) and **Footer Builder** (`/footer-builder`) into a modular shared folder (`apps/playground/src/features/theme-builder/`) with shared types, catalogs, `useLayoutBuilder` composable, list view, drag-and-drop row canvas, element/row/import modals, and preview components; grouped both under a **Theme Builder** sidebar dropdown
+  - Converted **Orders** into a sidebar dropdown and added **Create Order** (`/orders/create`, `OrderCreate.vue`) and **Order View** (`/orders/:id`, `OrderView.vue`) pages wired from `Orders.vue`
+  - Added **Coupons** sidebar dropdown with **Coupons** list (`/coupons`, `Coupons.vue`) and reusable **Add / Edit Coupon** form (`/coupons/create`, `/coupons/:id/edit`, `CouponForm.vue`)
+  - Removed standalone **Settings** entry from the `System` sidebar section (kept `Settings Layout` inside the **Layouts** dropdown)
+
 ## 0.1.2 (2026-12-13)
 
 - **Navigation (`AppSidebar`)**:

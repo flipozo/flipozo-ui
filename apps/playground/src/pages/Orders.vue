@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Eye } from '@lucide/vue'
 import {
   Button,
@@ -20,6 +21,7 @@ import {
 import { mockApi } from '@/services/mock-api'
 import type { DemoOrderRecord } from '@/mocks/data'
 
+const router = useRouter()
 const rows = ref<DemoOrderRecord[]>([])
 const total = ref(0)
 const page = ref(1)
@@ -76,8 +78,7 @@ async function fetchOrders(query: DataTableQueryState) {
 }
 
 function openDetails(order: DemoOrderRecord) {
-  selectedOrder.value = order
-  sheetOpen.value = true
+  router.push(`/orders/${order.id}`)
 }
 
 onMounted(() => fetchOrders(lastQuery))
@@ -85,7 +86,11 @@ onMounted(() => fetchOrders(lastQuery))
 
 <template>
   <div class="space-y-6">
-    <PageHeader title="Orders" />
+    <PageHeader title="Orders">
+      <template #actions>
+        <Button @click="router.push('/orders/create')">Create Order</Button>
+      </template>
+    </PageHeader>
 
     <DataTable
       :rows="rows"

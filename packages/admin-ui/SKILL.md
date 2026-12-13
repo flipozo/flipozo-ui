@@ -46,7 +46,7 @@ In GitHub Packages consumers, configure `.npmrc` (with `NODE_AUTH_TOKEN` in env)
   - `--admin-primary: #253241`, `--admin-primary-hover: #1c2732`
   - `--admin-radius: 0.5rem` (`8px` — use `rounded-lg`, avoid `rounded-xl`)
 - **Icons**: `@lucide/vue` only. Never add inline `<svg>` icons or other icon libraries.
-- **Badges**: `Badge.vue` uses `leading-none` with `inline-flex items-center justify-center` for vertical centering.
+- **Badges**: `Badge.vue` uses `text-xs/tight` (`12px`, `leading-tight` / `1.25`), `px-2 py-1`, `font-medium`, and `radius` (`md` / `6px` default, `full` for pill).
 
 ## Layouts & Navigation
 
@@ -70,7 +70,7 @@ In GitHub Packages consumers, configure `.npmrc` (with `NODE_AUTH_TOKEN` in env)
   - Unified `rounded-lg border border-border bg-card` container.
   - `filters[0]` renders as `All` + view pill tabs on the left of `DataTableToolbar`; extra filters sit behind the `Advanced Filter` switch.
   - Clicking the Search icon button expands the full-width search bar row with a `Cancel` button.
-  - Pagination footer uses `Page X of Y`, Reka UI `<Select>` (`pageSizeOptions` default `[10, 20, 50, 80, 100, 120, 150]`), `Total Z`, and `<Pagination>`.
+  - Pagination footer uses `Page X of Y`, Reka UI `<Select>` (`pageSizeOptions` default `[10, 20, 50, 100, 150]`), `Total Z`, and `<Pagination>`.
   - Use `mode="server"` with `@query-change` for backend-paginated/filtered tables.
 - Forms:
   - Wrap inputs in `<FormField label="..." :required="..." :error="...">`.
