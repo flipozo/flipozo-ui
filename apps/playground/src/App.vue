@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineComponent, ref } from 'vue'
+import { defineComponent, ref } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { RotateCcw } from '@lucide/vue'
 import {

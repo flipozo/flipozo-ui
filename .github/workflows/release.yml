@@ -28,11 +28,32 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build & test
-        run: |
-          pnpm build
-          pnpm typecheck
-          pnpm test
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Build packages & playground
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit & component tests
+        run: pnpm test
+
+      - name: Build Storybook
+        run: pnpm build:storybook
+
+      - name: Pack tarball smoke check
+        run: pnpm --filter @flipozo/admin-ui pack --pack-destination /tmp
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright E2E
+        run: pnpm test:e2e
 
       - name: Create Release PR or Publish
         uses: changesets/action@v1

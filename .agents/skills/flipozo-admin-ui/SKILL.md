@@ -25,12 +25,7 @@ In a consumer CSS entry (e.g. `src/styles/app.css` or `resources/css/app.css`):
 @source "../../node_modules/@flipozo/admin-ui/dist";
 ```
 
-In GitHub Packages consumers, configure `.npmrc` (with `NODE_AUTH_TOKEN` in env):
-
-```ini
-@flipozo:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
+`@flipozo/admin-ui` is published publicly to npm (`https://registry.npmjs.org`). Install with `pnpm add @flipozo/admin-ui`.
 
 ## Design System Rules
 

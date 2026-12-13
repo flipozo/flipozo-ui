@@ -246,6 +246,16 @@ export function useLayoutBuilder(config: BuilderConfig) {
     rowModalOpen.value = true
   }
 
+  function updateElementSetting(key: string, value: string | number | boolean) {
+    if (!editingElement.value) return
+    editingElement.value.settings = { ...editingElement.value.settings, [key]: value }
+  }
+
+  function updateEditingRow(patch: Partial<BuilderRow>) {
+    if (!editingRow.value) return
+    Object.assign(editingRow.value, patch)
+  }
+
   return {
     layouts,
     filteredLayouts,
@@ -280,5 +290,7 @@ export function useLayoutBuilder(config: BuilderConfig) {
     deleteElement,
     moveElement,
     openRowSettings,
+    updateElementSetting,
+    updateEditingRow,
   }
 }

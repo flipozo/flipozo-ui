@@ -5,6 +5,8 @@
   "type": "module",
   "files": [
     "dist",
+    "README.md",
+    "LICENSE",
     "SKILL.md"
   ],
   "main": "./dist/index.js",

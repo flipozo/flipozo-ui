@@ -1,21 +1,14 @@
 # Installation & Consumer Setup
 
-## 1. Configure Registry (Private GitHub Packages)
+## 1. Install Package
 
-Add to `.npmrc` (never commit real tokens):
-
-```ini
-@flipozo:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-```
-
-## 2. Install Package
+`@flipozo/admin-ui` is published publicly to the npm registry (`https://registry.npmjs.org`):
 
 ```bash
-pnpm add @flipozo/admin-ui@0.1.0
+pnpm add @flipozo/admin-ui@0.1.2
 ```
 
-## 3. Configure Tailwind CSS v4
+## 2. Configure Tailwind CSS v4
 
 In your consumer CSS entry (e.g., `resources/css/app.css` or `src/styles/app.css`):
 

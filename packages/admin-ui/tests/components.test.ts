@@ -100,32 +100,40 @@ describe('Core & Admin Components', () => {
   })
 
   it('DataTable in server mode does not double-filter and emits query-change', async () => {
-    const onQuery = vi.fn()
-    const wrapper = mount(DataTable<UserRow>, {
-      props: {
-        rows: sampleUsers,
-        columns,
-        getRowId: (r) => r.id,
-        mode: 'server',
-        total: 30,
-        page: 2,
+    vi.useFakeTimers()
+    try {
+      const onQuery = vi.fn()
+      const wrapper = mount(DataTable<UserRow>, {
+        props: {
+          rows: sampleUsers,
+          columns,
+          getRowId: (r) => r.id,
+          mode: 'server',
+          total: 30,
+          page: 2,
+          pageSize: 10,
+          onQueryChange: onQuery,
+        },
+      })
+
+      expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+      await wrapper.find('button[aria-label="Toggle search"]').trigger('click')
+      const searchInput = wrapper.find('input[aria-label="Search table"]')
+      await searchInput.setValue('bob')
+
+      expect(onQuery).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(300)
+
+      expect(onQuery).toHaveBeenCalled()
+      expect(onQuery.mock.calls[0]?.[0]).toMatchObject({
+        page: 1,
         pageSize: 10,
-        onQueryChange: onQuery,
-      },
-    })
-
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
-    await wrapper.find('button[aria-label="Toggle search"]').trigger('click')
-    const searchInput = wrapper.find('input[aria-label="Search table"]')
-    await searchInput.setValue('bob')
-
-    expect(onQuery).toHaveBeenCalled()
-    expect(onQuery.mock.calls[0]?.[0]).toMatchObject({
-      page: 1,
-      pageSize: 10,
-      search: 'bob',
-    })
-    // Server mode still renders supplied rows without client-side filtering
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+        search: 'bob',
+      })
+      // Server mode still renders supplied rows without client-side filtering
+      expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

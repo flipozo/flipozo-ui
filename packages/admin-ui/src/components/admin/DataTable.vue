@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TData">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type {
   BulkActionItem,
   DataTableColumn,
@@ -203,10 +203,50 @@ const somePageSelected = computed(() => {
 })
 
 const selectedRowsList = computed(() =>
-  props.rows.filter((row) => selectedIds.value.has(props.getRowId(row))),
+  (props.mode === 'server' ? props.rows : clientFilteredRows.value).filter((row) =>
+    selectedIds.value.has(props.getRowId(row)),
+  ),
 )
 
-const selectedIdsList = computed(() => Array.from(selectedIds.value))
+const selectedIdsList = computed(() =>
+  selectedRowsList.value.map((row) => props.getRowId(row)),
+)
+
+watch(clientFilteredRows, (visibleRows) => {
+  if (props.mode !== 'client' || selectedIds.value.size === 0) return
+  const visibleIds = new Set(visibleRows.map((row) => props.getRowId(row)))
+  let changed = false
+  const next = new Set<string>()
+  for (const id of selectedIds.value) {
+    if (visibleIds.has(id)) {
+      next.add(id)
+    } else {
+      changed = true
+    }
+  }
+  if (changed) {
+    selectedIds.value = next
+  }
+})
+
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearSearchDebounce() {
+  if (searchDebounceTimer) {
+    clearTimeout(searchDebounceTimer)
+    searchDebounceTimer = null
+  }
+}
+
+function clearSelectionOnServerQuery() {
+  if (props.mode === 'server' && selectedIds.value.size > 0) {
+    selectedIds.value = new Set()
+  }
+}
+
+onBeforeUnmount(() => {
+  clearSearchDebounce()
+})
 
 function toggleSelectAll(checked: boolean | 'indeterminate') {
   const next = new Set(selectedIds.value)
@@ -245,6 +285,7 @@ function toggleSort(col: DataTableColumn<TData>) {
     sortDir.value = undefined
   }
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:page', 1)
   emitQuery()
 }
@@ -252,8 +293,17 @@ function toggleSort(col: DataTableColumn<TData>) {
 function onSearchChange(value: string) {
   search.value = value
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:page', 1)
-  emitQuery()
+  if (props.mode === 'server') {
+    clearSearchDebounce()
+    searchDebounceTimer = setTimeout(() => {
+      searchDebounceTimer = null
+      emitQuery()
+    }, 300)
+  } else {
+    emitQuery()
+  }
 }
 
 function onFilterChange(key: string, value: string) {
@@ -265,20 +315,24 @@ function onFilterChange(key: string, value: string) {
   }
   filterValues.value = next
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:page', 1)
   emitQuery()
 }
 
 function onResetFilters() {
+  clearSearchDebounce()
   search.value = ''
   filterValues.value = {}
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:page', 1)
   emitQuery()
 }
 
 function onPageChange(nextPage: number) {
   internalPage.value = nextPage
+  clearSelectionOnServerQuery()
   emit('update:page', nextPage)
   emitQuery()
 }
@@ -286,6 +340,7 @@ function onPageChange(nextPage: number) {
 function onPageSizeChange(nextSize: number) {
   internalPageSize.value = nextSize
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:pageSize', nextSize)
   emit('update:page', 1)
   emitQuery()
@@ -300,6 +355,7 @@ function setSort(columnId: string, dir: 'asc' | 'desc') {
   sortBy.value = columnId
   sortDir.value = dir
   internalPage.value = 1
+  clearSelectionOnServerQuery()
   emit('update:page', 1)
   emitQuery()
 }

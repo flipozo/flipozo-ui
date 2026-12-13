@@ -66,8 +66,8 @@ export function createToastState() {
 
 export function useToast() {
   const ctx = inject(ADMIN_UI_CONTEXT_KEY, null)
-  if (ctx) {
-    return ctx.toast
+  if (!ctx) {
+    throw new Error('useToast() must be used within <AdminUiProvider>.')
   }
-  return createToastState()
+  return ctx.toast
 }

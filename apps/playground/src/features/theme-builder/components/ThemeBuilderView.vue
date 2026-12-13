@@ -186,11 +186,13 @@ const b = useLayoutBuilder(props.config)
     :element="b.editingElement.value"
     :definition="b.editingElementDef.value"
     :show-sticky-tab="config.kind === 'header'"
+    @update-setting="b.updateElementSetting"
   />
 
   <RowSettingsModal
     v-model:open="b.rowModalOpen.value"
     :row="b.editingRow.value"
+    @update-row="b.updateEditingRow"
   />
 
   <Dialog v-model:open="b.settingsModalOpen.value">

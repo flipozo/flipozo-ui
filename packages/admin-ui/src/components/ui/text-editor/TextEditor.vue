@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib/cn'
+import { sanitizeHtml, sanitizeUrl } from '@/lib/sanitize'
 
 const props = withDefaults(
   defineProps<{
@@ -62,8 +63,9 @@ const activeFormats = ref({
 
 function syncFromProp(html: string) {
   if (!editorRef.value) return
-  if (editorRef.value.innerHTML !== html) {
-    editorRef.value.innerHTML = html
+  const safe = sanitizeHtml(html)
+  if (editorRef.value.innerHTML !== safe) {
+    editorRef.value.innerHTML = safe
   }
 }
 
@@ -105,14 +107,18 @@ function updateActiveFormats() {
 
 function emitContent() {
   if (!editorRef.value) return
-  const html = editorRef.value.innerHTML
-  emit('update:modelValue', html === '<br>' ? '' : html)
+  const safe = sanitizeHtml(editorRef.value.innerHTML)
+  if (editorRef.value.innerHTML !== safe) {
+    editorRef.value.innerHTML = safe
+  }
+  emit('update:modelValue', safe === '<br>' ? '' : safe)
   updateActiveFormats()
 }
 
 function exec(command: string, value?: string) {
   if (props.disabled) return
   editorRef.value?.focus()
+  // Note: document.execCommand is deprecated; kept intentionally for lightweight formatting without heavy editor deps.
   document.execCommand(command, false, value)
   emitContent()
 }
@@ -124,10 +130,14 @@ function applyBlockFormat(tag: string) {
 
 function insertLink() {
   if (props.disabled || typeof window === 'undefined') return
-  const url = window.prompt('Enter URL', 'https://')
-  if (url) {
-    exec('createLink', url)
+  const raw = window.prompt('Enter URL', 'https://')
+  if (!raw) return
+  const safe = sanitizeUrl(raw)
+  if (!safe) {
+    window.alert('Only http, https, mailto, tel, or relative URLs are allowed.')
+    return
   }
+  exec('createLink', safe)
 }
 </script>
 

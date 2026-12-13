@@ -13,6 +13,27 @@
   - Changed default `delayDuration` to `0` in `TooltipProvider` and `DataTableToolbar`
 - **Navigation (`AppSidebar`)**:
   - Fixed `syncOpenGroupsWithRoute` to replace `openGroups` with the active route's ancestor group IDs instead of accumulating previously opened groups
+- **Bug Fixes**:
+  - `DataTable`: Pruned hidden rows from selection in client mode, cleared selection on server-mode query/page/filter/sort changes so `selectedIds` always matches `selectedRows`, and added a `300ms` debounce on server-mode search (with cleanup on unmount/reset)
+  - `useToast`: Now throws a clear error when called outside `<AdminUiProvider>` instead of silently creating an orphaned toast state
+  - `formatDate`: Parses date-only `YYYY-MM-DD` strings as local calendar dates so users in negative UTC offsets never see the previous day
+- **Packaging**:
+  - Added `packages/admin-ui/README.md` and `packages/admin-ui/LICENSE` (MIT) and included both in `files`
+  - Disabled library sourcemap emission (`sourcemap: false` in `vite.config.ts`) to drop the 1.4 MB `dist/index.js.map` from published tarballs, and removed stale `@tanstack/vue-table` / `@internationalized/date` externals
+- **Testing**:
+  - Added `packages/admin-ui/tests/wrappers.test.ts` covering `Badge`, `Input`, `Switch`, `Checkbox`, `Progress`, `Tabs`, `Accordion`, `Pagination`, and `TextEditor` sanitization (23 total unit tests)
+- **Performance (Playground)**:
+  - Added `manualChunks` splitting in `apps/playground/vite.config.ts` (`vendor-vue`, `vendor-reka`, `vendor-lucide`, `flipozo-admin-ui`) to reduce the main entry bundle size
+- **Security (`TextEditor`)**:
+  - Added `src/lib/sanitize.ts` (`sanitizeHtml` & `sanitizeUrl`) with an explicit tag/attribute allowlist and URL scheme validation; wired into `TextEditor.vue` on input, prop sync, and link insertion (and documented `document.execCommand` deprecation)
+- **CI & Release**:
+  - Gated `.github/workflows/release.yml` on `lint`, `format:check`, `build`, `typecheck`, `test`, `build:storybook`, tarball smoke pack, and Playwright E2E checks before publishing
+- **Docs**:
+  - Aligned `docs/installation.md` and `SKILL.md` with public npm registry (`https://registry.npmjs.org`) and `@flipozo/admin-ui@0.1.2`
+  - Corrected `docs/architecture.md` to reflect that `AdminUiProvider` manages per-instance `sidebar` and `toast` state only (no theme switching)
+- **Lint & State Ownership**:
+  - Removed unused `computed` import in `apps/playground/src/App.vue`
+  - Replaced direct prop mutations in `ElementSettingsModal.vue` and `RowSettingsModal.vue` with emitted `updateSetting` / `updateRow` events handled by `useLayoutBuilder`
 - **Branding**:
   - Added `FlipozoLogo.vue` as the default logo in `AppHeader` and `AuthLayout` when `logoUrl` is not provided; custom `logoUrl` or `#logo` slot overrides it cleanly
 - **Tokens & Theme**:
