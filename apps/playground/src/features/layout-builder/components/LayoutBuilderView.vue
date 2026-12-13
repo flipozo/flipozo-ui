@@ -13,12 +13,12 @@ import {
 } from '@flipozo/admin-ui'
 import type { BuilderConfig } from '../types'
 import { useLayoutBuilder } from '../composables/useLayoutBuilder'
-import BuilderListView from './BuilderListView.vue'
-import BuilderRowCanvas from './BuilderRowCanvas.vue'
-import AddElementModal from './AddElementModal.vue'
-import ElementSettingsModal from './ElementSettingsModal.vue'
-import RowSettingsModal from './RowSettingsModal.vue'
-import ImportJsonModal from './ImportJsonModal.vue'
+import LayoutListView from './LayoutListView.vue'
+import LayoutCanvas from './LayoutCanvas.vue'
+import AddElementDialog from './AddElementDialog.vue'
+import ElementSettingsDialog from './ElementSettingsDialog.vue'
+import RowSettingsDialog from './RowSettingsDialog.vue'
+import ImportLayoutDialog from './ImportLayoutDialog.vue'
 import HeaderPreview from './HeaderPreview.vue'
 import FooterPreview from './FooterPreview.vue'
 
@@ -31,7 +31,7 @@ const b = useLayoutBuilder(props.config)
 
 <template>
   <!-- LIST VIEW -->
-  <BuilderListView
+  <LayoutListView
     v-if="b.mode.value === 'list'"
     :title="config.title"
     :singular-label="config.singularLabel"
@@ -131,7 +131,7 @@ const b = useLayoutBuilder(props.config)
     </div>
 
     <!-- Structural Row Canvas -->
-    <BuilderRowCanvas
+    <LayoutCanvas
       :rows="b.activeRows.value"
       :catalog="config.catalog"
       :vertical-slots="config.kind === 'footer'"
@@ -175,13 +175,13 @@ const b = useLayoutBuilder(props.config)
   </div>
 
   <!-- Shared Modals -->
-  <AddElementModal
+  <AddElementDialog
     v-model:open="b.addModalOpen.value"
     :catalog="config.catalog"
     @select="b.insertElement"
   />
 
-  <ElementSettingsModal
+  <ElementSettingsDialog
     v-model:open="b.configModalOpen.value"
     :element="b.editingElement.value"
     :definition="b.editingElementDef.value"
@@ -189,7 +189,7 @@ const b = useLayoutBuilder(props.config)
     @update-setting="b.updateElementSetting"
   />
 
-  <RowSettingsModal
+  <RowSettingsDialog
     v-model:open="b.rowModalOpen.value"
     :row="b.editingRow.value"
     @update-row="b.updateEditingRow"
@@ -216,7 +216,7 @@ const b = useLayoutBuilder(props.config)
     </DialogContent>
   </Dialog>
 
-  <ImportJsonModal
+  <ImportLayoutDialog
     v-model:open="b.importModalOpen.value"
     :singular-label="config.singularLabel"
     @import="b.importJson"

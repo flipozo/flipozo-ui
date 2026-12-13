@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { FOOTER_BUILDER_CONFIG, ThemeBuilderView } from '@/features/theme-builder'
+import { FOOTER_BUILDER_CONFIG, LayoutBuilderView } from '@/features/layout-builder'
 </script>
 
 <template>
-  <ThemeBuilderView :config="FOOTER_BUILDER_CONFIG" />
+  <LayoutBuilderView :config="FOOTER_BUILDER_CONFIG" />
 </template>

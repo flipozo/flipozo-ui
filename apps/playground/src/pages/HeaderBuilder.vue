@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { HEADER_BUILDER_CONFIG, ThemeBuilderView } from '@/features/theme-builder'
+import { HEADER_BUILDER_CONFIG, LayoutBuilderView } from '@/features/layout-builder'
 </script>
 
 <template>
-  <ThemeBuilderView :config="HEADER_BUILDER_CONFIG" />
+  <LayoutBuilderView :config="HEADER_BUILDER_CONFIG" />
 </template>

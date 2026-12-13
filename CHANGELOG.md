@@ -44,9 +44,10 @@
   - Fixed `tailwind-merge` stripping `leading-none` by using `text-xs/tight` (`leading-tight` / `1.25`) directly in the base class
   - Switched `success`, `warning`, `destructive`, and `info` variants to semantic `bg-*-subtle text-*` tokens; removed `secondary` variant (mapped `StatusBadge` neutral states to `info`)
 - **Playground**:
+  - Renamed playground page files for clarity: `Components.vue` → `ComponentShowcase.vue`, `UiShowcase.vue` → `UiPatternsShowcase.vue`, `ExtendedUiShowcase.vue` → `AdvancedComponentsShowcase.vue`, `DatatablesShowcase.vue` → `DataTableShowcase.vue`, `ThemeLab.vue` → `ThemeCustomizer.vue`, `OrderCreate.vue` → `CreateOrder.vue`, and `OrderView.vue` → `OrderDetails.vue`
   - Added showcase pages and routes for all sidebar links (**Cards**, **User interface**, **Extended UI**, **Form Layouts**, **Datatables**, **Billing**, and **Authentication** Classic/Branded flows) so no sidebar item resolves to 404
   - Added **Button Variants with Icon** set (including icon-only buttons) and **Badge** cards (`Default (radius="md")`, `radius="full"`) and used a 2-column grid (`grid gap-4 md:grid-cols-2`) across multi-card **Alerts**, **Badges**, and **Buttons** sections in `UiShowcase.vue`
-  - Refactored **Header Builder** (`/header-builder`) and **Footer Builder** (`/footer-builder`) into a modular shared folder (`apps/playground/src/features/theme-builder/`) with shared types, catalogs, `useLayoutBuilder` composable, list view, drag-and-drop row canvas, element/row/import modals, and preview components; grouped both under a **Theme Builder** sidebar dropdown
+  - Renamed `apps/playground/src/features/theme-builder/` → `layout-builder/` and renamed its components (`LayoutBuilderView`, `LayoutListView`, `LayoutCanvas`, `AddElementDialog`, `ElementSettingsDialog`, `RowSettingsDialog`, `ImportLayoutDialog`)
   - Converted **Orders** into a sidebar dropdown and added **Create Order** (`/orders/create`, `OrderCreate.vue`) and **Order View** (`/orders/:id`, `OrderView.vue`) pages wired from `Orders.vue`
   - Added **Coupons** sidebar dropdown with **Coupons** list (`/coupons`, `Coupons.vue`) and reusable **Add / Edit Coupon** form (`/coupons/create`, `/coupons/:id/edit`, `CouponForm.vue`)
   - Removed standalone **Settings** entry from the `System` sidebar section (kept `Settings Layout` inside the **Layouts** dropdown)
