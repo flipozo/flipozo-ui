@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 (2026-12-14)
 
 - **Dropdown & ActionMenu**:
   - Reorganized `components/ui/dropdown-menu/` into `components/ui/dropdown/` with `menu-dropdown/` (Reka UI primitives) and `action-dropdown/` (`ActionMenu.vue`).
