@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ArrowUpDown, Columns3, Search, X } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ const props = withDefaults(
   defineProps<{
     search?: string
     searchPlaceholder?: string
+    searchHint?: string
     filters?: DataTableFilter[]
     filterValues?: Record<string, string>
     columns?: ColumnVisibilityOption[]
@@ -33,6 +34,7 @@ const props = withDefaults(
   {
     search: '',
     searchPlaceholder: 'Search...',
+    searchHint: 'Search by id, title, amount, code.',
     filters: () => [],
     filterValues: () => ({}),
     columns: () => [],
@@ -89,21 +91,72 @@ const hasActiveFilters = computed(
     Boolean(props.search?.trim()) ||
     Object.values(props.filterValues || {}).some((v) => Boolean(v)),
 )
+
+const filterTabsRef = ref<HTMLElement | null>(null)
+const pillStyle = ref<{ left: string; top: string; width: string; height: string; opacity: string }>({
+  left: '0px',
+  top: '0px',
+  width: '0px',
+  height: '0px',
+  opacity: '0',
+})
+
+function updatePill() {
+  const container = filterTabsRef.value
+  if (!container) return
+  const active = container.querySelector<HTMLElement>('[aria-pressed="true"]')
+  if (!active) {
+    pillStyle.value = { ...pillStyle.value, opacity: '0' }
+    return
+  }
+  pillStyle.value = {
+    left: `${active.offsetLeft}px`,
+    top: `${active.offsetTop}px`,
+    width: `${active.offsetWidth}px`,
+    height: `${active.offsetHeight}px`,
+    opacity: '1',
+  }
+}
+
+onMounted(() => {
+  void nextTick(updatePill)
+})
+
+watch(
+  () => [primaryFilter.value, props.filterValues],
+  () => {
+    void nextTick(updatePill)
+  },
+  { deep: true, flush: 'post' },
+)
 </script>
 
 <template>
   <div class="w-full px-4 py-3">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-1">
+      <div
+        ref="filterTabsRef"
+        :class="
+          cn(
+            'relative flex flex-wrap items-center gap-1',
+            primaryFilter && 'rounded-lg bg-muted p-1',
+          )
+        "
+      >
         <template v-if="primaryFilter">
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute rounded-md bg-card shadow-[0_1px_3px_0_rgb(0_0_0/0.08),0_1px_2px_-1px_rgb(0_0_0/0.06)] transition-all duration-200 ease-out"
+            :style="pillStyle"
+          />
           <button
             type="button"
             :class="
               cn(
-                'h-8 rounded-lg px-3 text-[13px] font-medium leading-5 transition-colors cursor-pointer',
+                'relative z-10 h-6 rounded-md px-2.5 text-xs font-medium leading-none transition-colors cursor-pointer',
                 !(filterValues[primaryFilter.key] || '')
-                  ? 'bg-muted text-foreground'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
               )
             "
             :aria-pressed="!filterValues[primaryFilter.key]"
@@ -117,10 +170,10 @@ const hasActiveFilters = computed(
             type="button"
             :class="
               cn(
-                'h-8 rounded-lg px-3 text-[13px] font-medium leading-5 transition-colors cursor-pointer',
+                'relative z-10 h-6 rounded-md px-2.5 text-xs font-medium leading-none transition-colors cursor-pointer',
                 filterValues[primaryFilter.key] === opt.value
-                  ? 'bg-muted text-foreground'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
               )
             "
             :aria-pressed="filterValues[primaryFilter.key] === opt.value"
@@ -311,37 +364,54 @@ const hasActiveFilters = computed(
             Cancel
           </button>
         </div>
+        <p v-if="searchHint" class="mt-1.5 px-0.5 text-xs text-muted-foreground">
+          {{ searchHint }}
+        </p>
       </div>
     </div>
 
     <div
-      v-if="advancedOpen && extraFilters.length > 0"
-      class="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3"
+      v-if="extraFilters.length > 0"
+      :inert="!advancedOpen"
+      :class="
+        cn(
+          'grid transition-[grid-template-rows,opacity,margin] duration-200 ease-out',
+          advancedOpen
+            ? 'mt-3 grid-rows-[1fr] opacity-100'
+            : 'mt-0 grid-rows-[0fr] opacity-0 pointer-events-none',
+        )
+      "
     >
-      <select
-        v-for="filter in extraFilters"
-        :key="filter.key"
-        :aria-label="filter.label"
-        :value="filterValues[filter.key] ?? ''"
-        class="h-8 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        @change="emit('update:filter', filter.key, ($event.target as HTMLSelectElement).value)"
-      >
-        <option value="">All {{ filter.label }}</option>
-        <option v-for="opt in filter.options" :key="opt.value" :value="opt.value">
-          {{ opt.label }}
-        </option>
-      </select>
+      <div class="overflow-hidden">
+        <div class="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <select
+            v-for="filter in extraFilters"
+            :key="filter.key"
+            :aria-label="filter.label"
+            :value="filterValues[filter.key] ?? ''"
+            :tabindex="advancedOpen ? 0 : -1"
+            class="h-8 rounded-lg border border-border bg-card px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            @change="emit('update:filter', filter.key, ($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">All {{ filter.label }}</option>
+            <option v-for="opt in filter.options" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
 
-      <Button
-        v-if="hasActiveFilters"
-        variant="ghost"
-        size="sm"
-        class="h-8 px-2 text-xs text-muted-foreground"
-        @click="emit('reset')"
-      >
-        <X class="h-3.5 w-3.5" aria-hidden="true" />
-        Reset filters
-      </Button>
+          <Button
+            v-if="hasActiveFilters"
+            variant="ghost"
+            size="sm"
+            :tabindex="advancedOpen ? 0 : -1"
+            class="h-8 px-2 text-xs text-muted-foreground"
+            @click="emit('reset')"
+          >
+            <X class="h-3.5 w-3.5" aria-hidden="true" />
+            Reset filters
+          </Button>
+        </div>
+      </div>
     </div>
   </div>
 </template>

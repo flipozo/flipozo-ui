@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick } from 'vue'
+import { AlertCircle } from '@lucide/vue'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -44,27 +45,33 @@ async function confirm() {
 
 <template>
   <AlertDialog :open="open" @update:open="!loading && emit('update:open', $event)">
-    <AlertDialogContent>
-      <AlertDialogHeader>
+    <AlertDialogContent class="gap-0 p-0">
+      <AlertDialogHeader class="px-6 pt-5 pb-0">
         <AlertDialogTitle>{{ title }}</AlertDialogTitle>
-        <AlertDialogDescription v-if="description">
-          {{ description }}
-        </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <slot />
+      <div class="flex items-center gap-3.5 px-6 py-5">
+        <span
+          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning"
+          aria-hidden="true"
+        >
+          <AlertCircle class="h-5 w-5" />
+        </span>
+        <div class="min-w-0 flex-1 space-y-2">
+          <AlertDialogDescription v-if="description">
+            {{ description }}
+          </AlertDialogDescription>
+          <slot />
+        </div>
+      </div>
 
-      <AlertDialogFooter>
+      <AlertDialogFooter class="border-t border-border px-6 py-4">
         <AlertDialogCancel>
           <Button variant="outline" :disabled="loading" @click="emit('cancel')">
             {{ cancelLabel }}
           </Button>
         </AlertDialogCancel>
-        <Button
-          :variant="variant === 'destructive' ? 'destructive' : 'primary'"
-          :loading="loading"
-          @click="confirm"
-        >
+        <Button variant="primary" :loading="loading" @click="confirm">
           {{ confirmLabel }}
         </Button>
       </AlertDialogFooter>

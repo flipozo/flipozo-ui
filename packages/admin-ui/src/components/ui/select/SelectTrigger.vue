@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<SelectTriggerProps>(), {
     :aria-invalid="invalid ? 'true' : undefined"
     :class="
       cn(
-        'flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground cursor-pointer',
+        'group flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground cursor-pointer',
         invalid && 'border-destructive focus-visible:ring-destructive',
         props.class,
       )
@@ -31,7 +31,10 @@ const props = withDefaults(defineProps<SelectTriggerProps>(), {
   >
     <slot />
     <SelectIcon as-child>
-      <ChevronDown class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <ChevronDown
+        class="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 group-aria-expanded:rotate-180"
+        aria-hidden="true"
+      />
     </SelectIcon>
   </SelectTrigger>
 </template>

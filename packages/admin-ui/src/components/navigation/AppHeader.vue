@@ -17,7 +17,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '@/components/ui/dropdown'
 import { cn } from '@/lib/cn'
 import FlipozoLogo from './FlipozoLogo.vue'
 
@@ -193,8 +193,6 @@ onBeforeUnmount(() => {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="start"
-            :side-offset="4"
-            class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
             @mouseenter="onDropdownEnter(item.id)"
             @mouseleave="onDropdownLeave(item.id)"
             @close-auto-focus="
@@ -207,7 +205,6 @@ onBeforeUnmount(() => {
               v-for="child in item.children"
               :key="child.id"
               :disabled="child.disabled"
-              class="rounded-lg px-3 py-2 text-sm font-medium"
               @select="(ev) => handleDropdownSelect(child, ev)"
             >
               <span

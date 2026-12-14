@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Eye } from '@lucide/vue'
+import { ChevronDown, Eye } from '@lucide/vue'
 import {
+  ActionMenu,
   Button,
   DataTable,
   PageHeader,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
   StatusBadge,
   formatCurrency,
   type DataTableColumn,
@@ -19,7 +24,7 @@ const router = useRouter()
 const rows = ref<DemoOrderRecord[]>([])
 const total = ref(0)
 const page = ref(1)
-const pageSize = 8
+const pageSize = 10
 const loading = ref(true)
 const error = ref<string | null>(null)
 
@@ -99,6 +104,35 @@ onMounted(() => fetchOrders(lastQuery))
       @query-change="fetchOrders"
       @retry="fetchOrders(lastQuery)"
     >
+      <template #cell-customer="{ row }">
+        <Popover>
+          <PopoverTrigger as-child>
+            <button
+              type="button"
+              class="group inline-flex max-w-[140px] items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
+            >
+              <span class="truncate">{{ row.customer }}</span>
+              <ChevronDown
+                class="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                aria-hidden="true"
+              />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" class="w-64 p-4">
+            <div class="space-y-3">
+              <div class="space-y-1">
+                <p class="text-sm font-semibold text-foreground">{{ row.customer }}</p>
+                <p class="text-xs text-muted-foreground">1 Order · India</p>
+              </div>
+              <Separator />
+              <p class="truncate text-sm text-foreground">{{ row.customerEmail || 'customer@example.com' }}</p>
+              <Button variant="outline" size="sm" class="w-full" @click="openDetails(row)">
+                View Customer
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
+      </template>
       <template #cell-total="{ row }">
         {{ formatCurrency(row.total) }}
       </template>
@@ -106,10 +140,11 @@ onMounted(() => fetchOrders(lastQuery))
         <StatusBadge :status="row.status" />
       </template>
       <template #actions="{ row }">
-        <Button variant="ghost" size="sm" @click="openDetails(row)">
-          <Eye class="h-4 w-4" aria-hidden="true" />
-          Inspect
-        </Button>
+        <ActionMenu
+          variant="dots"
+          :aria-label="`Actions for ${row.orderNumber}`"
+          :items="[{ label: 'Inspect', icon: Eye, onSelect: () => openDetails(row) }]"
+        />
       </template>
     </DataTable>
   </div>

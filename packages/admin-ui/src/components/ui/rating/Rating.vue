@@ -32,7 +32,7 @@ const emit = defineEmits<{
     :length="length"
     :disabled="disabled"
     :readonly="readonly"
-    :class="cn('inline-flex items-center gap-1', props.class)"
+    :class="cn('inline-flex items-center gap-0.5', props.class)"
     @update:model-value="emit('update:modelValue', $event)"
   >
     <RatingItem

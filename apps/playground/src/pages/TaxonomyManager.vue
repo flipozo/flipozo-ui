@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Plus, Trash2 } from '@lucide/vue'
+import { ExternalLink, Plus, Trash2 } from '@lucide/vue'
 import {
+  ActionMenu,
   Badge,
   Button,
   Card,
@@ -12,6 +13,11 @@ import {
   FormField,
   Input,
   PageHeader,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
   useToast,
   type DataTableColumn,
@@ -131,7 +137,7 @@ function removeRow(id: string) {
 
 <template>
   <div class="space-y-5">
-    <PageHeader :title="plural" :description="`Organize posts using ${plural.toLowerCase()}.`" />
+    <PageHeader :title="plural" />
 
     <div class="grid gap-5 lg:grid-cols-3">
       <Card>
@@ -152,6 +158,18 @@ function removeRow(id: string) {
               <Input :id="id" v-model="slug" placeholder="example-slug" />
             </FormField>
 
+            <FormField v-if="kind === 'categories'" v-slot="{ id }" label="Parent Category">
+              <Select default-value="none">
+                <SelectTrigger :id="id"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">None</SelectItem>
+                  <SelectItem v-for="term in rows" :key="term.id" :value="term.id">
+                    {{ term.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FormField>
+
             <FormField v-slot="{ id }" label="Description">
               <Textarea
                 :id="id"
@@ -162,7 +180,6 @@ function removeRow(id: string) {
             </FormField>
 
             <Button type="submit" class="w-full">
-              <Plus class="h-4 w-4" aria-hidden="true" />
               Add {{ singular }}
             </Button>
           </form>
@@ -174,6 +191,7 @@ function removeRow(id: string) {
           :rows="rows"
           :columns="columns"
           :get-row-id="(row) => row.id"
+          selectable
           :search-placeholder="`Search ${plural.toLowerCase()}...`"
         >
           <template #cell-name="{ row }">
@@ -186,9 +204,15 @@ function removeRow(id: string) {
           </template>
 
           <template #cell-slug="{ row }">
-            <code class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-              {{ row.slug }}
-            </code>
+            <a
+              :href="`/${row.slug}`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <code>/{{ row.slug }}</code>
+              <ExternalLink class="h-3 w-3 shrink-0" aria-hidden="true" />
+            </a>
           </template>
 
           <template #cell-count="{ row }">
@@ -196,14 +220,18 @@ function removeRow(id: string) {
           </template>
 
           <template #cell-actions="{ row }">
-            <Button
-              variant="ghost"
-              size="icon"
-              :aria-label="`Delete ${singular.toLowerCase()}`"
-              @click="removeRow(row.id)"
-            >
-              <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
-            </Button>
+            <ActionMenu
+              variant="dots"
+              :aria-label="`Actions for ${row.name}`"
+              :items="[
+                {
+                  label: 'Delete',
+                  icon: Trash2,
+                  destructive: true,
+                  onSelect: () => removeRow(row.id),
+                },
+              ]"
+            />
           </template>
         </DataTable>
       </div>

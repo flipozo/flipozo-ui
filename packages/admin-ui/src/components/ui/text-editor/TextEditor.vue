@@ -6,10 +6,13 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  Code2,
+  ImagePlus,
   Italic,
   Link2,
   List,
   ListOrdered,
+  Palette,
   Quote,
   Redo2,
   RemoveFormatting,
@@ -17,6 +20,11 @@ import {
   Underline,
   Undo2,
 } from '@lucide/vue'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -145,6 +153,61 @@ function insertLink() {
   }
   exec('createLink', safe)
 }
+const TEXT_COLORS = [
+  '#1c2732',
+  '#565865',
+  '#f04438',
+  '#f59e0b',
+  '#10b981',
+  '#3b82f6',
+  '#8b5cf6',
+]
+
+const showHtml = ref(false)
+let savedRange: Range | null = null
+
+function saveSelection() {
+  const sel = window.getSelection()
+  if (sel && sel.rangeCount > 0) {
+    savedRange = sel.getRangeAt(0).cloneRange()
+  }
+}
+
+function restoreSelection() {
+  if (!savedRange) return
+  const sel = window.getSelection()
+  if (sel) {
+    sel.removeAllRanges()
+    sel.addRange(savedRange)
+  }
+}
+
+function setTextColor(color: string) {
+  if (props.disabled) return
+  editorRef.value?.focus()
+  restoreSelection()
+  document.execCommand('styleWithCSS', false, 'true')
+  exec('foreColor', color)
+}
+
+function toggleHtml() {
+  showHtml.value = !showHtml.value
+  if (!showHtml.value) {
+    setTimeout(() => {
+      if (editorRef.value) {
+        editorRef.value.innerHTML = props.modelValue ?? ''
+      }
+    }, 0)
+  }
+}
+
+function insertImage() {
+  if (props.disabled) return
+  const url = window.prompt('Enter image URL:')
+  if (!url?.trim()) return
+  exec('insertImage', url.trim())
+}
+
 const toolbarButtonClass =
   'inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 aria-[pressed=true]:bg-muted aria-[pressed=true]:text-foreground cursor-pointer'
 </script>
@@ -332,6 +395,53 @@ const toolbarButtonClass =
 
       <ToolbarSeparator class="mx-1 h-5 w-px bg-border" />
 
+      <Popover>
+        <PopoverTrigger as-child>
+          <ToolbarButton
+            type="button"
+            aria-label="Text color"
+            title="Text color"
+            :disabled="disabled"
+            :class="toolbarButtonClass"
+            @mousedown.prevent="saveSelection"
+          >
+            <Palette class="h-4 w-4" aria-hidden="true" />
+          </ToolbarButton>
+        </PopoverTrigger>
+        <PopoverContent align="start" class="w-auto p-2.5">
+          <div class="flex items-center gap-1.5">
+            <button
+              v-for="color in TEXT_COLORS"
+              :key="color"
+              type="button"
+              :aria-label="`Set text color ${color}`"
+              :style="{ backgroundColor: color }"
+              class="h-5 w-5 rounded-full border border-border transition-transform hover:scale-110 cursor-pointer"
+              @mousedown.prevent
+              @click="setTextColor(color)"
+            />
+            <input
+              type="color"
+              aria-label="Custom text color"
+              class="h-6 w-6 cursor-pointer rounded border border-border bg-transparent p-0"
+              @input="setTextColor(($event.target as HTMLInputElement).value)"
+            />
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      <ToolbarButton
+        type="button"
+        aria-label="Insert image"
+        title="Insert image"
+        :disabled="disabled"
+        :class="toolbarButtonClass"
+        @mousedown.prevent
+        @click="insertImage"
+      >
+        <ImagePlus class="h-4 w-4" aria-hidden="true" />
+      </ToolbarButton>
+
       <ToolbarButton
         type="button"
         aria-label="Clear formatting"
@@ -367,9 +477,34 @@ const toolbarButtonClass =
       >
         <Redo2 class="h-4 w-4" aria-hidden="true" />
       </ToolbarButton>
+
+      <ToolbarSeparator class="mx-1 h-4 w-px bg-border" />
+
+      <ToolbarButton
+        type="button"
+        aria-label="Toggle HTML source"
+        title="Toggle HTML source"
+        :aria-pressed="showHtml"
+        :disabled="disabled"
+        :class="cn(toolbarButtonClass, showHtml && 'bg-muted text-foreground')"
+        @mousedown.prevent
+        @click="toggleHtml"
+      >
+        <Code2 class="h-4 w-4" aria-hidden="true" />
+      </ToolbarButton>
     </ToolbarRoot>
 
+    <textarea
+      v-if="showHtml"
+      :value="modelValue"
+      :disabled="disabled"
+      aria-label="HTML source"
+      class="min-h-[160px] w-full resize-y bg-card p-3 font-mono text-xs text-foreground focus:outline-none"
+      @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
+    />
+
     <div
+      v-show="!showHtml"
       ref="editorRef"
       role="textbox"
       aria-multiline="true"

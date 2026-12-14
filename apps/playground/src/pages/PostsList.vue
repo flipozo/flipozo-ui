@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Plus, Pencil, Trash2 } from '@lucide/vue'
+import { ExternalLink, Plus, Pencil, Trash2 } from '@lucide/vue'
 import {
+  ActionMenu,
   Badge,
   Button,
   DataTable,
   PageHeader,
   useToast,
   type DataTableColumn,
+  type DataTableFilter,
 } from '@flipozo/admin-ui'
 
 interface DemoPostRecord extends Record<string, unknown> {
@@ -60,11 +62,24 @@ const posts = ref<DemoPostRecord[]>([
 
 const columns: DataTableColumn<DemoPostRecord>[] = [
   { id: 'title', header: 'Title', accessorKey: 'title', sortable: true },
+  { id: 'slug', header: 'Slug', accessorKey: 'slug' },
   { id: 'category', header: 'Category', accessorKey: 'category', sortable: true },
   { id: 'author', header: 'Author', accessorKey: 'author', sortable: true },
   { id: 'status', header: 'Status', accessorKey: 'status', sortable: true },
   { id: 'publishedAt', header: 'Published', accessorKey: 'publishedAt', sortable: true },
   { id: 'actions', header: 'Actions', align: 'right', hideable: false },
+]
+
+const filters: DataTableFilter[] = [
+  {
+    key: 'status',
+    label: 'Status',
+    options: [
+      { label: 'Published', value: 'published' },
+      { label: 'Draft', value: 'draft' },
+      { label: 'Scheduled', value: 'scheduled' },
+    ],
+  },
 ]
 
 function statusVariant(status: DemoPostRecord['status']) {
@@ -81,10 +96,9 @@ function removePost(id: string) {
 
 <template>
   <div class="space-y-5">
-    <PageHeader title="Posts" description="Write, schedule, and organize blog articles.">
+    <PageHeader title="Posts">
       <template #actions>
         <Button @click="router.push('/posts/create')">
-          <Plus class="h-4 w-4" aria-hidden="true" />
           Add Post
         </Button>
       </template>
@@ -93,6 +107,7 @@ function removePost(id: string) {
     <DataTable
       :rows="posts"
       :columns="columns"
+      :filters="filters"
       :get-row-id="(row) => row.id"
       search-placeholder="Search posts..."
     >
@@ -106,6 +121,18 @@ function removePost(id: string) {
         </button>
       </template>
 
+      <template #cell-slug="{ row }">
+        <a
+          :href="`/${String(row.slug ?? row.id)}`"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <code>/{{ String(row.slug ?? row.id) }}</code>
+          <ExternalLink class="h-3 w-3 shrink-0" aria-hidden="true" />
+        </a>
+      </template>
+
       <template #cell-status="{ row }">
         <Badge :variant="statusVariant(row.status)" class="capitalize">
           {{ row.status }}
@@ -113,19 +140,14 @@ function removePost(id: string) {
       </template>
 
       <template #cell-actions="{ row }">
-        <div class="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Edit post"
-            @click="router.push(`/posts/${row.id}/edit`)"
-          >
-            <Pencil class="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Delete post" @click="removePost(row.id)">
-            <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
-          </Button>
-        </div>
+        <ActionMenu
+          variant="dots"
+          aria-label="Post actions"
+          :items="[
+            { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/posts/${row.id}/edit`) },
+            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => removePost(row.id) },
+          ]"
+        />
       </template>
     </DataTable>
   </div>

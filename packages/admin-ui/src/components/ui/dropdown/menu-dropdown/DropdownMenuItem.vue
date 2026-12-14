@@ -24,8 +24,8 @@ const emit = defineEmits<{
     :disabled="disabled"
     :class="
       cn(
-        'relative flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted',
-        destructive && 'text-destructive data-[highlighted]:bg-destructive/10',
+        'relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted',
+        destructive && 'text-[#f04438] data-[highlighted]:bg-[#fdf5f3]',
         props.class,
       )
     "

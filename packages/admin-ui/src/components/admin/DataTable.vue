@@ -474,15 +474,7 @@ function clearSelection() {
                   )
                 "
               >
-                <button
-                  v-if="col.sortable"
-                  type="button"
-                  class="inline-flex items-center font-medium hover:text-foreground cursor-pointer"
-                  @click="toggleSort(col)"
-                >
-                  <span>{{ col.header }}</span>
-                </button>
-                <span v-else>{{ col.header }}</span>
+                <span>{{ col.header }}</span>
               </th>
               <th v-if="$slots.actions" scope="col" class="px-4 py-2.5 text-right">Actions</th>
             </tr>

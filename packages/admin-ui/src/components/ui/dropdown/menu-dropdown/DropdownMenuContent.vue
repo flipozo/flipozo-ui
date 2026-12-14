@@ -12,7 +12,7 @@ const props = withDefaults(
   }>(),
   {
     align: 'end',
-    sideOffset: 6,
+    sideOffset: 8,
   },
 )
 </script>
@@ -25,7 +25,7 @@ const props = withDefaults(
       :side-offset="sideOffset"
       :class="
         cn(
-          'z-50 min-w-44 overflow-hidden rounded-lg border border-border bg-popover p-1 text-popover-foreground',
+          'z-50 flex min-w-[150px] flex-col gap-0.5 overflow-hidden rounded-lg border border-white bg-popover p-2 text-popover-foreground shadow-[0_0_20px_#1c273214]',
           props.class,
         )
       "

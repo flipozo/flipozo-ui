@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ChevronDown, Pencil } from '@lucide/vue'
+import { ChevronDown, Pencil, Trash2 } from '@lucide/vue'
 import {
+  ActionMenu,
   Button,
+  ConfirmDialog,
   DataTable,
   Dialog,
   DialogContent,
@@ -10,13 +12,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+  EntityCell,
   FormField,
   Input,
   PageHeader,
+  Rating,
   Select,
   SelectContent,
   SelectItem,
@@ -55,6 +55,23 @@ const toast = useToast()
 const products = ref<DemoProductRecord[]>([])
 const loading = ref(true)
 
+const deleteDialogOpen = ref(false)
+const deletingProduct = ref<DemoProductRecord | null>(null)
+
+function promptDelete(product: DemoProductRecord) {
+  deletingProduct.value = product
+  deleteDialogOpen.value = true
+}
+
+function confirmDelete() {
+  if (!deletingProduct.value) return
+  const target = deletingProduct.value
+  products.value = products.value.filter((p) => p.id !== target.id)
+  toast.success('Product deleted', `${target.name} removed.`)
+  deleteDialogOpen.value = false
+  deletingProduct.value = null
+}
+
 const dialogOpen = ref(false)
 const saving = ref(false)
 const editingId = ref<string | undefined>(undefined)
@@ -68,11 +85,11 @@ const form = ref({
 })
 
 const columns: DataTableColumn<DemoProductRecord>[] = [
-  { id: 'sku', header: 'SKU', accessorKey: 'sku', sortable: true },
   { id: 'name', header: 'Product', accessorKey: 'name', sortable: true },
   { id: 'category', header: 'Category', accessorKey: 'category', sortable: true },
   { id: 'price', header: 'Price', accessorKey: 'price', sortable: true, align: 'right' },
   { id: 'stock', header: 'Stock', accessorKey: 'stock', sortable: true, align: 'right' },
+  { id: 'rating', header: 'Review', accessorKey: 'rating', sortable: true },
   { id: 'status', header: 'Status', accessorKey: 'status', sortable: true },
 ]
 
@@ -154,61 +171,18 @@ onMounted(loadProducts)
   <div class="space-y-6">
     <PageHeader title="Products">
       <template #actions>
-        <DropdownMenu v-model:open="moreActionsOpen" :modal="false">
-          <DropdownMenuTrigger>
-            <Button
-              variant="outline"
-              class="hover:bg-[#f5f6f7]"
-              @mouseenter="openMoreActions"
-              @mouseleave="closeMoreActions"
-              @keydown="moreActionsOpenedByHover = false"
-            >
-              More actions
-              <ChevronDown
-                :class="[
-                  'h-4 w-4 text-muted-foreground transition-transform duration-200',
-                  moreActionsOpen && 'rotate-180',
-                ]"
-                aria-hidden="true"
-              />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            :side-offset="4"
-            class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
-            @mouseenter="openMoreActions"
-            @mouseleave="closeMoreActions"
-            @close-auto-focus="
-              (e: Event) => {
-                if (moreActionsOpenedByHover) e.preventDefault()
-              }
-            "
-          >
-            <DropdownMenuItem
-              class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-              @select="
-                () => {
-                  moreActionsOpen = false
-                  loadProducts()
-                }
-              "
-            >
-              Refresh list
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-              @select="
-                () => {
-                  moreActionsOpen = false
-                  toast.info('Export queued', 'Products CSV is being prepared.')
-                }
-              "
-            >
-              Export CSV
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ActionMenu
+          variant="outline"
+          open-on-hover
+          align="end"
+          :items="[
+            { label: 'Refresh list', onSelect: () => loadProducts() },
+            {
+              label: 'Export CSV',
+              onSelect: () => toast.info('Export queued', 'Products CSV is being prepared.'),
+            },
+          ]"
+        />
         <Button @click="openCreate">Add Product</Button>
       </template>
     </PageHeader>
@@ -222,18 +196,51 @@ onMounted(loadProducts)
       :filters="filters"
       search-placeholder="Search products..."
     >
+      <template #cell-name="{ row }">
+        <EntityCell variant="product" :title="row.name" :meta="row.sku" />
+      </template>
       <template #cell-price="{ row }">
         {{ formatCurrency(row.price) }}
+      </template>
+      <template #cell-rating="{ row }">
+        <div class="flex items-center gap-2">
+          <Rating
+            :model-value="Number((row as Record<string, unknown>).rating ?? 4)"
+            empty-style="filled"
+            readonly
+          />
+          <span class="text-xs text-muted-foreground">
+            ({{ Number((row as Record<string, unknown>).reviewCount ?? 0) }})
+          </span>
+        </div>
       </template>
       <template #cell-status="{ row }">
         <StatusBadge :status="row.status" />
       </template>
       <template #actions="{ row }">
-        <Button variant="ghost" size="icon" :aria-label="`Edit ${row.name}`" @click="openEdit(row)">
-          <Pencil class="h-4 w-4" aria-hidden="true" />
-        </Button>
+        <ActionMenu
+          variant="dots"
+          :aria-label="`Actions for ${row.name}`"
+          :items="[
+            { label: 'Edit', icon: Pencil, onSelect: () => openEdit(row) },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => promptDelete(row),
+            },
+          ]"
+        />
       </template>
     </DataTable>
+
+    <ConfirmDialog
+      v-model:open="deleteDialogOpen"
+      title="Confirm Delete!"
+      :description="`Are you sure you want to delete this product : ${deletingProduct?.name ?? ''} ?`"
+      confirm-label="Yes, Delete!"
+      @confirm="confirmDelete"
+    />
 
     <Dialog v-model:open="dialogOpen">
       <DialogContent>

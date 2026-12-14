@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+- **Dropdown & ActionMenu**:
+  - Reorganized `components/ui/dropdown-menu/` into `components/ui/dropdown/` with `menu-dropdown/` (Reka UI primitives) and `action-dropdown/` (`ActionMenu.vue`).
+  - Added `ActionMenu` with `outline` (supports `openOnHover`), `solid`, and borderless `dots` variants, `#trigger` slot, `contentClass`, and `sideOffset: 8`.
+  - Updated `DropdownMenuContent` (`min-w-[150px]`, `p-2`, `sideOffset: 8`, `border-white`, `shadow-[0_0_20px_#1c273214]`) and `DropdownMenuItem` (`rounded-lg px-3 py-2`, `data-[highlighted]:bg-muted`, `destructive` `#f04438` / `#fdf5f3` hover).
+  - Migrated `OrderDetailsView.vue`, `LayoutListView.vue`, `UserMenu.vue`, and playground pages (`UiPatternsShowcase.vue`, `DataTableShowcase.vue`, `PagesList.vue`, `Coupons.vue`, `Products.vue`) to `<ActionMenu>`, and removed hardcoded overrides from `AppHeader.vue`.
+- **DataTableToolbar**:
+  - Updated primary status filter tabs to a segmented control (`rounded-lg bg-muted p-1` track with sliding `bg-card` pill, `h-6`, `text-xs`, soft shadow).
+  - Added smooth `grid-rows-[0fr]` → `grid-rows-[1fr]` expand/collapse animation to the Advanced Filter panel.
+  - Added `searchHint` prop (defaulting to `'Search by id, title, amount, code.'`) below the search input.
+- **TextEditor**:
+  - Added **Insert image** (`ImagePlus`), **Text color** (`Palette` popover with selection preservation), and **Toggle HTML source** (`Code2`) toolbar buttons to `TextEditor.vue`.
+- **Select & Toast**:
+  - Added `group-data-[state=open]:rotate-180` and `group-aria-expanded:rotate-180` chevron rotation to `SelectTrigger.vue`.
+  - Updated `ToastDescription` in `ToastItem.vue` to `text-xs` (12px) and updated `Coupons.vue` copy toast to 2 lines.
+- **ConfirmDialog & Popover**:
+  - Updated `ConfirmDialog.vue` layout with a clean header, warning icon badge (`bg-warning/15 text-warning`) next to the description, and a bordered footer with `primary` confirm button; wired into `Products.vue` delete and `UiPatternsShowcase.vue` `/ui/modals`.
+  - Added `shadow-[0_16px_32px_-4px_#1b253333]` to `PopoverContent.vue`.
+- **Orders**:
+  - Updated `Orders.vue` to `pageSize: 10`, `<ActionMenu variant="dots" />` for row actions, and a Customer `Popover` pill (hover background + hover chevron, `14px` name, `1 Order · India`, email, and **View Customer** button).
+- **DataTable & EntityCell**:
+  - Removed click-to-sort from `DataTable` `<th>` headers so sorting is triggered only from the toolbar Sort button.
+  - Added `EntityCell` (`variant: 'user' | 'product'`) with 40×40 `Avatar` / square product thumbnail, `title`, `meta`, and `subtitle`, and showcased it in `AdvancedComponentsShowcase.vue`, `Users.vue`, and `Products.vue`.
+- **Rating**:
+  - Reduced star gap in `Rating.vue` from `gap-1` (4px) to `gap-0.5` (2px), and updated `AdvancedComponentsShowcase.vue` & `Products.vue` to use `gap-2` and `({{ count }})` format.
+- **Tokens & Playground**:
+  - Updated `--admin-destructive` to `#f04438` in `tokens.css`.
+  - Updated `PostsList.vue` (`Slug` external link, `Status` filter, `<ActionMenu variant="dots" />`), `PostForm.vue` (`Publishing` card with `Status` & `URL Slug` popovers, `Media` card, `Post Taxonomies` card with multi-select `Categories`, and simplified `Title`/`Body` card), and `TaxonomyManager.vue` (`Parent Category` select, `selectable` table, `<ActionMenu variant="dots" />`).
+
 - **Reka UI Audit & Toast Migration**:
   - Migrated `Toaster.vue` and `ToastItem.vue` to Reka UI `ToastProvider`, `ToastViewport`, `ToastRoot`, `ToastTitle`, `ToastDescription`, and `ToastClose` primitives; updated toast icon container to `20px` (`h-5 w-5`) and vertically centered toast layout (`items-center`).
   - Added `inheritAttrs: false` and `v-bind="$attrs"` on inner content elements for Portal-wrapped overlay/menu components (`DialogContent`, `AlertDialogContent`, `SheetContent`, `DrawerContent`, `PopoverContent`, `HoverCardContent`, `TooltipContent`, `ContextMenuContent`, `MenubarContent`).

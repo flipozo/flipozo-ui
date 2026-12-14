@@ -3,8 +3,10 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   AlertCircle,
+  Archive,
   ChevronDown,
   Download,
+  Eye,
   Info,
   Loader2,
   MoreVertical,
@@ -18,6 +20,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  ActionMenu,
   Badge,
   Breadcrumbs,
   Button,
@@ -30,6 +33,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -117,6 +121,7 @@ onBeforeUnmount(() => {
   if (moreActionsTimer) clearTimeout(moreActionsTimer)
 })
 const dialogOpen = ref(false)
+const confirmDeleteOpen = ref(false)
 const drawerDirections = ['right', 'left', 'top', 'bottom'] as const
 const drawerOpen = ref<Record<(typeof drawerDirections)[number], boolean>>({
   right: false,
@@ -266,125 +271,43 @@ const slides = [
       <Card>
         <CardHeader><CardTitle>Dropdown &amp; More Actions</CardTitle></CardHeader>
         <CardContent class="flex flex-wrap items-center gap-2">
-          <DropdownMenu v-model:open="moreActionsOpen" :modal="false">
-            <DropdownMenuTrigger>
-              <Button
-                variant="outline"
-                class="hover:bg-[#f5f6f7]"
-                @mouseenter="openMoreActions"
-                @mouseleave="closeMoreActions"
-                @keydown="moreActionsOpenedByHover = false"
-              >
-                More actions
-                <ChevronDown
-                  :class="[
-                    'h-4 w-4 text-muted-foreground transition-transform duration-200',
-                    moreActionsOpen && 'rotate-180',
-                  ]"
-                  aria-hidden="true"
-                />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              :side-offset="4"
-              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
-              @mouseenter="openMoreActions"
-              @mouseleave="closeMoreActions"
-              @close-auto-focus="
-                (e: Event) => {
-                  if (moreActionsOpenedByHover) e.preventDefault()
-                }
-              "
-            >
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="
-                  () => {
-                    moreActionsOpen = false
-                    toast.info('List refreshed')
-                  }
-                "
-              >
-                Refresh list
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="
-                  () => {
-                    moreActionsOpen = false
-                    toast.info('Export queued', 'CSV is being prepared.')
-                  }
-                "
-              >
-                Export CSV
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ActionMenu
+            variant="outline"
+            open-on-hover
+            align="end"
+            :items="[
+              { label: 'Refresh list', onSelect: () => toast.info('List refreshed') },
+              {
+                label: 'Export CSV',
+                onSelect: () => toast.info('Export queued', 'CSV is being prepared.'),
+              },
+            ]"
+          />
 
-          <DropdownMenu :modal="false">
-            <DropdownMenuTrigger>
-              <Button>
-                Actions
-                <ChevronDown class="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              :side-offset="4"
-              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
-            >
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="toast.info('Export CSV clicked')"
-              >
-                Export CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="toast.info('Print clicked')"
-              >
-                Print
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ActionMenu
+            variant="solid"
+            align="start"
+            :items="[
+              { label: 'Export CSV', onSelect: () => toast.info('Export CSV clicked') },
+              { label: 'Print', onSelect: () => toast.info('Print clicked') },
+            ]"
+          />
 
-          <DropdownMenu :modal="false">
-            <DropdownMenuTrigger>
-              <Button
-                variant="outline"
-                size="icon"
-                class="hover:bg-[#f5f6f7]"
-                aria-label="More actions"
-              >
-                <MoreVertical class="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              :side-offset="4"
-              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
-            >
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="toast.info('View details clicked')"
-              >
-                View details
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="toast.info('Download clicked')"
-              >
-                Download
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
-                @select="toast.info('Archive clicked')"
-              >
-                Archive
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <ActionMenu
+            variant="dots"
+            align="start"
+            :items="[
+              { label: 'View details', icon: Eye, onSelect: () => toast.info('View details clicked') },
+              { label: 'Download', icon: Download, onSelect: () => toast.info('Download clicked') },
+              { label: 'Archive', icon: Archive, onSelect: () => toast.info('Archive clicked') },
+              {
+                label: 'Delete',
+                icon: Trash2,
+                destructive: true,
+                onSelect: () => toast.error('Delete clicked'),
+              },
+            ]"
+          />
         </CardContent>
       </Card>
     </div>
@@ -483,7 +406,7 @@ const slides = [
 
     <!-- Modals -->
     <Card v-else-if="section === 'modals'">
-      <CardContent class="pt-6">
+      <CardContent class="flex flex-wrap items-center gap-3 pt-6">
         <Dialog v-model:open="dialogOpen">
           <DialogTrigger as-child>
             <Button>Open Dialog</Button>
@@ -499,6 +422,15 @@ const slides = [
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <Button variant="outline" @click="confirmDeleteOpen = true">Confirm Delete</Button>
+        <ConfirmDialog
+          v-model:open="confirmDeleteOpen"
+          title="Confirm Delete!"
+          description="Are you sure you want to delete this product : sdfafdf ?"
+          confirm-label="Yes, Delete!"
+          @confirm="toast.success('Deleted')"
+        />
       </CardContent>
     </Card>
 

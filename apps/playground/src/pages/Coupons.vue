@@ -3,13 +3,10 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Copy, MoreVertical } from '@lucide/vue'
 import {
+  ActionMenu,
   Badge,
   Button,
   DataTable,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   PageHeader,
   formatCurrency,
   useToast,
@@ -48,7 +45,7 @@ const filters: DataTableFilter[] = [
 
 async function copyCode(code: string) {
   await navigator.clipboard.writeText(code)
-  toast.success(`Copied ${code}`)
+  toast.success('Success', `Copied ${code} to clipboard`)
 }
 
 function formatAmount(row: DemoCouponRecord): string {
@@ -150,22 +147,15 @@ function deleteCoupon(id: string) {
       </template>
 
       <template #cell-actions="{ row }">
-        <DropdownMenu>
-          <DropdownMenuTrigger as-child>
-            <Button variant="ghost" size="icon" aria-label="Coupon actions">
-              <MoreVertical class="h-4 w-4" aria-hidden="true" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="router.push(`/coupons/${row.id}/edit`)"
-              >Edit</DropdownMenuItem
-            >
-            <DropdownMenuItem @select="duplicateCoupon(row)">Duplicate</DropdownMenuItem>
-            <DropdownMenuItem class="text-destructive" @select="deleteCoupon(row.id)"
-              >Delete</DropdownMenuItem
-            >
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ActionMenu
+          variant="dots"
+          aria-label="Coupon actions"
+          :items="[
+            { label: 'Edit', onSelect: () => router.push(`/coupons/${row.id}/edit`) },
+            { label: 'Duplicate', onSelect: () => duplicateCoupon(row) },
+            { label: 'Delete', destructive: true, onSelect: () => deleteCoupon(row.id) },
+          ]"
+        />
       </template>
     </DataTable>
   </div>

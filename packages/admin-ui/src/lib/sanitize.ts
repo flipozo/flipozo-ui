@@ -88,6 +88,7 @@ function cleanNode(node: Node): void {
       const alignment = (
         (el as HTMLElement).style?.textAlign || el.getAttribute('align')
       )?.toLowerCase()
+      const textColor = (el as HTMLElement).style?.color || ''
       const allowed = ALLOWED_ATTRS[tag]
       for (const attr of Array.from(el.attributes)) {
         const name = attr.name.toLowerCase()
@@ -105,12 +106,19 @@ function cleanNode(node: Node): void {
         }
       }
 
+      const styles: string[] = []
       if (
         /^(P|DIV|H[1-6]|BLOCKQUOTE|LI)$/.test(tag) &&
         alignment &&
         ['left', 'center', 'right'].includes(alignment)
       ) {
-        el.setAttribute('style', `text-align: ${alignment};`)
+        styles.push(`text-align: ${alignment}`)
+      }
+      if (textColor && /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/.test(textColor.trim())) {
+        styles.push(`color: ${textColor.trim()}`)
+      }
+      if (styles.length > 0) {
+        el.setAttribute('style', `${styles.join('; ')};`)
       }
 
       if (tag === 'A' && el.getAttribute('target') === '_blank') {

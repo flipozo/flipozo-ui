@@ -163,28 +163,6 @@ const recentActivities: RecentActivityItem[] = [
 
     <div class="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>Toasts &amp; Feedback</CardTitle></CardHeader>
-        <CardContent class="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" @click="toast.success('Saved', 'Changes persisted.')">
-            Success Toast
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            @click="toast.error('Failed', 'Invalid input detected.')"
-          >
-            Error Toast
-          </Button>
-          <Button variant="outline" size="sm" @click="toast.warning('Warning', 'Quota at 85%.')">
-            Warning Toast
-          </Button>
-          <Button variant="outline" size="sm" @click="toast.info('Info', 'Sync scheduled.')">
-            Info Toast
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
         <CardHeader><CardTitle>Form Controls</CardTitle></CardHeader>
         <CardContent class="space-y-4">
           <FormField label="Text Input" help="Supports error & disabled states">

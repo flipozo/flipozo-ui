@@ -3,9 +3,11 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Pencil, Trash2 } from '@lucide/vue'
 import {
+  ActionMenu,
   Button,
   ConfirmDialog,
   DataTable,
+  EntityCell,
   PageHeader,
   StatusBadge,
   useToast,
@@ -28,8 +30,7 @@ const deletingIds = ref<string[]>([])
 const deleting = ref(false)
 
 const columns: DataTableColumn<DemoUserRecord>[] = [
-  { id: 'name', header: 'Name', accessorKey: 'name', sortable: true },
-  { id: 'email', header: 'Email', accessorKey: 'email', sortable: true },
+  { id: 'name', header: 'User', accessorKey: 'name', sortable: true },
   { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
   { id: 'status', header: 'Status', accessorKey: 'status', sortable: true },
   { id: 'createdAt', header: 'Created', accessorKey: 'createdAt', sortable: true },
@@ -55,6 +56,8 @@ const filters: DataTableFilter[] = [
     ],
   },
 ]
+
+const showBulkActions = ref(false)
 
 const bulkActions: BulkActionItem<DemoUserRecord>[] = [
   {
@@ -107,6 +110,23 @@ onMounted(loadUsers)
   <div class="space-y-6">
     <PageHeader title="Users">
       <template #actions>
+        <ActionMenu
+          variant="outline"
+          open-on-hover
+          :items="[
+            {
+              label: showBulkActions ? 'Hide Bulk Edit' : 'Bulk Edit',
+              onSelect: () => {
+                showBulkActions = !showBulkActions
+              },
+            },
+            { label: 'Refresh list', onSelect: () => loadUsers() },
+            {
+              label: 'Export CSV',
+              onSelect: () => toast.info('Export queued', 'Users CSV is being prepared.'),
+            },
+          ]"
+        />
         <Button @click="router.push('/users/new')">New User</Button>
       </template>
     </PageHeader>
@@ -116,15 +136,24 @@ onMounted(loadUsers)
       :columns="columns"
       :get-row-id="(row) => row.id"
       mode="client"
-      :page-size="8"
+      :page-size="10"
       :loading="loading"
       :error="error"
-      selectable
+      :selectable="showBulkActions"
       :bulk-actions="bulkActions"
       :filters="filters"
       search-placeholder="Search users..."
       @retry="loadUsers"
     >
+      <template #cell-name="{ row }">
+        <EntityCell
+          :title="row.name"
+          :meta="`#${row.id}`"
+          :subtitle="row.email"
+          :avatar-url="row.avatarUrl"
+        />
+      </template>
+
       <template #cell-role="{ value }">
         <span class="capitalize">{{ value }}</span>
       </template>
@@ -134,24 +163,14 @@ onMounted(loadUsers)
       </template>
 
       <template #actions="{ row }">
-        <div class="inline-flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            :aria-label="`Edit ${row.name}`"
-            @click="router.push(`/users/${row.id}/edit`)"
-          >
-            <Pencil class="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            :aria-label="`Delete ${row.name}`"
-            @click="promptDelete(row.id)"
-          >
-            <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
-          </Button>
-        </div>
+        <ActionMenu
+          variant="dots"
+          :aria-label="`Actions for ${row.name}`"
+          :items="[
+            { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/users/${row.id}/edit`) },
+            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => promptDelete(row.id) },
+          ]"
+        />
       </template>
     </DataTable>
 

@@ -9,11 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  ActionMenu,
+} from '@/components/ui/dropdown'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { formatCurrency } from '@/lib/formatters'
@@ -112,18 +109,15 @@ function addLabel() {
 
       <div class="flex items-center gap-2">
         <Button variant="outline" @click="emit('edit')">Edit</Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger as-child>
-            <Button variant="outline">More Action</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem @select="emit('downloadInvoice')">Download Invoice</DropdownMenuItem>
-            <DropdownMenuItem @select="emit('resendReceipt')">Resend Receipt</DropdownMenuItem>
-            <DropdownMenuItem class="text-destructive" @select="emit('refund')">
-              Issue Refund
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ActionMenu
+          variant="outline"
+          label="More Action"
+          :items="[
+            { label: 'Download Invoice', onSelect: () => emit('downloadInvoice') },
+            { label: 'Resend Receipt', onSelect: () => emit('resendReceipt') },
+            { label: 'Issue Refund', destructive: true, onSelect: () => emit('refund') },
+          ]"
+        />
       </div>
     </div>
 

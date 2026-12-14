@@ -3,11 +3,8 @@ import { MoreVertical, Pencil, Plus, Search, Star, Upload } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  ActionMenu,
+} from '@/components/ui/dropdown'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/admin'
 import type { BuilderLayout } from '../types'
@@ -87,23 +84,16 @@ const emit = defineEmits<{
               <Pencil class="h-3.5 w-3.5" aria-hidden="true" />
               Edit
             </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <Button variant="ghost" size="icon" aria-label="More actions">
-                  <MoreVertical class="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem @select="emit('setDefault', layout.id)"
-                  >Set as default</DropdownMenuItem
-                >
-                <DropdownMenuItem @select="emit('duplicate', layout)">Duplicate</DropdownMenuItem>
-                <DropdownMenuItem @select="emit('export', layout)">Export JSON</DropdownMenuItem>
-                <DropdownMenuItem class="text-destructive" @select="emit('delete', layout.id)">
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <ActionMenu
+              variant="dots"
+              aria-label="More actions"
+              :items="[
+                { label: 'Set as default', onSelect: () => emit('setDefault', layout.id) },
+                { label: 'Duplicate', onSelect: () => emit('duplicate', layout) },
+                { label: 'Export JSON', onSelect: () => emit('export', layout) },
+                { label: 'Delete', destructive: true, onSelect: () => emit('delete', layout.id) },
+              ]"
+            />
           </div>
         </div>
       </CardContent>

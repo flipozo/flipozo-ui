@@ -15,8 +15,10 @@ import {
   Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
+  EntityCell,
   PageHeader,
   Rating,
   ThumbRating,
@@ -170,16 +172,16 @@ const events = [
     <div v-else-if="section === 'ratings'" class="grid gap-4 md:grid-cols-2">
       <Card>
         <CardHeader class="text-center"><CardTitle>Outline Empty State</CardTitle></CardHeader>
-        <CardContent class="flex items-center justify-center gap-3">
+        <CardContent class="flex items-center justify-center gap-2">
           <Rating v-model="outlineRating" empty-style="outline" />
-          <span class="text-sm text-muted-foreground">{{ outlineRating }}/5</span>
+          <span class="text-sm text-muted-foreground">({{ outlineRating }})</span>
         </CardContent>
       </Card>
       <Card>
         <CardHeader class="text-center"><CardTitle>Filled Empty State</CardTitle></CardHeader>
-        <CardContent class="flex items-center justify-center gap-3">
+        <CardContent class="flex items-center justify-center gap-2">
           <Rating v-model="filledRating" empty-style="filled" />
-          <span class="text-sm text-muted-foreground">{{ filledRating }}/5</span>
+          <span class="text-sm text-muted-foreground">({{ filledRating }})</span>
         </CardContent>
       </Card>
       <Card class="md:col-span-2">
@@ -258,12 +260,34 @@ const events = [
     </Card>
 
     <!-- Miscellaneous -->
-    <Card v-else>
-      <CardContent class="flex flex-wrap items-center gap-3 pt-6">
-        <Badge>New</Badge>
-        <Badge variant="info">Beta</Badge>
-        <Badge variant="outline">v0.1.2</Badge>
-      </CardContent>
-    </Card>
+    <div v-else class="space-y-6">
+      <Card>
+        <CardContent class="flex flex-wrap items-center gap-3 pt-6">
+          <Badge>New</Badge>
+          <Badge variant="info">Beta</Badge>
+          <Badge variant="outline">v0.1.2</Badge>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>EntityCell</CardTitle>
+          <CardDescription>Reusable avatar/thumbnail + title + meta + subtitle table cell.</CardDescription>
+        </CardHeader>
+        <CardContent class="grid gap-4 sm:grid-cols-2">
+          <EntityCell
+            variant="user"
+            title="Abhishek Prajapati"
+            meta="#1"
+            subtitle="mail@gplrock.com"
+          />
+          <EntityCell
+            variant="product"
+            title="Wireless Headphones"
+            meta="#845"
+          />
+        </CardContent>
+      </Card>
+    </div>
   </div>
 </template>

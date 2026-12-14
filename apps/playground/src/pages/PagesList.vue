@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Plus, Pencil, Trash2 } from '@lucide/vue'
+import { ExternalLink, Plus, MoreVertical, Pencil, Trash2 } from '@lucide/vue'
 import {
+  ActionMenu,
   Badge,
   Button,
   DataTable,
   PageHeader,
   useToast,
   type DataTableColumn,
+  type DataTableFilter,
 } from '@flipozo/admin-ui'
 
 interface DemoPageRecord extends Record<string, unknown> {
@@ -75,6 +77,18 @@ const columns: DataTableColumn<DemoPageRecord>[] = [
   { id: 'actions', header: 'Actions', align: 'right', hideable: false },
 ]
 
+const filters: DataTableFilter[] = [
+  {
+    key: 'status',
+    label: 'Status',
+    options: [
+      { label: 'Published', value: 'published' },
+      { label: 'Draft', value: 'draft' },
+      { label: 'Archived', value: 'archived' },
+    ],
+  },
+]
+
 function statusVariant(status: DemoPageRecord['status']) {
   if (status === 'published') return 'success'
   if (status === 'draft') return 'warning'
@@ -92,7 +106,6 @@ function removePage(id: string) {
     <PageHeader title="Pages" description="Manage static and landing pages across your site.">
       <template #actions>
         <Button @click="router.push('/pages/create')">
-          <Plus class="h-4 w-4" aria-hidden="true" />
           Add Page
         </Button>
       </template>
@@ -101,6 +114,7 @@ function removePage(id: string) {
     <DataTable
       :rows="pages"
       :columns="columns"
+      :filters="filters"
       :get-row-id="(row) => row.id"
       search-placeholder="Search pages..."
     >
@@ -115,9 +129,15 @@ function removePage(id: string) {
       </template>
 
       <template #cell-slug="{ row }">
-        <code class="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-          {{ row.slug }}
-        </code>
+        <a
+          :href="row.slug"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <code>{{ row.slug }}</code>
+          <ExternalLink class="h-3 w-3 shrink-0" aria-hidden="true" />
+        </a>
       </template>
 
       <template #cell-status="{ row }">
@@ -127,19 +147,14 @@ function removePage(id: string) {
       </template>
 
       <template #cell-actions="{ row }">
-        <div class="flex items-center justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Edit page"
-            @click="router.push(`/pages/${row.id}/edit`)"
-          >
-            <Pencil class="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Delete page" @click="removePage(row.id)">
-            <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
-          </Button>
-        </div>
+        <ActionMenu
+          variant="dots"
+          aria-label="Page actions"
+          :items="[
+            { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/pages/${row.id}/edit`) },
+            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => removePage(row.id) },
+          ]"
+        />
       </template>
     </DataTable>
   </div>

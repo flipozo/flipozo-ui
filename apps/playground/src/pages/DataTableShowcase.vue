@@ -6,18 +6,17 @@ import {
   Eye,
   EyeOff,
   List,
+  MoreVertical,
+  Pencil,
   ShoppingBag,
   Trash2,
   UserCheck,
   Users,
 } from '@lucide/vue'
 import {
+  ActionMenu,
   Button,
   DataTable,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   PageHeader,
   StatsOverview,
   StatusBadge,
@@ -104,6 +103,7 @@ const columns: DataTableColumn<DemoUserRecord>[] = [
   { id: 'role', header: 'Role', accessorKey: 'role', sortable: true },
   { id: 'status', header: 'Status', accessorKey: 'status', sortable: true },
   { id: 'createdAt', header: 'Created', accessorKey: 'createdAt', sortable: true },
+  { id: 'actions', header: 'Actions', align: 'right', hideable: false },
 ]
 
 const filters: DataTableFilter[] = [
@@ -150,45 +150,37 @@ const bulkActions: BulkActionItem<DemoUserRecord>[] = [
   <div class="space-y-6">
     <PageHeader title="DataTable">
       <template #actions>
-        <div @mouseenter="onMenuEnter" @mouseleave="onMenuLeave">
-          <DropdownMenu v-model:open="menuOpen" :modal="false">
-            <DropdownMenuTrigger as-child>
-              <Button variant="outline">
-                More actions
-                <ChevronDown class="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              class="w-48"
-              @mouseenter="onMenuEnter"
-              @mouseleave="onMenuLeave"
-              @close-auto-focus="onCloseAutoFocus"
-            >
-              <DropdownMenuItem @select="showStats = !showStats">
-                <EyeOff v-if="showStats" class="h-4 w-4" aria-hidden="true" />
-                <Eye v-else class="h-4 w-4" aria-hidden="true" />
-                {{ showStats ? 'Hide Stats' : 'Show Stats' }}
-              </DropdownMenuItem>
-              <DropdownMenuItem @select="showBulkActions = !showBulkActions">
-                <EyeOff v-if="showBulkActions" class="h-4 w-4" aria-hidden="true" />
-                <Eye v-else class="h-4 w-4" aria-hidden="true" />
-                {{ showBulkActions ? 'Hide Bulk Actions' : 'Show Bulk Actions' }}
-              </DropdownMenuItem>
-              <DropdownMenuItem @select="toast.info('Exported rows (demo)')">
-                <Download class="h-4 w-4" aria-hidden="true" />
-                Export
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                class="text-destructive"
-                @select="toast.info('Delete demo action triggered')"
-              >
-                <Trash2 class="h-4 w-4" aria-hidden="true" />
-                Delete Test Data
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <ActionMenu
+          variant="outline"
+          open-on-hover
+          :items="[
+            {
+              label: showStats ? 'Hide Stats' : 'Show Stats',
+              icon: showStats ? EyeOff : Eye,
+              onSelect: () => {
+                showStats = !showStats
+              },
+            },
+            {
+              label: showBulkActions ? 'Hide Bulk Actions' : 'Show Bulk Actions',
+              icon: showBulkActions ? EyeOff : Eye,
+              onSelect: () => {
+                showBulkActions = !showBulkActions
+              },
+            },
+            {
+              label: 'Export',
+              icon: Download,
+              onSelect: () => toast.info('Exported rows (demo)'),
+            },
+            {
+              label: 'Delete Test Data',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => toast.info('Delete demo action triggered'),
+            },
+          ]"
+        />
       </template>
     </PageHeader>
 
@@ -213,6 +205,22 @@ const bulkActions: BulkActionItem<DemoUserRecord>[] = [
     >
       <template #cell-status="{ row }">
         <StatusBadge :status="row.status" />
+      </template>
+
+      <template #cell-actions="{ row }">
+        <ActionMenu
+          variant="dots"
+          aria-label="User actions"
+          :items="[
+            { label: 'Edit', icon: Pencil, onSelect: () => toast.info(`Editing ${row.name}`) },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => toast.error(`Deleted ${row.name}`),
+            },
+          ]"
+        />
       </template>
     </DataTable>
   </div>
