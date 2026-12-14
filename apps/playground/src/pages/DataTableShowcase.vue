@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  ChevronDown,
   Download,
   Eye,
   EyeOff,
   List,
-  MoreVertical,
   Pencil,
   ShoppingBag,
   Trash2,
@@ -15,7 +13,6 @@ import {
 } from '@lucide/vue'
 import {
   ActionMenu,
-  Button,
   DataTable,
   PageHeader,
   StatsOverview,
@@ -33,33 +30,6 @@ const rows = ref<DemoUserRecord[]>([...INITIAL_USERS])
 const showStats = ref(false)
 const showBulkActions = ref(false)
 const statsRange = ref('today')
-const menuOpen = ref(false)
-let openedByHover = false
-let closeTimer: ReturnType<typeof setTimeout> | null = null
-
-function onMenuEnter() {
-  if (closeTimer) {
-    clearTimeout(closeTimer)
-    closeTimer = null
-  }
-  if (!menuOpen.value) {
-    openedByHover = true
-    menuOpen.value = true
-  }
-}
-
-function onMenuLeave() {
-  closeTimer = setTimeout(() => {
-    menuOpen.value = false
-    openedByHover = false
-  }, 120)
-}
-
-function onCloseAutoFocus(event: Event) {
-  if (openedByHover) {
-    event.preventDefault()
-  }
-}
 
 const statsItems = computed<StatOverviewItem[]>(() => {
   const multiplier =

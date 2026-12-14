@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Copy, MoreVertical } from '@lucide/vue'
+import { Copy } from '@lucide/vue'
 import {
   ActionMenu,
   Badge,

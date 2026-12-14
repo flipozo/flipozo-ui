@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ExternalLink, Plus, MoreVertical, Pencil, Trash2 } from '@lucide/vue'
+import { ExternalLink, Pencil, Trash2 } from '@lucide/vue'
 import {
   ActionMenu,
   Badge,
