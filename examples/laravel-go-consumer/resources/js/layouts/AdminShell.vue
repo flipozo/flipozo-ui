@@ -91,7 +91,7 @@ const FlashBridge = defineComponent({
                     </span>
                     <Badge
                         v-if="!collapsed && item.badge !== undefined"
-                        :variant="active ? 'secondary' : 'outline'"
+                        :variant="active ? 'default' : 'outline'"
                         class="px-1.5 py-0 text-[10px]"
                     >
                         {{ item.badge }}
