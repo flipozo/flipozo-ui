@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ExternalLink, Plus, Trash2 } from '@lucide/vue'
+import { ExternalLink, Trash2 } from '@lucide/vue'
 import {
   ActionMenu,
   Badge,

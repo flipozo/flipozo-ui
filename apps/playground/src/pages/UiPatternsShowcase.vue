@@ -4,12 +4,10 @@ import { useRoute } from 'vue-router'
 import {
   AlertCircle,
   Archive,
-  ChevronDown,
   Download,
   Eye,
   Info,
   Loader2,
-  MoreVertical,
   Plus,
   Send,
   Settings,
@@ -96,30 +94,6 @@ const titleMap: Record<string, string> = {
 const pageTitle = computed(() => titleMap[section.value] ?? 'User interface')
 
 const collapseOpen = ref(false)
-
-const moreActionsOpen = ref(false)
-const moreActionsOpenedByHover = ref(false)
-let moreActionsTimer: ReturnType<typeof setTimeout> | null = null
-
-function openMoreActions() {
-  if (moreActionsTimer) {
-    clearTimeout(moreActionsTimer)
-    moreActionsTimer = null
-  }
-  moreActionsOpenedByHover.value = true
-  moreActionsOpen.value = true
-}
-
-function closeMoreActions() {
-  if (moreActionsTimer) clearTimeout(moreActionsTimer)
-  moreActionsTimer = setTimeout(() => {
-    moreActionsOpen.value = false
-  }, 120)
-}
-
-onBeforeUnmount(() => {
-  if (moreActionsTimer) clearTimeout(moreActionsTimer)
-})
 const dialogOpen = ref(false)
 const confirmDeleteOpen = ref(false)
 const drawerDirections = ['right', 'left', 'top', 'bottom'] as const

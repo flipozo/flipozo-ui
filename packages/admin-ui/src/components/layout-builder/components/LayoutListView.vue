@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MoreVertical, Pencil, Plus, Search, Star, Upload } from '@lucide/vue'
+import { Pencil, Plus, Search, Star, Upload } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {

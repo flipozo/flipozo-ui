@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ChevronDown, Pencil, Trash2 } from '@lucide/vue'
+import { Pencil, Trash2 } from '@lucide/vue'
 import {
   ActionMenu,
   Button,
@@ -30,26 +30,6 @@ import {
 } from '@flipozo/admin-ui'
 import { mockApi } from '@/services/mock-api'
 import type { DemoProductRecord } from '@/mocks/data'
-
-const moreActionsOpen = ref(false)
-const moreActionsOpenedByHover = ref(false)
-let moreActionsTimer: ReturnType<typeof setTimeout> | null = null
-
-function openMoreActions() {
-  if (moreActionsTimer) {
-    clearTimeout(moreActionsTimer)
-    moreActionsTimer = null
-  }
-  moreActionsOpenedByHover.value = true
-  moreActionsOpen.value = true
-}
-
-function closeMoreActions() {
-  if (moreActionsTimer) clearTimeout(moreActionsTimer)
-  moreActionsTimer = setTimeout(() => {
-    moreActionsOpen.value = false
-  }, 120)
-}
 
 const toast = useToast()
 const products = ref<DemoProductRecord[]>([])
