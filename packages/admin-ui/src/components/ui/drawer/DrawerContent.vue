@@ -4,6 +4,8 @@ import { DrawerBackdrop, DrawerGrabber, DrawerPopup, DrawerPortal, DrawerViewpor
 import { cn } from '@/lib/cn'
 import { DRAWER_DIRECTION_KEY, type DrawerDirection } from './context'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{
   direction?: DrawerDirection
   class?: string
@@ -22,21 +24,24 @@ const VIEWPORT_CLASSES: Record<DrawerDirection, string> = {
 }
 
 const POPUP_CLASSES: Record<DrawerDirection, string> = {
-  bottom: 'w-full max-w-lg rounded-t-lg',
-  top: 'w-full max-w-lg rounded-b-lg',
-  left: 'h-full w-full max-w-sm rounded-r-lg',
-  right: 'h-full w-full max-w-sm rounded-l-lg',
+  bottom: 'w-full max-w-lg',
+  top: 'w-full max-w-lg',
+  left: 'h-full w-full max-w-sm',
+  right: 'h-full w-full max-w-sm',
 }
 </script>
 
 <template>
   <DrawerPortal>
     <DrawerBackdrop class="fixed inset-0 z-50 bg-black/50" />
-    <DrawerViewport :class="cn('fixed inset-0 z-50 flex', VIEWPORT_CLASSES[resolvedDirection])">
+    <DrawerViewport
+      :class="cn('pointer-events-none fixed inset-0 z-50 flex', VIEWPORT_CLASSES[resolvedDirection])"
+    >
       <DrawerPopup
+        v-bind="$attrs"
         :class="
           cn(
-            'flex flex-col gap-4 border border-border bg-card p-6 text-card-foreground focus:outline-none',
+            'pointer-events-auto flex flex-col gap-4 border border-border bg-card p-6 text-card-foreground focus:outline-none',
             POPUP_CLASSES[resolvedDirection],
             props.class,
           )

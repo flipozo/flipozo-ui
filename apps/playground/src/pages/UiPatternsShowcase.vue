@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { AlertCircle, Download, Info, Loader2, Plus, Send, Settings, Trash2 } from '@lucide/vue'
+import {
+  AlertCircle,
+  ChevronDown,
+  Download,
+  Info,
+  Loader2,
+  MoreVertical,
+  Plus,
+  Send,
+  Settings,
+  Trash2,
+} from '@lucide/vue'
 import {
   Accordion,
   AccordionContent,
@@ -26,6 +37,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -36,11 +51,6 @@ import {
   PopoverContent,
   PopoverTrigger,
   Progress,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
   Skeleton,
   Tabs,
   TabsContent,
@@ -82,8 +92,38 @@ const titleMap: Record<string, string> = {
 const pageTitle = computed(() => titleMap[section.value] ?? 'User interface')
 
 const collapseOpen = ref(false)
+
+const moreActionsOpen = ref(false)
+const moreActionsOpenedByHover = ref(false)
+let moreActionsTimer: ReturnType<typeof setTimeout> | null = null
+
+function openMoreActions() {
+  if (moreActionsTimer) {
+    clearTimeout(moreActionsTimer)
+    moreActionsTimer = null
+  }
+  moreActionsOpenedByHover.value = true
+  moreActionsOpen.value = true
+}
+
+function closeMoreActions() {
+  if (moreActionsTimer) clearTimeout(moreActionsTimer)
+  moreActionsTimer = setTimeout(() => {
+    moreActionsOpen.value = false
+  }, 120)
+}
+
+onBeforeUnmount(() => {
+  if (moreActionsTimer) clearTimeout(moreActionsTimer)
+})
 const dialogOpen = ref(false)
-const sheetOpen = ref(false)
+const drawerDirections = ['right', 'left', 'top', 'bottom'] as const
+const drawerOpen = ref<Record<(typeof drawerDirections)[number], boolean>>({
+  right: false,
+  left: false,
+  top: false,
+  bottom: false,
+})
 const page = ref(1)
 const slides = [
   {
@@ -222,6 +262,131 @@ const slides = [
           </Button>
         </CardContent>
       </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Dropdown &amp; More Actions</CardTitle></CardHeader>
+        <CardContent class="flex flex-wrap items-center gap-2">
+          <DropdownMenu v-model:open="moreActionsOpen" :modal="false">
+            <DropdownMenuTrigger>
+              <Button
+                variant="outline"
+                class="hover:bg-[#f5f6f7]"
+                @mouseenter="openMoreActions"
+                @mouseleave="closeMoreActions"
+                @keydown="moreActionsOpenedByHover = false"
+              >
+                More actions
+                <ChevronDown
+                  :class="[
+                    'h-4 w-4 text-muted-foreground transition-transform duration-200',
+                    moreActionsOpen && 'rotate-180',
+                  ]"
+                  aria-hidden="true"
+                />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              :side-offset="4"
+              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
+              @mouseenter="openMoreActions"
+              @mouseleave="closeMoreActions"
+              @close-auto-focus="
+                (e: Event) => {
+                  if (moreActionsOpenedByHover) e.preventDefault()
+                }
+              "
+            >
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="
+                  () => {
+                    moreActionsOpen = false
+                    toast.info('List refreshed')
+                  }
+                "
+              >
+                Refresh list
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="
+                  () => {
+                    moreActionsOpen = false
+                    toast.info('Export queued', 'CSV is being prepared.')
+                  }
+                "
+              >
+                Export CSV
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu :modal="false">
+            <DropdownMenuTrigger>
+              <Button>
+                Actions
+                <ChevronDown class="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              :side-offset="4"
+              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
+            >
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="toast.info('Export CSV clicked')"
+              >
+                Export CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="toast.info('Print clicked')"
+              >
+                Print
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu :modal="false">
+            <DropdownMenuTrigger>
+              <Button
+                variant="outline"
+                size="icon"
+                class="hover:bg-[#f5f6f7]"
+                aria-label="More actions"
+              >
+                <MoreVertical class="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              :side-offset="4"
+              class="flex min-w-[170px] flex-col gap-0.5 rounded-lg border border-border bg-popover p-1.5"
+            >
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="toast.info('View details clicked')"
+              >
+                View details
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="toast.info('Download clicked')"
+              >
+                Download
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                class="rounded-lg px-3 py-2 text-sm font-medium data-[highlighted]:bg-[#f5f6f7]"
+                @select="toast.info('Archive clicked')"
+              >
+                Archive
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardContent>
+      </Card>
     </div>
 
     <!-- Carousel -->
@@ -356,19 +521,33 @@ const slides = [
 
     <!-- Offcanvas -->
     <Card v-else-if="section === 'offcanvas'">
-      <CardContent class="pt-6">
-        <Button variant="outline" @click="sheetOpen = true">Open Offcanvas Sheet</Button>
-        <Sheet v-model:open="sheetOpen">
-          <SheetContent>
-            <SheetHeader>
-              <SheetTitle>Offcanvas Panel</SheetTitle>
-              <SheetDescription>Slide-over drawer panel built on Sheet primitive.</SheetDescription>
-            </SheetHeader>
-            <p class="mt-4 text-sm text-foreground">
-              Place secondary filters, forms, or details here.
-            </p>
-          </SheetContent>
-        </Sheet>
+      <CardHeader>
+        <CardTitle>Offcanvas Drawer</CardTitle>
+        <CardDescription>Built with the reusable Drawer primitive (Reka UI).</CardDescription>
+      </CardHeader>
+      <CardContent class="flex flex-wrap items-center gap-2">
+        <Drawer
+          v-for="dir in drawerDirections"
+          :key="dir"
+          v-model:open="drawerOpen[dir]"
+          :direction="dir"
+        >
+          <DrawerTrigger>
+            <Button variant="outline" class="capitalize">Open {{ dir }}</Button>
+          </DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <h2 class="text-base font-semibold text-title">Offcanvas Panel</h2>
+              <p class="text-sm text-muted-foreground">
+                Slide-over panel opened from the {{ dir }}.
+              </p>
+            </DrawerHeader>
+            <p class="text-sm text-foreground">Place secondary filters, forms, or details here.</p>
+            <div class="mt-auto flex justify-end pt-4">
+              <Button variant="outline" @click="drawerOpen[dir] = false">Close</Button>
+            </div>
+          </DrawerContent>
+        </Drawer>
       </CardContent>
     </Card>
 

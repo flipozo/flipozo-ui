@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Bell, User } from '@lucide/vue'
+import { ShieldCheck, User } from '@lucide/vue'
 import {
   Button,
   FormField,
@@ -17,10 +17,13 @@ const activeSection = ref('profile')
 const sections: SettingsNavItem[] = [
   { id: 'profile', label: 'Profile', description: 'Display name and email', icon: User },
   {
-    id: 'notifications',
-    label: 'Notifications',
-    description: 'Email and security alerts',
-    icon: Bell,
+    id: 'security',
+    label: 'Security & Access',
+    icon: ShieldCheck,
+    children: [
+      { id: 'sessions', label: 'Active Sessions', description: 'Signed-in devices' },
+      { id: 'api-keys', label: 'API Keys', description: 'Manage integration tokens' },
+    ],
   },
 ]
 
@@ -30,8 +33,8 @@ const profile = ref({
   title: 'Principal Operations Lead',
 })
 
-const emailDigest = ref(true)
-const securityAlerts = ref(true)
+const autoRevokeIdle = ref(true)
+const apiKeyPrefix = ref('flz_live_••••••••••••9a2f')
 
 const saving = ref(false)
 
@@ -71,22 +74,28 @@ function saveProfile() {
         </FormSection>
       </TabsContent>
 
-      <TabsContent value="notifications" class="mt-0">
-        <FormSection title="Email Preferences" description="Control automated alerts.">
+      <TabsContent value="sessions" class="mt-0">
+        <FormSection
+          title="Active Sessions"
+          description="Control how signed-in devices stay authenticated."
+        >
           <div class="flex items-center justify-between gap-4">
             <div>
-              <p class="text-sm font-medium">Weekly Activity Digest</p>
-              <p class="text-xs text-muted-foreground">Receive a summary every Monday morning.</p>
+              <p class="text-sm font-medium">Auto-revoke idle sessions</p>
+              <p class="text-xs text-muted-foreground">Sign out inactive devices after 14 days.</p>
             </div>
-            <Switch v-model="emailDigest" aria-label="Weekly Activity Digest" />
+            <Switch v-model="autoRevokeIdle" aria-label="Auto-revoke idle sessions" />
           </div>
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium">Security Alerts</p>
-              <p class="text-xs text-muted-foreground">Notify on new sign-ins and role changes.</p>
-            </div>
-            <Switch v-model="securityAlerts" aria-label="Security Alerts" />
-          </div>
+        </FormSection>
+      </TabsContent>
+
+      <TabsContent value="api-keys" class="mt-0">
+        <FormSection title="API Keys" description="Tokens used for server-to-server integrations.">
+          <FormField label="Active Token">
+            <template #default="{ id }">
+              <Input :id="id" v-model="apiKeyPrefix" readonly />
+            </template>
+          </FormField>
         </FormSection>
       </TabsContent>
     </Tabs>

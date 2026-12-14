@@ -52,13 +52,13 @@ function onUpdate(val: DateRange) {
 
 <template>
   <DateRangePickerRoot
-    :id="id"
     :model-value="parsedRange"
     :disabled="disabled"
     :locale="locale"
     @update:model-value="onUpdate"
   >
     <DateRangePickerField
+      :id="id"
       v-slot="{ segments }"
       :class="
         cn(

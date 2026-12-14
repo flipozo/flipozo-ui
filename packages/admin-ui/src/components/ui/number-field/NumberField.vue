@@ -31,7 +31,6 @@ const emit = defineEmits<{
 
 <template>
   <NumberFieldRoot
-    :id="id"
     :model-value="modelValue"
     :min="min"
     :max="max"
@@ -53,6 +52,7 @@ const emit = defineEmits<{
       <Minus class="h-3.5 w-3.5" aria-hidden="true" />
     </NumberFieldDecrement>
     <NumberFieldInput
+      :id="id"
       class="h-full w-full min-w-0 bg-card px-2 text-center text-sm font-medium tabular-nums text-foreground focus:outline-none"
     />
     <NumberFieldIncrement

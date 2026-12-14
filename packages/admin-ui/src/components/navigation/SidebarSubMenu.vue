@@ -77,7 +77,7 @@ function isOpen(id: string): boolean {
       <template v-else>
         <span
           v-if="showActiveIndicator && isHrefActive(child.href)"
-          class="absolute -left-[13px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
+          class="absolute -left-[13.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
           aria-hidden="true"
         />
         <slot name="nav-link" :item="child" :active="isHrefActive(child.href)" :collapsed="false">

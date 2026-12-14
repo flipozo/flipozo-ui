@@ -2,12 +2,15 @@
 import { MenubarContent, MenubarPortal } from 'reka-ui'
 import { cn } from '@/lib/cn'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<{ class?: string }>()
 </script>
 
 <template>
   <MenubarPortal>
     <MenubarContent
+      v-bind="$attrs"
       :side-offset="6"
       :class="
         cn(

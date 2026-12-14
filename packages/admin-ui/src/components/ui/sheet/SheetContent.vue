@@ -3,6 +3,8 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal } from 'reka-ui
 import { X } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
+defineOptions({ inheritAttrs: false })
+
 export interface SheetContentProps {
   side?: 'right' | 'left' | 'top' | 'bottom'
   showClose?: boolean
@@ -26,6 +28,7 @@ const sideClasses: Record<NonNullable<SheetContentProps['side']>, string> = {
   <DialogPortal>
     <DialogOverlay class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px]" />
     <DialogContent
+      v-bind="$attrs"
       :class="
         cn(
           'fixed z-50 flex flex-col gap-4 border-border bg-card p-6 text-card-foreground focus:outline-none',

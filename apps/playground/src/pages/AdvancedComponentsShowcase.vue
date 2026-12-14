@@ -19,6 +19,8 @@ import {
   CardTitle,
   PageHeader,
   Rating,
+  ThumbRating,
+  type ThumbRatingValue,
   ScrollArea,
   Separator,
   SortableList,
@@ -41,7 +43,7 @@ const titleMap: Record<string, string> = {
   'drag-and-drop': 'Drag & Drop',
   'media-player': 'Media Player',
   'perfect-scrollbar': 'Perfect Scrollbar',
-  'star-ratings': 'Star Ratings',
+  ratings: 'Ratings',
   sweetalert2: 'SweetAlert2',
   'text-divider': 'Text Divider',
   'timeline-basic': 'Timeline — Basic',
@@ -55,7 +57,9 @@ const pageTitle = computed(() => titleMap[section.value] ?? 'Extended UI')
 
 const blocked = ref(false)
 const alertOpen = ref(false)
-const rating = ref(4)
+const outlineRating = ref(4)
+const filledRating = ref(4)
+const thumbRating = ref<ThumbRatingValue>(null)
 const sortableItems = ref([
   { id: '1', label: 'Prioritize Q4 roadmap' },
   { id: '2', label: 'Audit billing webhooks' },
@@ -162,13 +166,29 @@ const events = [
       </CardContent>
     </Card>
 
-    <!-- Star Ratings -->
-    <Card v-else-if="section === 'star-ratings'">
-      <CardContent class="flex items-center gap-4 pt-6">
-        <Rating v-model="rating" />
-        <span class="text-sm text-muted-foreground">{{ rating }} / 5</span>
-      </CardContent>
-    </Card>
+    <!-- Ratings -->
+    <div v-else-if="section === 'ratings'" class="grid gap-4 md:grid-cols-2">
+      <Card>
+        <CardHeader class="text-center"><CardTitle>Outline Empty State</CardTitle></CardHeader>
+        <CardContent class="flex items-center justify-center gap-3">
+          <Rating v-model="outlineRating" empty-style="outline" />
+          <span class="text-sm text-muted-foreground">{{ outlineRating }}/5</span>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader class="text-center"><CardTitle>Filled Empty State</CardTitle></CardHeader>
+        <CardContent class="flex items-center justify-center gap-3">
+          <Rating v-model="filledRating" empty-style="filled" />
+          <span class="text-sm text-muted-foreground">{{ filledRating }}/5</span>
+        </CardContent>
+      </Card>
+      <Card class="md:col-span-2">
+        <CardHeader><CardTitle>Rate with thumb buttons.</CardTitle></CardHeader>
+        <CardContent class="flex items-center justify-center py-8">
+          <ThumbRating v-model="thumbRating" />
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- SweetAlert2 -->
     <Card v-else-if="section === 'sweetalert2'">

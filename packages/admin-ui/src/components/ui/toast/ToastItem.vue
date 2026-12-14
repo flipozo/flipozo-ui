@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { ToastClose, ToastDescription, ToastRoot, ToastTitle } from 'reka-ui'
 import { AlertTriangle, Check, Info, X } from '@lucide/vue'
 import type { ToastMessage } from '@/types/config'
 import { cn } from '@/lib/cn'
@@ -24,19 +25,25 @@ const iconBgClasses: Record<ToastMessage['variant'], string> = {
 </script>
 
 <template>
-  <div
-    :role="isError ? 'alert' : 'status'"
-    :aria-live="isError ? 'assertive' : 'polite'"
+  <ToastRoot
+    :open="true"
+    :duration="toast.duration > 0 ? toast.duration : Infinity"
+    :type="isError ? 'foreground' : 'background'"
     :class="
       cn(
-        'pointer-events-auto relative flex w-full items-start gap-3 rounded-lg bg-card px-4 py-3.5 shadow-[0_0_20px_#1c273214]',
+        'pointer-events-auto relative flex w-full items-center gap-3 rounded-lg bg-card px-4 py-3.5 shadow-[0_0_20px_#1c273214]',
       )
+    "
+    @update:open="
+      (open) => {
+        if (!open) emit('dismiss', toast.id)
+      }
     "
   >
     <span
       :class="
         cn(
-          'flex h-6 w-6 shrink-0 items-center justify-center rounded-full',
+          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
           iconBgClasses[toast.variant],
         )
       "
@@ -49,19 +56,20 @@ const iconBgClasses: Record<ToastMessage['variant'], string> = {
     </span>
 
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-semibold leading-snug text-title">{{ toast.title }}</p>
-      <p v-if="toast.description" class="mt-0.5 text-sm leading-snug text-muted-foreground">
+      <ToastTitle class="text-sm font-semibold leading-snug text-title">{{ toast.title }}</ToastTitle>
+      <ToastDescription
+        v-if="toast.description"
+        class="mt-0.5 text-sm leading-snug text-muted-foreground"
+      >
         {{ toast.description }}
-      </p>
+      </ToastDescription>
     </div>
 
-    <button
-      type="button"
+    <ToastClose
       aria-label="Dismiss notification"
       class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-      @click="emit('dismiss', toast.id)"
     >
       <X class="h-4 w-4" aria-hidden="true" />
-    </button>
-  </div>
+    </ToastClose>
+  </ToastRoot>
 </template>

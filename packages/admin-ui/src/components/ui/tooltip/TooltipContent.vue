@@ -2,6 +2,8 @@
 import { TooltipArrow, TooltipContent, TooltipPortal } from 'reka-ui'
 import { cn } from '@/lib/cn'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(
   defineProps<{
     side?: 'top' | 'right' | 'bottom' | 'left'
@@ -20,6 +22,7 @@ const props = withDefaults(
 <template>
   <TooltipPortal>
     <TooltipContent
+      v-bind="$attrs"
       :side="side"
       :side-offset="sideOffset"
       :class="

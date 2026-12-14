@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Upload } from '@lucide/vue'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
   Autocomplete,
-  Avatar,
-  Badge,
   Button,
   Card,
   CardContent,
@@ -22,12 +19,6 @@ import {
   ColorSwatchPicker,
   Combobox,
   DatePicker,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
   Editable,
   EmptyState,
   ErrorState,
@@ -56,7 +47,6 @@ import {
   Separator,
   Slider,
   SortableList,
-  StatusBadge,
   Stepper,
   Switch,
   TagGroup,
@@ -172,53 +162,6 @@ const recentActivities: RecentActivityItem[] = [
     <PageHeader title="Component Catalog" />
 
     <div class="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader><CardTitle>Buttons &amp; Badges</CardTitle></CardHeader>
-        <CardContent class="space-y-4">
-          <div class="flex flex-wrap gap-2">
-            <Button shortcut="⌘S">Save</Button>
-            <Button>Primary</Button>
-            <Button variant="secondary">Secondary</Button>
-            <Button variant="outline">Outline</Button>
-            <Button variant="dashed">
-              <Upload aria-hidden="true" />
-              Add Media
-            </Button>
-            <Button variant="ghost">Ghost</Button>
-            <Button variant="destructive">Destructive</Button>
-            <Button variant="link">Link</Button>
-            <Button loading>Loading</Button>
-            <Button disabled>Disabled</Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger>
-                <Button variant="outline">Dropdown Menu</Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem @select="toast.info('Edit clicked')">Edit item</DropdownMenuItem>
-                <DropdownMenuItem @select="toast.info('Duplicate clicked')"
-                  >Duplicate</DropdownMenuItem
-                >
-                <DropdownMenuSeparator />
-                <DropdownMenuItem destructive @select="toast.error('Delete clicked')">
-                  Delete
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <Badge>Default</Badge>
-            <Badge variant="success">Success</Badge>
-            <Badge variant="warning">Warning</Badge>
-            <Badge variant="info">Info</Badge>
-            <Badge variant="destructive">Error</Badge>
-            <StatusBadge status="in_progress" />
-            <Avatar name="Elena Vance" />
-          </div>
-        </CardContent>
-      </Card>
-
       <Card>
         <CardHeader><CardTitle>Toasts &amp; Feedback</CardTitle></CardHeader>
         <CardContent class="flex flex-wrap gap-2">

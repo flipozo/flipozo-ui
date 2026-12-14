@@ -5,7 +5,6 @@ import {
   FileText,
   IdCard,
   LayoutDashboard,
-  LayoutGrid,
   LayoutTemplate,
   Newspaper,
   Package,
@@ -159,14 +158,6 @@ export const adminConfig: AdminUiConfig = {
         { id: 'ui-toasts', label: 'Toasts', href: '/ui/toasts' },
         { id: 'ui-tooltips-popovers', label: 'Tooltips & Popovers', href: '/ui/tooltips-popovers' },
         { id: 'ui-typography', label: 'Typography', href: '/ui/typography' },
-      ],
-    },
-    {
-      id: 'extended-ui',
-      label: 'Extended UI',
-      icon: LayoutGrid,
-      section: 'Design System',
-      children: [
         { id: 'ext-avatar', label: 'Avatar', href: '/extended-ui/avatar' },
         { id: 'ext-block-ui', label: 'BlockUI', href: '/extended-ui/block-ui' },
         { id: 'ext-drag-drop', label: 'Drag & Drop', href: '/extended-ui/drag-and-drop' },
@@ -176,7 +167,7 @@ export const adminConfig: AdminUiConfig = {
           label: 'Perfect Scrollbar',
           href: '/extended-ui/perfect-scrollbar',
         },
-        { id: 'ext-star-ratings', label: 'Star Ratings', href: '/extended-ui/star-ratings' },
+        { id: 'ext-ratings', label: 'Ratings', href: '/extended-ui/ratings' },
         { id: 'ext-sweetalert2', label: 'SweetAlert2', href: '/extended-ui/sweetalert2' },
         { id: 'ext-text-divider', label: 'Text Divider', href: '/extended-ui/text-divider' },
         {

@@ -50,13 +50,13 @@ function onUpdate(val: DateValue | undefined) {
 
 <template>
   <DatePickerRoot
-    :id="id"
     :model-value="parsedValue"
     :disabled="disabled"
     :locale="locale"
     @update:model-value="onUpdate"
   >
     <DatePickerField
+      :id="id"
       v-slot="{ segments }"
       :class="
         cn(

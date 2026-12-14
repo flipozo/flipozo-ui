@@ -2,6 +2,8 @@
 import { PopoverContent, PopoverPortal } from 'reka-ui'
 import { cn } from '@/lib/cn'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(
   defineProps<{
     align?: 'start' | 'center' | 'end'
@@ -18,6 +20,7 @@ const props = withDefaults(
 <template>
   <PopoverPortal>
     <PopoverContent
+      v-bind="$attrs"
       :align="align"
       :side-offset="sideOffset"
       :class="

@@ -2,7 +2,31 @@
 
 ## Unreleased
 
+- **Reka UI Audit & Toast Migration**:
+  - Migrated `Toaster.vue` and `ToastItem.vue` to Reka UI `ToastProvider`, `ToastViewport`, `ToastRoot`, `ToastTitle`, `ToastDescription`, and `ToastClose` primitives; updated toast icon container to `20px` (`h-5 w-5`) and vertically centered toast layout (`items-center`).
+  - Added `inheritAttrs: false` and `v-bind="$attrs"` on inner content elements for Portal-wrapped overlay/menu components (`DialogContent`, `AlertDialogContent`, `SheetContent`, `DrawerContent`, `PopoverContent`, `HoverCardContent`, `TooltipContent`, `ContextMenuContent`, `MenubarContent`).
+  - Moved `:id="id"` to the actual input/field elements in `NumberField.vue`, `DatePicker.vue`, and `DateRangePicker.vue` for `<Label for="...">` association, and updated `Rating.vue` to use `data-[disabled]:*` classes.
+
+- **Drawer**:
+  - Removed rounded corners from `DrawerPopup` in `DrawerContent.vue`.
+  - Fixed page clicks being blocked while closed by adding `pointer-events-none` to the always-mounted `DrawerViewport` and `pointer-events-auto` to `DrawerPopup` in `DrawerContent.vue`.
+  - Mapped `direction` (`'bottom' | 'top' | 'left' | 'right'`) to Reka UI 3's `swipeDirection` (`'down' | 'up' | 'left' | 'right'`) and forwarded `modal` on `DrawerRoot`.
+- **Rating**:
+  - Added reusable `ThumbRating` component (`Was this page helpful?` with `Yes` / `No` thumb buttons, toggleable `v-model`, semantic active states, exported from `@flipozo/admin-ui`).
+  - Updated active star color to `#f5b849` (`rgb(245, 184, 73)`).
+  - Kept a single standard star size (`h-4 w-4`), removed `p-0.5` from `RatingItem`, centered `RatingItem` / `RatingItemIndicator` alignment, added `cursor-pointer` to `RatingItemIndicator` (with `cursor-not-allowed` / `cursor-default` for disabled/readonly), and added reusable `emptyStyle?: 'outline' | 'filled'` prop (`outline` hollow star default, `filled` solid light-grey star).
+  - Renamed **Star Ratings** → **Ratings** and changed its route from `/extended-ui/star-ratings` to `/extended-ui/ratings` in `admin.ts` and `AdvancedComponentsShowcase.vue`, displaying **Outline Empty State**, **Filled Empty State** (independent state, compact `4/5` inline count), and **Rate with thumb buttons.** cards.
+
+- **SidebarSubMenu**:
+  - Restored the `20px × 2px` rounded active pill indicator (`h-5 w-[2px] rounded-full bg-sidebar-primary`) centered on the `1px` submenu border line at `-left-[13.5px]`.
+- **SettingsLayout**:
+  - Added optional `children?: SettingsNavItem[]` support to `SettingsLayout` for expandable dropdown groups in both desktop and mobile sidebars (matching `AppSidebar` with `ChevronRight` rotating `90°` when expanded, no chevron on regular active items, and the same `h-5 w-[2px]` rounded active pill centered at `-left-[13.5px]`).
+  - Simplified `apps/playground/src/pages/Settings.vue` to 1 normal item (**Profile**) and 1 working dropdown (**Security & Access** → **Active Sessions**, **API Keys**).
 - **Playground**:
+  - Rebuilt the **Offcanvas** showcase (`/ui/offcanvas`) in `UiPatternsShowcase.vue` using the reusable `@flipozo/admin-ui` `Drawer` component with `right`, `left`, `top`, and `bottom` direction demos.
+  - Merged the **Extended UI** sidebar dropdown items into **User interface** in `apps/playground/src/config/admin.ts` (all `/extended-ui/*` routes preserved; removed unused `LayoutGrid` import).
+  - Removed the button variants showcase row and **Badges & Avatar** card (and unused imports) from `ComponentShowcase.vue`.
+  - Added a **Dropdown & More Actions** card to the **Buttons** section in `UiPatternsShowcase.vue` matching the `Products.vue` `More actions` dropdown (hover-open, rotating chevron, `rounded-lg` menu with `p-1.5` and `data-[highlighted]:bg-[#f5f6f7]` items).
   - Added **Pages** dropdown (`All Pages`, `Add Page`) and **Posts** dropdown (`All Posts`, `Add Post`, `Categories`, `Tags`) under the `Content` section in `apps/playground/src/config/admin.ts`, along with routes and pages (`PagesList.vue`, `PageForm.vue`, `PostsList.vue`, `PostForm.vue`, `TaxonomyManager.vue`).
 - **Commerce Views**:
   - Extracted reusable, data-driven `CreateOrderView`, `OrderDetailsView`, and `CouponFormView` (plus shared TypeScript types) into `packages/admin-ui/src/components/commerce/` and exported them from `@flipozo/admin-ui`.

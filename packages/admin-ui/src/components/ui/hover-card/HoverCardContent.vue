@@ -2,6 +2,8 @@
 import { HoverCardContent, HoverCardPortal } from 'reka-ui'
 import { cn } from '@/lib/cn'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(
   defineProps<{
     align?: 'start' | 'center' | 'end'
@@ -18,6 +20,7 @@ const props = withDefaults(
 <template>
   <HoverCardPortal>
     <HoverCardContent
+      v-bind="$attrs"
       :align="align"
       :side-offset="sideOffset"
       :class="
