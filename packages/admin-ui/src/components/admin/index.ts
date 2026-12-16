@@ -24,3 +24,11 @@ export type { ColumnVisibilityOption } from './DataTableToolbar.vue'
 export type { GettingStartedItem } from './GettingStarted.vue'
 export type { RecentActivityItem, RecentActivityFilter } from './RecentActivities.vue'
 export { default as EntityCell } from './EntityCell.vue'
+export { default as ScriptInstallerView } from './ScriptInstallerView.vue'
+export { default as MediaLibraryView } from './MediaLibraryView.vue'
+export type {
+  InstallerConfig,
+  InstallerRequirement,
+  InstallerTask,
+} from './ScriptInstallerView.vue'
+export type { MediaAsset, MediaKind } from './MediaLibraryView.vue'

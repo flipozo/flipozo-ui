@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { File as FileIcon, UploadCloud, X } from '@lucide/vue'
+import { onBeforeUnmount, ref } from 'vue'
+import { File as FileIcon, RotateCw, UploadCloud, X } from '@lucide/vue'
 import { formatFileSize } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
 
@@ -8,6 +8,8 @@ export interface UploadedFileItem {
   id: string
   file: File
   progress?: number
+  status?: 'uploading' | 'error' | 'done'
+  previewUrl?: string
 }
 
 const props = withDefaults(
@@ -31,7 +33,26 @@ const emit = defineEmits<{
   'update:modelValue': [files: UploadedFileItem[]]
   files: [files: File[]]
   error: [message: string]
+  retry: [id: string]
+  cancel: [id: string]
 }>()
+
+const createdObjectUrls = new Set<string>()
+
+onBeforeUnmount(() => {
+  for (const url of createdObjectUrls) {
+    URL.revokeObjectURL(url)
+  }
+  createdObjectUrls.clear()
+})
+
+function buildPreviewUrl(file: File): string | undefined {
+  if (!file.type.startsWith('image/')) return undefined
+  if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return undefined
+  const url = URL.createObjectURL(file)
+  createdObjectUrls.add(url)
+  return url
+}
 
 const dragging = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -80,6 +101,8 @@ function handleFiles(fileList: FileList | null) {
     id: `${file.name}-${file.size}-${Date.now()}-${idx}`,
     file,
     progress: 100,
+    status: 'done',
+    previewUrl: buildPreviewUrl(file),
   }))
 
   const next = props.multiple ? [...props.modelValue, ...mapped] : mapped
@@ -94,6 +117,14 @@ function onDrop(event: DragEvent) {
 
 function removeFile(id: string) {
   if (props.disabled) return
+  const target = props.modelValue.find((item) => item.id === id)
+  if (target?.previewUrl && createdObjectUrls.has(target.previewUrl)) {
+    URL.revokeObjectURL(target.previewUrl)
+    createdObjectUrls.delete(target.previewUrl)
+  }
+  if (target?.status === 'uploading') {
+    emit('cancel', id)
+  }
   const next = props.modelValue.filter((item) => item.id !== id)
   emit('update:modelValue', next)
 }
@@ -147,12 +178,26 @@ function removeFile(id: string) {
         class="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-3 py-2 text-sm"
       >
         <div class="flex min-w-0 flex-1 items-center gap-2.5">
-          <FileIcon class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <img
+            v-if="item.previewUrl"
+            :src="item.previewUrl"
+            :alt="item.file.name"
+            class="h-9 w-9 shrink-0 rounded object-cover border border-border"
+          />
+          <FileIcon v-else class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium text-foreground">{{ item.file.name }}</p>
-            <p class="text-xs text-muted-foreground">{{ formatFileSize(item.file.size) }}</p>
+            <p class="text-xs text-muted-foreground">
+              {{ formatFileSize(item.file.size) }}
+              <span v-if="item.status === 'error'" class="ml-1.5 font-medium text-destructive">
+                · Upload failed
+              </span>
+              <span v-else-if="item.status === 'uploading'" class="ml-1.5">
+                · Uploading…
+              </span>
+            </p>
             <div
-              v-if="item.progress !== undefined && item.progress < 100"
+              v-if="item.progress !== undefined && item.progress < 100 && item.status !== 'error'"
               class="mt-1 h-1 w-full overflow-hidden rounded-full bg-secondary"
             >
               <div
@@ -162,15 +207,30 @@ function removeFile(id: string) {
             </div>
           </div>
         </div>
-        <button
-          type="button"
-          :disabled="disabled"
-          :aria-label="`Remove ${item.file.name}`"
-          class="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
-          @click="removeFile(item.id)"
-        >
-          <X class="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div class="flex items-center gap-1">
+          <button
+            v-if="item.status === 'error'"
+            type="button"
+            :disabled="disabled"
+            :aria-label="`Retry ${item.file.name}`"
+            class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
+            @click="emit('retry', item.id)"
+          >
+            <RotateCw class="h-3.5 w-3.5" aria-hidden="true" />
+            Retry
+          </button>
+          <button
+            type="button"
+            :disabled="disabled"
+            :aria-label="
+              item.status === 'uploading' ? `Cancel ${item.file.name}` : `Remove ${item.file.name}`
+            "
+            class="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+            @click="removeFile(item.id)"
+          >
+            <X class="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </li>
     </ul>
   </div>

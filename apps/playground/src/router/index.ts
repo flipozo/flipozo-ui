@@ -150,6 +150,18 @@ export const router = createRouter({
       meta: { title: 'Charts' },
     },
     {
+      path: '/communication',
+      name: 'communication',
+      component: () => import('@/pages/CommunicationShowcase.vue'),
+      meta: { title: 'Communication' },
+    },
+    {
+      path: '/workflows',
+      name: 'workflows',
+      component: () => import('@/pages/WorkflowsShowcase.vue'),
+      meta: { title: 'Workflows' },
+    },
+    {
       path: '/theme',
       name: 'theme',
       component: () => import('@/pages/ThemeCustomizer.vue'),

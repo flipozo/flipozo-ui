@@ -1,0 +1,215 @@
+import { describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import {
+  Alert,
+  BarChart,
+  Combobox,
+  ConditionBuilder,
+  Container,
+  ConversationList,
+  CopyButton,
+  FileUpload,
+  FunnelChart,
+  Grid,
+  LineChart,
+  MessageBubble,
+  MessageComposer,
+  SparklineChart,
+  Stack,
+  Textarea,
+  VariablePicker,
+  ZoomControls,
+  type UploadedFileItem,
+} from '../src'
+
+describe('Audit enhancements & new components', () => {
+  it('LineChart and BarChart expose sr-only data tables outside role="img"', () => {
+    const data = [
+      { label: 'Jan', value: 120 },
+      { label: 'Feb', value: 240 },
+      { label: 'Mar', value: 360 },
+    ]
+
+    const line = mount(LineChart, { props: { title: 'Revenue', data } })
+    const lineTable = line.find('table.sr-only')
+    expect(lineTable.exists()).toBe(true)
+    expect(lineTable.element.closest('[role="img"]')).toBeNull()
+    expect(lineTable.text()).toContain('Jan')
+    expect(lineTable.text()).toContain('120')
+    expect(lineTable.text()).toContain('Feb')
+    expect(lineTable.text()).toContain('240')
+    expect(lineTable.text()).toContain('Mar')
+    expect(lineTable.text()).toContain('360')
+
+    const bar = mount(BarChart, { props: { title: 'Signups', data } })
+    const barTable = bar.find('table.sr-only')
+    expect(barTable.exists()).toBe(true)
+    expect(barTable.element.closest('[role="img"]')).toBeNull()
+  })
+
+  it('Alert renders status/alert roles, icon, text, and keyboard-accessible dismiss', async () => {
+    const warning = mount(Alert, {
+      props: { variant: 'warning', title: 'Quota low', dismissible: true },
+    })
+    expect(warning.attributes('role')).toBe('status')
+    expect(warning.text()).toContain('Quota low')
+    expect(warning.find('svg').exists()).toBe(true)
+
+    const dismissBtn = warning.find('button[aria-label="Dismiss"]')
+    expect(dismissBtn.exists()).toBe(true)
+    await dismissBtn.trigger('click')
+    expect(warning.emitted('dismiss')).toHaveLength(1)
+    expect(warning.find('[role="status"]').exists()).toBe(false)
+
+    const destructive = mount(Alert, {
+      props: { variant: 'destructive', title: 'Sync failed' },
+    })
+    expect(destructive.attributes('role')).toBe('alert')
+  })
+
+  it('Combobox supports multiple selection via keyboard and Backspace chip removal', async () => {
+    const wrapper = mount(Combobox, {
+      props: {
+        multiple: true,
+        modelValue: [],
+        options: [
+          { value: 'opt1', label: 'Option 1' },
+          { value: 'opt2', label: 'Option 2' },
+          { value: 'opt3', label: 'Option 3' },
+        ],
+      },
+      attachTo: document.body,
+    })
+
+    const input = wrapper.find('input')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+
+    const firstEmit = wrapper.emitted('update:modelValue')?.[0]?.[0] as string[] | undefined
+    expect(firstEmit).toEqual(['opt1'])
+
+    await wrapper.setProps({ modelValue: ['opt1'] })
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+
+    const secondEmit = wrapper.emitted('update:modelValue')?.[1]?.[0] as string[] | undefined
+    expect(secondEmit).toEqual(['opt1', 'opt2'])
+
+    await wrapper.setProps({ modelValue: ['opt1', 'opt2'] })
+    await input.trigger('keydown', { key: 'Backspace' })
+
+    const afterBackspace = wrapper.emitted('update:modelValue')?.[2]?.[0] as string[] | undefined
+    expect(afterBackspace).toEqual(['opt1'])
+
+    wrapper.unmount()
+  })
+
+  it('FileUpload emits retry for error items and renders image thumbnail previews', async () => {
+    const file = new File(['hello'], 'photo.png', { type: 'image/png' })
+    const items: UploadedFileItem[] = [
+      {
+        id: 'file-1',
+        file,
+        status: 'error',
+        previewUrl: 'blob:mock-preview',
+      },
+    ]
+
+    const wrapper = mount(FileUpload, {
+      props: { modelValue: items },
+    })
+
+    const img = wrapper.find('img')
+    expect(img.exists()).toBe(true)
+    expect(img.attributes('src')).toBe('blob:mock-preview')
+
+    const retryBtn = wrapper.find('button[aria-label="Retry photo.png"]')
+    expect(retryBtn.exists()).toBe(true)
+    await retryBtn.trigger('click')
+    expect(wrapper.emitted('retry')?.[0]).toEqual(['file-1'])
+  })
+
+  it('CopyButton, Textarea counter, layout primitives, charts, communication, and workflow components render cleanly', async () => {
+    const copy = mount(CopyButton, { props: { value: 'abc-123', label: 'Copy' } })
+    await copy.find('button').trigger('click')
+    expect(copy.emitted('copy')?.[0]).toEqual(['abc-123'])
+
+    const ta = mount(Textarea, { props: { modelValue: 'hello', maxlength: 20, showCount: true } })
+    expect(ta.text()).toContain('5 / 20')
+
+    const container = mount(Container, { props: { size: 'md' }, slots: { default: 'Box' } })
+    expect(container.classes()).toContain('max-w-4xl')
+
+    const grid = mount(Grid, { props: { cols: 2 }, slots: { default: 'Cell' } })
+    expect(grid.classes()).toContain('sm:grid-cols-2')
+
+    const stack = mount(Stack, { props: { direction: 'horizontal' }, slots: { default: 'Row' } })
+    expect(stack.classes()).toContain('flex-row')
+
+    const funnel = mount(FunnelChart, {
+      props: {
+        title: 'Funnel',
+        data: [
+          { label: 'Visits', value: 1000 },
+          { label: 'Signups', value: 250 },
+        ],
+      },
+    })
+    expect(funnel.text()).toContain('Visits')
+    expect(funnel.text()).toContain('25%')
+
+    const spark = mount(SparklineChart, { props: { data: [10, 20, 15], label: 'Weekly' } })
+    expect(spark.find('.sr-only').text()).toContain('Weekly: 10, 20, 15')
+
+    const conv = mount(ConversationList, {
+      props: {
+        items: [
+          { id: 'c1', name: 'Alice', lastMessage: 'Hi', timestamp: '10:00', unreadCount: 2 },
+        ],
+      },
+    })
+    await conv.find('li button').trigger('click')
+    expect(conv.emitted('update:modelValue')?.[0]).toEqual(['c1'])
+
+    const bubble = mount(MessageBubble, {
+      props: {
+        sender: 'Alice',
+        content: 'Hello',
+        timestamp: '10:01',
+        direction: 'outgoing',
+        status: 'read',
+      },
+    })
+    expect(bubble.find('[aria-label="Read"]').exists()).toBe(true)
+
+    const composer = mount(MessageComposer)
+    await composer.find('textarea').setValue('Ship it')
+    await composer.find('textarea').trigger('keydown', { key: 'Enter' })
+    expect(composer.emitted('send')?.[0]?.[0]).toMatchObject({ text: 'Ship it' })
+
+    const cond = mount(ConditionBuilder, {
+      props: {
+        modelValue: { logic: 'and', rules: [] },
+        fields: [{ value: 'status', label: 'Status' }],
+      },
+    })
+    await cond
+      .findAll('button')
+      .find((b) => b.text().includes('Add Rule'))!
+      .trigger('click')
+    expect(cond.emitted('update:modelValue')?.[0]?.[0]).toMatchObject({
+      logic: 'and',
+      rules: [{ field: 'status', operator: 'equals', value: '' }],
+    })
+
+    const varPicker = mount(VariablePicker, {
+      props: { variables: [{ key: 'user.name', label: 'User Name' }] },
+    })
+    expect(varPicker.text()).toContain('Insert variable')
+
+    const zoom = mount(ZoomControls, { props: { modelValue: 100 } })
+    await zoom.find('button[aria-label="Zoom in"]').trigger('click')
+    expect(zoom.emitted('update:modelValue')?.[0]).toEqual([110])
+    vi.restoreAllMocks()
+  })
+})

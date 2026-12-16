@@ -18,6 +18,8 @@ import {
   ColorField,
   ColorSwatchPicker,
   Combobox,
+  Container,
+  CopyButton,
   DatePicker,
   Editable,
   EmptyState,
@@ -25,6 +27,7 @@ import {
   FileUpload,
   FormField,
   GettingStarted,
+  Grid,
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
@@ -47,6 +50,7 @@ import {
   Separator,
   Slider,
   SortableList,
+  Stack,
   Stepper,
   Switch,
   TagGroup,
@@ -74,6 +78,7 @@ const radioVal = ref('standard')
 const sliderVal = ref([40])
 const selectVal = ref('admin')
 const comboVal = ref('vue')
+const multiComboVal = ref<string[]>(['vue'])
 const autoVal = ref('')
 const dateVal = ref('2026-12-08')
 const numVal = ref(5)
@@ -160,6 +165,34 @@ const recentActivities: RecentActivityItem[] = [
 <template>
   <div class="space-y-6">
     <PageHeader title="Component Catalog" />
+
+    <Card>
+      <CardHeader>
+        <CardTitle>Layout Primitives (Container, Grid, Stack)</CardTitle>
+      </CardHeader>
+      <CardContent class="space-y-4">
+        <Container size="lg" class="rounded-lg border border-dashed border-border bg-muted/20 py-3">
+          <p class="mb-2 text-xs font-medium text-muted-foreground">Container (size="lg")</p>
+          <Grid :cols="3" gap="sm">
+            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+              Grid Col 1
+            </div>
+            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+              Grid Col 2
+            </div>
+            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+              Grid Col 3
+            </div>
+          </Grid>
+        </Container>
+
+        <Stack direction="horizontal" gap="sm" wrap class="rounded-lg border border-border p-3">
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 1</span>
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 2</span>
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 3</span>
+        </Stack>
+      </CardContent>
+    </Card>
 
     <div class="grid gap-6 lg:grid-cols-2">
       <Card>
@@ -385,6 +418,37 @@ const recentActivities: RecentActivityItem[] = [
       <CardHeader><CardTitle>Draggable List</CardTitle></CardHeader>
       <CardContent>
         <SortableList v-model="sortableItems" />
+      </CardContent>
+    </Card>
+
+    <Card>
+      <CardHeader><CardTitle>Layout Primitives, Copy Action, Character Counter &amp; Multi-Select</CardTitle></CardHeader>
+      <CardContent class="space-y-4">
+        <Container size="full" class="rounded-lg border border-dashed border-border py-3">
+          <Grid :cols="2" gap="md">
+            <Stack gap="sm">
+              <div class="flex items-center gap-2">
+                <Input model-value="sk_live_demo_9942a" readonly />
+                <CopyButton value="sk_live_demo_9942a" label="Copy" />
+              </div>
+              <FormField label="Multi-Select Combobox">
+                <Combobox
+                  v-model="multiComboVal"
+                  multiple
+                  placeholder="Select frameworks..."
+                  :options="[
+                    { value: 'vue', label: 'Vue 3' },
+                    { value: 'ts', label: 'TypeScript' },
+                    { value: 'tailwind', label: 'Tailwind CSS' },
+                  ]"
+                />
+              </FormField>
+            </Stack>
+            <FormField label="Notes with Character Counter">
+              <Textarea v-model="notesVal" :maxlength="120" show-count placeholder="Write notes..." />
+            </FormField>
+          </Grid>
+        </Container>
       </CardContent>
     </Card>
 

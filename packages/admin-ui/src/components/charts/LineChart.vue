@@ -71,32 +71,34 @@ function tooltipTemplate(d: ChartDatum): string {
         No chart data available.
       </div>
 
-      <div v-else class="relative" role="img" :aria-label="title || 'Line chart'">
-        <VisXYContainer :data="data" :height="height">
-          <VisArea
-            :x="x"
-            :y="y"
-            :curve-type="CurveType.MonotoneX"
-            color="var(--vis-color0)"
-            :opacity="0.12"
-          />
-          <VisLine
-            :x="x"
-            :y="y"
-            :curve-type="CurveType.MonotoneX"
-            color="var(--vis-color0)"
-            :line-width="2"
-          />
-          <VisAxis
-            type="x"
-            :tick-format="tickFormatX"
-            :grid-line="false"
-            :num-ticks="data.length"
-          />
-          <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
-          <VisCrosshair :template="tooltipTemplate" color="var(--vis-color0)" />
-          <VisTooltip />
-        </VisXYContainer>
+      <div v-else class="relative">
+        <div role="img" :aria-label="title || 'Line chart'">
+          <VisXYContainer :data="data" :height="height">
+            <VisArea
+              :x="x"
+              :y="y"
+              :curve-type="CurveType.MonotoneX"
+              color="var(--vis-color0)"
+              :opacity="0.12"
+            />
+            <VisLine
+              :x="x"
+              :y="y"
+              :curve-type="CurveType.MonotoneX"
+              color="var(--vis-color0)"
+              :line-width="2"
+            />
+            <VisAxis
+              type="x"
+              :tick-format="tickFormatX"
+              :grid-line="false"
+              :num-ticks="data.length"
+            />
+            <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
+            <VisCrosshair :template="tooltipTemplate" color="var(--vis-color0)" />
+            <VisTooltip />
+          </VisXYContainer>
+        </div>
 
         <table class="sr-only">
           <caption>

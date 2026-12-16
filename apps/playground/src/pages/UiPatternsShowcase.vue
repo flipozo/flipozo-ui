@@ -19,6 +19,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   ActionMenu,
+  Alert,
   Badge,
   Breadcrumbs,
   Button,
@@ -77,7 +78,6 @@ const titleMap: Record<string, string> = {
   carousel: 'Carousel',
   collapse: 'Collapse',
   dropdowns: 'Dropdowns',
-  footer: 'Footer',
   'list-groups': 'List Groups',
   modals: 'Modals',
   navbar: 'Navbar',
@@ -150,22 +150,27 @@ const slides = [
 
     <!-- Alerts -->
     <div v-else-if="section === 'alerts'" class="grid gap-4 md:grid-cols-2">
-      <div class="flex items-start gap-3 rounded-lg border border-border bg-card p-4 text-sm">
-        <Info class="mt-0.5 h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
-        <div>
-          <p class="font-medium text-title">Informational Notice</p>
-          <p class="text-muted-foreground">Your workspace configuration is up to date.</p>
-        </div>
-      </div>
-      <div
-        class="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
-      >
-        <AlertCircle class="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
-        <div>
-          <p class="font-medium text-destructive">Action Required</p>
-          <p class="text-foreground">Please review your pending webhook retry queue.</p>
-        </div>
-      </div>
+      <Alert
+        variant="info"
+        title="Informational Notice"
+        description="Your workspace configuration is up to date."
+      />
+      <Alert
+        variant="success"
+        title="Deployment Complete"
+        description="All background workers are healthy."
+      />
+      <Alert
+        variant="warning"
+        title="Quota Low"
+        description="You have used 90% of your monthly API quota."
+        dismissible
+      />
+      <Alert
+        variant="destructive"
+        title="Action Required"
+        description="Please review your pending webhook retry queue."
+      />
     </div>
 
     <!-- Badges -->
@@ -335,26 +340,6 @@ const slides = [
             <DropdownMenuItem @select="toast.info('Archive selected')">Archive</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </CardContent>
-    </Card>
-
-    <!-- Footer -->
-    <Card v-else-if="section === 'footer'">
-      <CardHeader>
-        <CardTitle>Footer Pattern</CardTitle>
-        <CardDescription>Compact single-row footer aligned with surface borders.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <footer
-          class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground"
-        >
-          <span>© 2026 Acme Admin</span>
-          <div class="flex gap-4">
-            <a href="#" class="hover:text-foreground">Privacy</a>
-            <a href="#" class="hover:text-foreground">Terms</a>
-            <a href="#" class="hover:text-foreground">Support</a>
-          </div>
-        </footer>
       </CardContent>
     </Card>
 

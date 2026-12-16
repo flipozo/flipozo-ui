@@ -1,4 +1,6 @@
 export { default as LineChart } from './LineChart.vue'
 export { default as BarChart } from './BarChart.vue'
 export { default as DonutChart } from './DonutChart.vue'
+export { default as FunnelChart } from './FunnelChart.vue'
+export { default as SparklineChart } from './SparklineChart.vue'
 export type { ChartDatum } from './LineChart.vue'

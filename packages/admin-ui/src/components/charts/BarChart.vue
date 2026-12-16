@@ -66,24 +66,26 @@ const tooltipTriggers = {
         No chart data available.
       </div>
 
-      <div v-else class="relative" role="img" :aria-label="title || 'Bar chart'">
-        <VisXYContainer :data="data" :height="height">
-          <VisGroupedBar
-            :x="x"
-            :y="y"
-            color="var(--vis-color0)"
-            :rounded-corners="4"
-            :bar-padding="0.2"
-          />
-          <VisAxis
-            type="x"
-            :tick-format="tickFormatX"
-            :grid-line="false"
-            :num-ticks="data.length"
-          />
-          <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
-          <VisTooltip :triggers="tooltipTriggers" />
-        </VisXYContainer>
+      <div v-else class="relative">
+        <div role="img" :aria-label="title || 'Bar chart'">
+          <VisXYContainer :data="data" :height="height">
+            <VisGroupedBar
+              :x="x"
+              :y="y"
+              color="var(--vis-color0)"
+              :rounded-corners="4"
+              :bar-padding="0.2"
+            />
+            <VisAxis
+              type="x"
+              :tick-format="tickFormatX"
+              :grid-line="false"
+              :num-ticks="data.length"
+            />
+            <VisAxis type="y" :tick-format="tickFormatY" :domain-line="false" />
+            <VisTooltip :triggers="tooltipTriggers" />
+          </VisXYContainer>
+        </div>
 
         <table class="sr-only">
           <caption>

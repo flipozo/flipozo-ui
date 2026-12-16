@@ -9,8 +9,10 @@ import {
   CardHeader,
   CardTitle,
   DonutChart,
+  FunnelChart,
   LineChart,
   PageHeader,
+  SparklineChart,
   type ChartDatum,
 } from '@flipozo/admin-ui'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
@@ -53,6 +55,15 @@ const planDistribution: ChartDatum[] = [
   { label: 'Growth', value: 128 },
   { label: 'Starter', value: 215 },
 ]
+
+const conversionFunnel: ChartDatum[] = [
+  { label: 'Visitors', value: 12400 },
+  { label: 'Signups', value: 3100 },
+  { label: 'Activated', value: 1480 },
+  { label: 'Paid', value: 420 },
+]
+
+const sparklineSeries = [24, 31, 28, 38, 35, 49, 44, 58]
 
 interface MultiSeriesPoint {
   label: string
@@ -177,6 +188,30 @@ const scatterTriggers = {
         :data="signupsSeries"
         :loading="loading"
       />
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <FunnelChart
+        title="Conversion Funnel"
+        description="Stage-by-stage drop-off with conversion rates"
+        :data="conversionFunnel"
+        :loading="loading"
+      />
+      <Card>
+        <CardHeader>
+          <CardTitle>Sparkline Trend</CardTitle>
+          <CardDescription>Compact inline trend visualization</CardDescription>
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <div class="rounded-lg border border-border p-4">
+            <div class="mb-2 flex items-baseline justify-between">
+              <span class="text-sm font-medium text-foreground">Weekly Active Teams</span>
+              <span class="text-lg font-semibold text-title tabular-nums">+18.4%</span>
+            </div>
+            <SparklineChart :data="sparklineSeries" label="Weekly active teams" :height="56" />
+          </div>
+        </CardContent>
+      </Card>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-2">
