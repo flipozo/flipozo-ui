@@ -58,20 +58,34 @@ function isOpen(id: string): boolean {
             aria-hidden="true"
           />
         </button>
-        <div v-if="isOpen(child.id)" class="mt-1 ml-3 border-l border-sidebar-border pl-3">
-          <SidebarSubMenu
-            :items="child.children"
-            :open-groups="openGroups"
-            :is-href-active="isHrefActive"
-            :is-item-active="isItemActive"
-            :show-active-indicator="showActiveIndicator"
-            @toggle="emit('toggle', $event)"
-            @navigate="(item, event) => emit('navigate', item, event)"
-          >
-            <template #nav-link="slotProps">
-              <slot name="nav-link" v-bind="slotProps" />
-            </template>
-          </SidebarSubMenu>
+        <div
+          :inert="!isOpen(child.id)"
+          :class="
+            cn(
+              'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+              isOpen(child.id)
+                ? 'grid-rows-[1fr] opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] opacity-0',
+            )
+          "
+        >
+          <div class="min-h-0 overflow-hidden">
+            <div class="mt-1 ml-3 border-l border-sidebar-border pl-3">
+              <SidebarSubMenu
+                :items="child.children"
+                :open-groups="openGroups"
+                :is-href-active="isHrefActive"
+                :is-item-active="isItemActive"
+                :show-active-indicator="showActiveIndicator"
+                @toggle="emit('toggle', $event)"
+                @navigate="(item, event) => emit('navigate', item, event)"
+              >
+                <template #nav-link="slotProps">
+                  <slot name="nav-link" v-bind="slotProps" />
+                </template>
+              </SidebarSubMenu>
+            </div>
+          </div>
         </div>
       </template>
       <template v-else>

@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { Button, DataTable, FormField, Input, StatusBadge, type DataTableColumn } from '../src'
+import {
+  AdminUiProvider,
+  AppSidebar,
+  Button,
+  DataTable,
+  FormField,
+  Input,
+  StatusBadge,
+  type AdminUiConfig,
+  type DataTableColumn,
+} from '../src'
 
 interface UserRow {
   id: string
@@ -128,5 +138,79 @@ describe('Core & Admin Components', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('AppSidebar animates collapsible groups with grid rows and opacity without unmounting', async () => {
+    const config: AdminUiConfig = {
+      appName: 'Test App',
+      storageKey: 'sidebar-anim-test',
+      navigation: [
+        {
+          id: 'users',
+          label: 'Users',
+          children: [
+            { id: 'users-list', label: 'All Users', href: '/users' },
+            {
+              id: 'users-roles',
+              label: 'Roles',
+              children: [{ id: 'roles-list', label: 'Role List', href: '/users/roles' }],
+            },
+          ],
+        },
+        {
+          id: 'settings',
+          label: 'Settings',
+          children: [{ id: 'settings-general', label: 'General', href: '/settings' }],
+        },
+      ],
+    }
+
+    const wrapper = mount(AdminUiProvider, {
+      props: { config },
+      slots: {
+        default: () => h(AppSidebar, { currentPath: '/users' }),
+      },
+    })
+
+    const buttons = wrapper.findAll('button[aria-expanded]')
+    const usersBtn = buttons.find((b) => b.text().includes('Users'))!
+    const rolesBtn = buttons.find((b) => b.text().includes('Roles'))!
+    const settingsBtn = buttons.find((b) => b.text().includes('Settings'))!
+    expect(usersBtn.attributes('aria-expanded')).toBe('true')
+    expect(rolesBtn.attributes('aria-expanded')).toBe('false')
+    expect(settingsBtn.attributes('aria-expanded')).toBe('false')
+
+    const usersDropdown = usersBtn.element.nextElementSibling as HTMLElement
+    const rolesDropdown = rolesBtn.element.nextElementSibling as HTMLElement
+    const settingsDropdown = settingsBtn.element.nextElementSibling as HTMLElement
+
+    // All dropdowns (including nested) remain mounted; active group is open, inactive are collapsed & inert
+    expect(usersDropdown.className).toContain('grid-rows-[1fr]')
+    expect(usersDropdown.className).toContain('opacity-100')
+    expect(usersDropdown.className).toContain('duration-200')
+    expect(usersDropdown.className).toContain('ease-out')
+    expect(usersDropdown.hasAttribute('inert')).toBe(false)
+
+    expect(rolesDropdown.className).toContain('grid-rows-[0fr]')
+    expect(rolesDropdown.className).toContain('opacity-0')
+    expect(rolesDropdown.hasAttribute('inert')).toBe(true)
+
+    expect(settingsDropdown.className).toContain('grid-rows-[0fr]')
+    expect(settingsDropdown.className).toContain('opacity-0')
+    expect(settingsDropdown.hasAttribute('inert')).toBe(true)
+
+    // Clicking Settings opens Settings and closes Users simultaneously
+    await settingsBtn.trigger('click')
+
+    expect(settingsBtn.attributes('aria-expanded')).toBe('true')
+    expect(usersBtn.attributes('aria-expanded')).toBe('false')
+    expect(settingsDropdown.className).toContain('grid-rows-[1fr]')
+    expect(settingsDropdown.className).toContain('opacity-100')
+    expect(settingsDropdown.hasAttribute('inert')).toBe(false)
+    expect(usersDropdown.className).toContain('grid-rows-[0fr]')
+    expect(usersDropdown.className).toContain('opacity-0')
+    expect(usersDropdown.hasAttribute('inert')).toBe(true)
+
+    wrapper.unmount()
   })
 })

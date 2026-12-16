@@ -198,6 +198,12 @@ export const router = createRouter({
       meta: { title: 'DataTable' },
     },
     {
+      path: '/installer/script',
+      name: 'installer-script',
+      component: () => import('@/pages/ScriptInstaller.vue'),
+      meta: { title: 'Script Installer' },
+    },
+    {
       path: '/billing/:variant',
       name: 'billing',
       component: () => import('@/pages/BillingShowcase.vue'),

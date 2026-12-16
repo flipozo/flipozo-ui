@@ -2,6 +2,7 @@ import {
   BarChart3,
   Component,
   CreditCard,
+  Download,
   FileText,
   IdCard,
   LayoutDashboard,
@@ -216,6 +217,13 @@ export const adminConfig: AdminUiConfig = {
         { id: 'header-builder', label: 'Header Builder', href: '/header-builder' },
         { id: 'footer-builder', label: 'Footer Builder', href: '/footer-builder' },
       ],
+    },
+    {
+      id: 'installer',
+      label: 'Installer',
+      icon: Download,
+      section: 'System',
+      children: [{ id: 'installer-script', label: 'Script Installer', href: '/installer/script' }],
     },
     {
       id: 'billing',

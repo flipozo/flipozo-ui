@@ -236,21 +236,32 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                 </button>
 
                 <div
-                  v-if="isGroupOpen(item)"
-                  class="mt-1.5 ml-4 border-l border-sidebar-border pl-3"
+                  :inert="!isGroupOpen(item)"
+                  :class="
+                    cn(
+                      'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                      isGroupOpen(item)
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'pointer-events-none grid-rows-[0fr] opacity-0',
+                    )
+                  "
                 >
-                  <SidebarSubMenu
-                    :items="item.children"
-                    :open-groups="openGroups"
-                    :is-href-active="isHrefActive"
-                    :is-item-active="isItemActive"
-                    @toggle="toggleGroup"
-                    @navigate="handleLinkClick"
-                  >
-                    <template #nav-link="slotProps">
-                      <slot name="nav-link" v-bind="slotProps" />
-                    </template>
-                  </SidebarSubMenu>
+                  <div class="min-h-0 overflow-hidden">
+                    <div class="mt-1.5 ml-4 border-l border-sidebar-border pl-3">
+                      <SidebarSubMenu
+                        :items="item.children"
+                        :open-groups="openGroups"
+                        :is-href-active="isHrefActive"
+                        :is-item-active="isItemActive"
+                        @toggle="toggleGroup"
+                        @navigate="handleLinkClick"
+                      >
+                        <template #nav-link="slotProps">
+                          <slot name="nav-link" v-bind="slotProps" />
+                        </template>
+                      </SidebarSubMenu>
+                    </div>
+                  </div>
                 </div>
               </div>
             </template>
@@ -399,22 +410,33 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   />
                 </button>
                 <div
-                  v-if="isGroupOpen(item)"
-                  class="mt-1.5 ml-4 border-l border-sidebar-border pl-3"
+                  :inert="!isGroupOpen(item)"
+                  :class="
+                    cn(
+                      'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
+                      isGroupOpen(item)
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'pointer-events-none grid-rows-[0fr] opacity-0',
+                    )
+                  "
                 >
-                  <SidebarSubMenu
-                    :items="item.children"
-                    :open-groups="openGroups"
-                    :is-href-active="isHrefActive"
-                    :is-item-active="isItemActive"
-                    :show-active-indicator="false"
-                    @toggle="toggleGroup"
-                    @navigate="handleLinkClick"
-                  >
-                    <template #nav-link="slotProps">
-                      <slot name="nav-link" v-bind="slotProps" />
-                    </template>
-                  </SidebarSubMenu>
+                  <div class="min-h-0 overflow-hidden">
+                    <div class="mt-1.5 ml-4 border-l border-sidebar-border pl-3">
+                      <SidebarSubMenu
+                        :items="item.children"
+                        :open-groups="openGroups"
+                        :is-href-active="isHrefActive"
+                        :is-item-active="isItemActive"
+                        :show-active-indicator="false"
+                        @toggle="toggleGroup"
+                        @navigate="handleLinkClick"
+                      >
+                        <template #nav-link="slotProps">
+                          <slot name="nav-link" v-bind="slotProps" />
+                        </template>
+                      </SidebarSubMenu>
+                    </div>
+                  </div>
                 </div>
               </template>
               <slot
