@@ -5,6 +5,7 @@ import {
   Download,
   FileText,
   IdCard,
+  Images,
   LayoutDashboard,
   LayoutTemplate,
   Newspaper,
@@ -108,6 +109,13 @@ export const adminConfig: AdminUiConfig = {
         { id: 'posts-categories', label: 'Categories', href: '/posts/categories' },
         { id: 'posts-tags', label: 'Tags', href: '/posts/tags' },
       ],
+    },
+    {
+      id: 'media-library',
+      label: 'Media Library',
+      href: '/media',
+      icon: Images,
+      section: 'Content',
     },
     {
       id: 'components',

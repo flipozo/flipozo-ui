@@ -120,6 +120,12 @@ export const router = createRouter({
       meta: { title: 'Tags' },
     },
     {
+      path: '/media',
+      name: 'media',
+      component: () => import('@/pages/MediaLibrary.vue'),
+      meta: { title: 'Media Library' },
+    },
+    {
       path: '/settings',
       name: 'settings',
       component: () => import('@/pages/Settings.vue'),
