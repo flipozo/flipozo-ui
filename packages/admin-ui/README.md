@@ -44,13 +44,38 @@ const config: AdminUiConfig = {
 </template>
 ```
 
-## Exports
+## Exports & Subpath Entry Points
 
-- `@flipozo/admin-ui` — components, layouts (`AdminLayout`, `SettingsLayout`, `AuthLayout`), `DataTable`, charts (`LineChart`, `BarChart`, `DonutChart`), composables (`useAdminUi`, `useSidebar`, `useToast`), formatters, and TypeScript types
+- `@flipozo/admin-ui` — full barrel (UI primitives, layouts, features, composables, formatters, and types)
+- `@flipozo/admin-ui/layouts` — `AdminLayout`, `AuthLayout`, `SettingsLayout`
+- `@flipozo/admin-ui/charts` — `LineChart`, `BarChart`, `DonutChart`, `FunnelChart`, `SparklineChart`
+- `@flipozo/admin-ui/media-library` — `MediaLibraryView` and media types
+- `@flipozo/admin-ui/installer` — `ScriptInstallerView` and installer types
+- `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, and commerce types
+- `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, and types
+- `@flipozo/admin-ui/communication` — `ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`
+- `@flipozo/admin-ui/workflows` — `ConditionBuilder`, `VariablePicker`, `ZoomControls`
 - `@flipozo/admin-ui/theme.css` — full Tailwind v4 `@theme inline` + tokens + base styles
 - `@flipozo/admin-ui/tokens.css` — raw `--admin-*` CSS custom properties
 - `@flipozo/admin-ui/base.css` — base element styles
 - `@flipozo/admin-ui/SKILL.md` — AI/developer design-system guide
+
+## Architecture
+
+```
+src/
+├── components/      # Shared UI primitives (ui/, admin/, navigation/, charts/)
+├── layouts/         # Shell & page layouts (AdminLayout, AuthLayout, SettingsLayout)
+├── features/        # Self-contained domain features (media-library, installer, commerce, layout-builder, communication, workflows)
+├── composables/     # Shared Vue composables (useAdminUi, useSidebar, useToast)
+├── lib/             # Shared utilities (cn, dates, escapeHtml, formatters, navigation, sanitize)
+├── providers/       # AdminUiProvider
+├── styles/          # Design tokens and base CSS
+├── types/           # Shared TypeScript interfaces
+└── index.ts         # Root barrel export
+```
+
+Features consume shared `components/`, `layouts/`, `composables/`, `lib/`, and `types/` directly and never import from the root `index.ts` barrel, preventing circular dependencies and enabling per-feature tree shaking.
 
 ## License
 

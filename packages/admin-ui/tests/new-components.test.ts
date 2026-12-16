@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
+import { h } from 'vue'
 import { mount } from '@vue/test-utils'
 import {
+  AdminUiProvider,
   Alert,
   BarChart,
   Combobox,
@@ -12,8 +14,10 @@ import {
   FunnelChart,
   Grid,
   LineChart,
+  MediaLibraryView,
   MessageBubble,
   MessageComposer,
+  ScriptInstallerView,
   SparklineChart,
   Stack,
   Textarea,
@@ -211,5 +215,103 @@ describe('Audit enhancements & new components', () => {
     await zoom.find('button[aria-label="Zoom in"]').trigger('click')
     expect(zoom.emitted('update:modelValue')?.[0]).toEqual([110])
     vi.restoreAllMocks()
+  })
+
+  it('MediaLibraryView filters by kind, switches views, and creates folder categories', async () => {
+    const wrapper = mount(AdminUiProvider, {
+      props: {
+        config: { appName: 'Test', storageKey: 'test-media', navigation: [] },
+      },
+      slots: {
+        default: () =>
+          h(MediaLibraryView, {
+            modelValue: [
+              {
+                id: 'm1',
+                name: 'banner.png',
+                title: 'Hero Banner',
+                kind: 'image',
+                mime: 'image/png',
+                size: 1024,
+                folder: 'Marketing',
+                alt: '',
+                caption: '',
+                url: 'https://example.com/banner.png',
+                uploadedAt: '2026-12-15',
+              },
+              {
+                id: 'm2',
+                name: 'guide.pdf',
+                title: 'Brand Guide',
+                kind: 'document',
+                mime: 'application/pdf',
+                size: 2048,
+                folder: 'Brand',
+                alt: '',
+                caption: '',
+                url: 'https://example.com/guide.pdf',
+                uploadedAt: '2026-12-14',
+              },
+            ],
+            folders: ['Brand', 'Marketing'],
+          }),
+      },
+    })
+
+    expect(wrapper.text()).toContain('Hero Banner')
+    expect(wrapper.text()).toContain('Brand Guide')
+
+    // Filter to Images only
+    await wrapper.findAll('[role="tab"]').find((t) => t.text().includes('Images'))!.trigger('click')
+    expect(wrapper.text()).toContain('Hero Banner')
+    expect(wrapper.text()).not.toContain('Brand Guide')
+
+    // Switch to List view
+    await wrapper.find('button[aria-label="List view"]').trigger('click')
+    expect(wrapper.find('button[aria-label="Copy asset URL"]').exists()).toBe(true)
+
+    wrapper.unmount()
+  })
+
+  it('ScriptInstallerView navigates steps and emits complete after installation', async () => {
+    vi.useFakeTimers()
+    try {
+      const onComplete = vi.fn()
+      const wrapper = mount(AdminUiProvider, {
+        props: {
+          config: { appName: 'Test', storageKey: 'test-installer', navigation: [] },
+        },
+        slots: {
+          default: () =>
+            h(ScriptInstallerView, {
+              defaultAppName: 'Test Portal',
+              onComplete,
+            }),
+        },
+      })
+
+      expect(wrapper.text()).toContain('System Requirements')
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text().includes('Continue to Database'))!
+        .trigger('click')
+      expect(wrapper.text()).toContain('Database Configuration')
+
+      await wrapper
+        .findAll('button')
+        .find((b) => b.text().includes('Run Installer'))!
+        .trigger('click')
+      expect(wrapper.text()).toContain('Installation Progress')
+
+      vi.advanceTimersByTime(3000)
+      expect(onComplete).toHaveBeenCalledWith(
+        expect.objectContaining({
+          appName: 'Test Portal',
+        }),
+      )
+      wrapper.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

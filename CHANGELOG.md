@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.5 (2026-12-16)
+
+- **Modular Package Architecture & Subpath Exports**:
+  - Reorganized self-contained domain modules into `src/features/` (`commerce`, `communication`, `installer`, `layout-builder`, `media-library`, `workflows`) while preserving all root `@flipozo/admin-ui` exports.
+  - Added multi-entry Vite build and `package.json` subpath exports (`@flipozo/admin-ui/layouts`, `/charts`, `/media-library`, `/installer`, `/commerce`, `/layout-builder`, `/communication`, `/workflows`).
+  - Externalized `@unovis/*` in `vite.config.ts`, reducing root `dist/index.js` from `707.43 kB` to `156.88 kB` (`31.89 kB` gzip).
+  - Documented the modular architecture and entry points in `packages/admin-ui/README.md`.
+- **New Components & Feature Views**:
+  - Added layout primitives (`Container`, `Grid`, `Stack`) and `CopyButton`.
+  - Added inline `Alert` (`info`, `success`, `warning`, `destructive` variants, `role="status"` / `role="alert"`, dismissible button, `actions` slot).
+  - Added `FunnelChart` and `SparklineChart` to `@flipozo/admin-ui/charts`.
+  - Added communication components (`ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`) and workflow components (`ConditionBuilder`, `VariablePicker`, `ZoomControls`).
+  - Added reusable `MediaLibraryView` and `ScriptInstallerView` feature views.
+- **Component Enhancements & Accessibility**:
+  - **AppSidebar & SidebarSubMenu**: Replaced abrupt `v-if` unmounting on collapsible group dropdowns with simultaneous `grid-template-rows` (`0fr` → `1fr`) + `opacity` (`duration-200 ease-out`) transitions and `inert` handling.
+  - **Combobox**: Added `multiple?: boolean` support with `string[]` `modelValue`, removable selection chips, and `Backspace` removal.
+  - **Input & Textarea**: Added optional `maxlength` + `showCount` character counter support.
+  - **FileUpload**: Added `status` (`'uploading' | 'error' | 'done'`), `URL.createObjectURL` image thumbnail previews, and `@retry` / `@cancel` emits.
+  - **LineChart & BarChart**: Moved `role="img"` onto the chart container so `sr-only` data `<table>` elements remain directly navigable by screen readers.
+  - **DataTable**: Restored clickable sortable `<th>` column buttons with sort direction icons (`ArrowUp`, `ArrowDown`, `ArrowUpDown`).
+- **Playground & Tests**:
+  - Added `/media` (`MediaLibrary.vue`), `/installer/script` (`ScriptInstaller.vue`), `/communication` (`CommunicationShowcase.vue`), and `/workflows` (`WorkflowsShowcase.vue`) pages, reorganized `apps/playground/src/config/admin.ts` (`Extended UI` nested under `User interface`, removed `Footer` pattern from `UiPatternsShowcase.vue`), and fixed `vue-tsc` errors in `Orders.vue`, `Products.vue`, and `Users.vue`.
+  - Added unit tests in `packages/admin-ui/tests/new-components.test.ts` and `components.test.ts` (48/48 tests passing).
+
 ## 0.1.4 (2026-12-14)
 
 - **Dropdown & ActionMenu**:

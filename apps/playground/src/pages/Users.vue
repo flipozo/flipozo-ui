@@ -150,7 +150,6 @@ onMounted(loadUsers)
           :title="row.name"
           :meta="`#${row.id}`"
           :subtitle="row.email"
-          :avatar-url="row.avatarUrl"
         />
       </template>
 

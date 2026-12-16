@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { MediaLibraryView, type MediaAsset } from '@flipozo/admin-ui'
+import { MediaLibraryView, type MediaAsset } from '@flipozo/admin-ui/media-library'
 
 const folders = ref(['Brand', 'Marketing', 'Products', 'System'])
 

@@ -69,7 +69,7 @@ const columns: DataTableColumn<DemoProductRecord>[] = [
   { id: 'category', header: 'Category', accessorKey: 'category', sortable: true },
   { id: 'price', header: 'Price', accessorKey: 'price', sortable: true, align: 'right' },
   { id: 'stock', header: 'Stock', accessorKey: 'stock', sortable: true, align: 'right' },
-  { id: 'rating', header: 'Review', accessorKey: 'rating', sortable: true },
+  { id: 'rating', header: 'Review' },
   { id: 'status', header: 'Status', accessorKey: 'status', sortable: true },
 ]
 

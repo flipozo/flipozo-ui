@@ -6,14 +6,16 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  ConditionBuilder,
   PageHeader,
   Textarea,
+} from '@flipozo/admin-ui'
+import {
+  ConditionBuilder,
   VariablePicker,
   ZoomControls,
   type ConditionGroup,
   type VariableOption,
-} from '@flipozo/admin-ui'
+} from '@flipozo/admin-ui/workflows'
 
 const conditionGroup = ref<ConditionGroup>({
   logic: 'and',

@@ -1,6 +1,6 @@
 {
   "name": "@flipozo/admin-ui",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Backend-independent Vue 3 + Reka UI + Tailwind CSS v4 admin design system",
   "type": "module",
   "files": [
@@ -16,6 +16,38 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./layouts": {
+      "types": "./dist/layouts/index.d.ts",
+      "import": "./dist/layouts.js"
+    },
+    "./charts": {
+      "types": "./dist/components/charts/index.d.ts",
+      "import": "./dist/charts.js"
+    },
+    "./media-library": {
+      "types": "./dist/features/media-library/index.d.ts",
+      "import": "./dist/media-library.js"
+    },
+    "./installer": {
+      "types": "./dist/features/installer/index.d.ts",
+      "import": "./dist/installer.js"
+    },
+    "./commerce": {
+      "types": "./dist/features/commerce/index.d.ts",
+      "import": "./dist/commerce.js"
+    },
+    "./layout-builder": {
+      "types": "./dist/features/layout-builder/index.d.ts",
+      "import": "./dist/layout-builder.js"
+    },
+    "./communication": {
+      "types": "./dist/features/communication/index.d.ts",
+      "import": "./dist/communication.js"
+    },
+    "./workflows": {
+      "types": "./dist/features/workflows/index.d.ts",
+      "import": "./dist/workflows.js"
     },
     "./theme.css": "./dist/theme.css",
     "./tokens.css": "./dist/tokens.css",

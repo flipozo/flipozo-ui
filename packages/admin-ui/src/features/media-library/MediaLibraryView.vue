@@ -44,11 +44,14 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/composables/useToast'
 import { formatFileSize } from '@/lib/formatters'
-import ConfirmDialog from './ConfirmDialog.vue'
-import EmptyState from './EmptyState.vue'
-import FileUpload, { type UploadedFileItem } from './FileUpload.vue'
-import FormField from './FormField.vue'
-import PageHeader from './PageHeader.vue'
+import {
+  ConfirmDialog,
+  EmptyState,
+  FileUpload,
+  FormField,
+  PageHeader,
+  type UploadedFileItem,
+} from '@/components/admin'
 
 export type MediaKind = 'image' | 'video' | 'document' | 'audio'
 

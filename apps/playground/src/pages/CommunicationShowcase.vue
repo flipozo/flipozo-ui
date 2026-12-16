@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-  AttachmentChip,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  PageHeader,
+} from '@flipozo/admin-ui'
+import {
+  AttachmentChip,
   ConversationList,
   MessageBubble,
   MessageComposer,
-  PageHeader,
   type ConversationItem,
   type MessageAttachment,
   type MessageDeliveryStatus,
-} from '@flipozo/admin-ui'
+} from '@flipozo/admin-ui/communication'
 
 interface ThreadMessage {
   id: string

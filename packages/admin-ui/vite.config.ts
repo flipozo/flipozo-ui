@@ -34,15 +34,26 @@ export default defineConfig({
   },
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: resolve(__dirname, 'src/index.ts'),
+        layouts: resolve(__dirname, 'src/layouts/index.ts'),
+        charts: resolve(__dirname, 'src/components/charts/index.ts'),
+        'media-library': resolve(__dirname, 'src/features/media-library/index.ts'),
+        installer: resolve(__dirname, 'src/features/installer/index.ts'),
+        commerce: resolve(__dirname, 'src/features/commerce/index.ts'),
+        'layout-builder': resolve(__dirname, 'src/features/layout-builder/index.ts'),
+        communication: resolve(__dirname, 'src/features/communication/index.ts'),
+        workflows: resolve(__dirname, 'src/features/workflows/index.ts'),
+      },
       formats: ['es'],
-      fileName: () => 'index.js',
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
       external: [
         'vue',
         'reka-ui',
         '@lucide/vue',
+        /^@unovis\//,
         'class-variance-authority',
         'clsx',
         'tailwind-merge',

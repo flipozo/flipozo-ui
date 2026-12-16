@@ -2,11 +2,9 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  AlertCircle,
   Archive,
   Download,
   Eye,
-  Info,
   Loader2,
   Plus,
   Send,

@@ -22,9 +22,7 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useToast } from '@/composables/useToast'
-import FormField from './FormField.vue'
-import PageHeader from './PageHeader.vue'
-import StatusBadge from './StatusBadge.vue'
+import { FormField, PageHeader, StatusBadge } from '@/components/admin'
 
 export interface InstallerRequirement {
   id: string
