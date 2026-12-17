@@ -1,18 +1,32 @@
-import { resolve } from 'node:path'
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { createRequire } from 'node:module'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import dts from 'vite-plugin-dts'
+
+const require = createRequire(import.meta.url)
 
 function copyThemeCss() {
   return {
     name: 'copy-theme-css',
     closeBundle() {
       const distDir = resolve(__dirname, 'dist')
-      mkdirSync(distDir, { recursive: true })
+      const filesDir = resolve(distDir, 'files')
+      mkdirSync(filesDir, { recursive: true })
       copyFileSync(resolve(__dirname, 'src/styles/theme.css'), resolve(distDir, 'theme.css'))
       copyFileSync(resolve(__dirname, 'src/styles/tokens.css'), resolve(distDir, 'tokens.css'))
       copyFileSync(resolve(__dirname, 'src/styles/base.css'), resolve(distDir, 'base.css'))
+
+      const interCssPath = require.resolve('@fontsource-variable/inter/index.css')
+      const interFilesDir = resolve(dirname(interCssPath), 'files')
+      const fontsCss = readFileSync(interCssPath, 'utf8').replaceAll("'Inter Variable'", "'Inter'")
+      writeFileSync(resolve(distDir, 'fonts.css'), fontsCss)
+      for (const file of readdirSync(interFilesDir)) {
+        if (file.endsWith('-wght-normal.woff2')) {
+          copyFileSync(resolve(interFilesDir, file), resolve(filesDir, file))
+        }
+      }
     },
   }
 }

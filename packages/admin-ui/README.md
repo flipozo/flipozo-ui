@@ -55,7 +55,8 @@ const config: AdminUiConfig = {
 - `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, and types
 - `@flipozo/admin-ui/communication` — `ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`
 - `@flipozo/admin-ui/workflows` — `ConditionBuilder`, `VariablePicker`, `ZoomControls`
-- `@flipozo/admin-ui/theme.css` — full Tailwind v4 `@theme inline` + tokens + base styles
+- `@flipozo/admin-ui/theme.css` — full Tailwind v4 `@theme inline` + bundled Inter Variable font + tokens + base styles
+- `@flipozo/admin-ui/fonts.css` — opt-in bundled `@fontsource-variable/inter` `@font-face` rules
 - `@flipozo/admin-ui/tokens.css` — raw `--admin-*` CSS custom properties
 - `@flipozo/admin-ui/base.css` — base element styles
 - `@flipozo/admin-ui/SKILL.md` — AI/developer design-system guide
