@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 (2026-12-19)
+
+- **MediaLibraryView**:
+  - Added real `<img>` previews with `object-contain` and subtle checkerboard background in Grid view, List view, and the Asset Detail sheet, falling back to Lucide kind icons for non-images or on load `@error`.
+  - Added `upload: [files: File[]]` emit and `uploading?: boolean` prop so consumer apps can wire real server uploads directly from the Upload Files modal.
+  - Added a `Download` link/button pointing to `asset.url` and an optional `#asset-actions="{ asset }"` slot in the Asset Detail sheet.
+- **Bundled Inter Variable Font**:
+  - Bundled `@fontsource-variable/inter` `.woff2` subsets into `dist/files/` and `dist/fonts.css` (`@flipozo/admin-ui/fonts.css`), imported by `theme.css`.
+
 ## 0.1.5 (2026-12-16)
 
 - **Modular Package Architecture & Subpath Exports**:

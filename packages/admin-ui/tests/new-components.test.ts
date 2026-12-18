@@ -273,6 +273,98 @@ describe('Audit enhancements & new components', () => {
     wrapper.unmount()
   })
 
+  it('MediaLibraryView renders real image previews with error fallback, upload hook, download, and asset-actions slot', async () => {
+    const onUpload = vi.fn()
+    const wrapper = mount(AdminUiProvider, {
+      props: {
+        config: { appName: 'Test', storageKey: 'test-media-real', navigation: [] },
+      },
+      slots: {
+        default: () =>
+          h(
+            MediaLibraryView,
+            {
+              modelValue: [
+                {
+                  id: 'm1',
+                  name: 'logo.svg',
+                  title: 'Brand Logo',
+                  kind: 'image',
+                  mime: 'image/svg+xml',
+                  size: 1024,
+                  folder: 'Brand',
+                  alt: 'Company logo',
+                  caption: '',
+                  url: 'https://example.com/logo.svg',
+                  uploadedAt: '2026-12-18',
+                },
+                {
+                  id: 'm2',
+                  name: 'guide.pdf',
+                  title: 'Brand Guide',
+                  kind: 'document',
+                  mime: 'application/pdf',
+                  size: 2048,
+                  folder: 'Brand',
+                  alt: '',
+                  caption: '',
+                  url: 'https://example.com/guide.pdf',
+                  uploadedAt: '2026-12-14',
+                },
+              ],
+              folders: ['Brand'],
+              uploading: false,
+              onUpload,
+            },
+            {
+              'asset-actions': ({ asset }: { asset: { id: string; name: string } }) =>
+                h('button', { type: 'button', 'data-testid': 'set-logo-btn' }, `Set ${asset.name} as Logo`),
+            },
+          ),
+      },
+    })
+
+    // Grid view renders real <img> for image asset and not for document
+    const gridImg = wrapper.find('img[src="https://example.com/logo.svg"]')
+    expect(gridImg.exists()).toBe(true)
+    expect(gridImg.attributes('alt')).toBe('Company logo')
+
+    // List view also renders real <img>
+    await wrapper.find('button[aria-label="List view"]').trigger('click')
+    expect(wrapper.find('img[src="https://example.com/logo.svg"]').exists()).toBe(true)
+
+    // Switch back to Grid and open Asset Detail sheet
+    await wrapper.find('button[aria-label="Grid view"]').trigger('click')
+    await wrapper.findAll('button').find((b) => b.text().includes('Brand Logo'))!.trigger('click')
+
+    // Detail sheet renders Download link + custom #asset-actions slot
+    const downloadLink = document.body.querySelector('a[download="logo.svg"]')
+    expect(downloadLink?.getAttribute('href')).toBe('https://example.com/logo.svg')
+    const customBtn = document.body.querySelector('[data-testid="set-logo-btn"]')
+    expect(customBtn?.textContent).toContain('Set logo.svg as Logo')
+
+    // Triggering image @error falls back to Lucide icon (removes <img>)
+    await gridImg.trigger('error')
+    expect(wrapper.find('img[src="https://example.com/logo.svg"]').exists()).toBe(false)
+
+    // Upload Files modal emits `upload` with File[]
+    await wrapper.findAll('button').find((b) => b.text().includes('Upload Files'))!.trigger('click')
+    const fileInput = document.body.querySelector('input[type="file"]') as HTMLInputElement
+    const testFile = new File(['hello'], 'new-logo.png', { type: 'image/png' })
+    Object.defineProperty(fileInput, 'files', { value: [testFile], configurable: true })
+    fileInput.dispatchEvent(new Event('change'))
+    await wrapper.vm.$nextTick()
+
+    const uploadConfirm = Array.from(document.body.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Upload (1)'),
+    ) as HTMLButtonElement
+    uploadConfirm.click()
+    await wrapper.vm.$nextTick()
+    expect(onUpload).toHaveBeenCalledWith([testFile])
+
+    wrapper.unmount()
+  })
+
   it('ScriptInstallerView navigates steps and emits complete after installation', async () => {
     vi.useFakeTimers()
     try {

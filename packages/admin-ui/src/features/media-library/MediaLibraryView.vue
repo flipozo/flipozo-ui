@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
 import {
   Copy,
+  Download,
   FileAudio,
   FileText,
   FileVideo,
@@ -78,11 +79,13 @@ const props = withDefaults(
     folders?: string[]
     title?: string
     quotaBytes?: number
+    uploading?: boolean
   }>(),
   {
     folders: () => ['Brand', 'Marketing', 'Products', 'System'],
     title: 'Media Library',
     quotaBytes: 100 * 1024 * 1024,
+    uploading: false,
   },
 )
 
@@ -91,9 +94,42 @@ const emit = defineEmits<{
   'update:folders': [folders: string[]]
   createFolder: [name: string]
   deleteAssets: [ids: string[]]
+  upload: [files: File[]]
 }>()
 
+defineSlots<{
+  'asset-actions'?: (props: { asset: MediaAsset }) => unknown
+}>()
+
+const instance = getCurrentInstance()
 const toast = useToast()
+
+const failedIds = ref<Set<string>>(new Set())
+
+function markImageFailed(id: string) {
+  const next = new Set(failedIds.value)
+  next.add(id)
+  failedIds.value = next
+}
+
+watch(
+  () => props.modelValue,
+  () => {
+    if (failedIds.value.size > 0) {
+      failedIds.value = new Set()
+    }
+  },
+)
+
+watch(
+  () => props.uploading,
+  (isUploading, wasUploading) => {
+    if (wasUploading && !isUploading && uploadDialogOpen.value) {
+      pendingUploads.value = []
+      uploadDialogOpen.value = false
+    }
+  },
+)
 
 const localCustomFolders = ref<string[]>([...props.folders])
 
@@ -237,10 +273,22 @@ function detectKind(mime: string, name: string): MediaKind {
   return 'document'
 }
 
-function commitUploads() {
-  if (pendingUploads.value.length === 0) return
-  const created: MediaAsset[] = pendingUploads.value.map((item, idx) => {
-    const file = item.file
+async function commitUploads() {
+  if (pendingUploads.value.length === 0 || props.uploading) return
+  const files = pendingUploads.value.map((item) => item.file)
+  emit('upload', files)
+
+  const hasUploadListener = Boolean(instance?.vnode.props?.onUpload)
+  if (hasUploadListener) {
+    await nextTick()
+    if (!props.uploading) {
+      pendingUploads.value = []
+      uploadDialogOpen.value = false
+    }
+    return
+  }
+
+  const created: MediaAsset[] = files.map((file, idx) => {
     const kind = detectKind(file.type, file.name)
     return {
       id: `med-${Date.now()}-${idx}`,
@@ -444,12 +492,24 @@ function clearFilters() {
         "
       >
         <div
-          class="relative flex aspect-4/3 cursor-pointer items-center justify-center bg-gradient-to-br"
-          :class="asset.accent ?? 'from-slate-100 to-slate-200'"
+          class="relative flex aspect-4/3 cursor-pointer items-center justify-center overflow-hidden"
+          :class="
+            asset.kind === 'image' && asset.url && !failedIds.has(asset.id)
+              ? 'bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:16px_16px] [background-position:0_0,0_8px,8px_-8px,-8px_0]'
+              : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
+          "
           @click="openInspector(asset)"
         >
+          <img
+            v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
+            :src="asset.url"
+            :alt="asset.alt || asset.name"
+            class="h-full w-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
+            @error="markImageFailed(asset.id)"
+          />
           <component
             :is="kindIcon(asset.kind)"
+            v-else
             class="h-10 w-10 text-muted-foreground transition-transform duration-200 group-hover:scale-105"
             aria-hidden="true"
           />
@@ -501,10 +561,26 @@ function clearFilters() {
               @update:model-value="(val) => toggleSelect(asset.id, Boolean(val))"
             />
             <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br"
-              :class="asset.accent ?? 'from-slate-100 to-slate-200'"
+              class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+              :class="
+                asset.kind === 'image' && asset.url && !failedIds.has(asset.id)
+                  ? 'border border-border bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:12px_12px] [background-position:0_0,0_6px,6px_-6px,-6px_0]'
+                  : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
+              "
             >
-              <component :is="kindIcon(asset.kind)" class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <img
+                v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
+                :src="asset.url"
+                :alt="asset.alt || asset.name"
+                class="h-full w-full object-contain p-1"
+                @error="markImageFailed(asset.id)"
+              />
+              <component
+                :is="kindIcon(asset.kind)"
+                v-else
+                class="h-4 w-4 text-muted-foreground"
+                aria-hidden="true"
+              />
             </div>
             <button
               type="button"
@@ -555,14 +631,46 @@ function clearFilters() {
           </SheetHeader>
 
           <div
-            class="flex aspect-video items-center justify-center rounded-lg border border-border bg-gradient-to-br"
-            :class="activeAsset.accent ?? 'from-slate-100 to-slate-200'"
+            class="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-border"
+            :class="
+              activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)
+                ? 'bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:16px_16px] [background-position:0_0,0_8px,8px_-8px,-8px_0]'
+                : ['bg-gradient-to-br', activeAsset.accent ?? 'from-slate-100 to-slate-200']
+            "
           >
+            <img
+              v-if="activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)"
+              :src="activeAsset.url"
+              :alt="activeAsset.alt || activeAsset.name"
+              class="h-full w-full object-contain p-2"
+              @error="markImageFailed(activeAsset.id)"
+            />
             <component
               :is="kindIcon(activeAsset.kind)"
+              v-else
               class="h-12 w-12 text-muted-foreground"
               aria-hidden="true"
             />
+          </div>
+
+          <div
+            v-if="activeAsset.url || $slots['asset-actions']"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <Button
+              v-if="activeAsset.url"
+              as="a"
+              :href="activeAsset.url"
+              :download="activeAsset.name"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="sm"
+            >
+              <Download class="h-4 w-4" aria-hidden="true" />
+              Download
+            </Button>
+            <slot name="asset-actions" :asset="activeAsset" />
           </div>
 
           <div class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs">
@@ -639,12 +747,19 @@ function clearFilters() {
         <FileUpload
           v-model="pendingUploads"
           multiple
+          :disabled="uploading"
           accept="image/*,video/*,audio/*,.pdf"
         />
         <DialogFooter>
-          <Button variant="outline" @click="uploadDialogOpen = false">Cancel</Button>
-          <Button :disabled="pendingUploads.length === 0" @click="commitUploads">
-            Add {{ pendingUploads.length > 0 ? `(${pendingUploads.length})` : '' }}
+          <Button variant="outline" :disabled="uploading" @click="uploadDialogOpen = false">
+            Cancel
+          </Button>
+          <Button
+            :loading="uploading"
+            :disabled="pendingUploads.length === 0 || uploading"
+            @click="commitUploads"
+          >
+            Upload {{ pendingUploads.length > 0 ? `(${pendingUploads.length})` : '' }}
           </Button>
         </DialogFooter>
       </DialogContent>
