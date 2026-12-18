@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { Paperclip, X } from '@lucide/vue'
+import { computed } from 'vue'
+import { Film, Image as ImageIcon, Paperclip, X } from '@lucide/vue'
 import { formatFileSize } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
+import type { ChatAttachment } from './types'
 
-export interface MessageAttachment {
-  id: string
-  name: string
-  size?: number
-  url?: string
-}
+export type MessageAttachment = ChatAttachment
 
 const props = withDefaults(
   defineProps<{
-    attachment: MessageAttachment
+    attachment: ChatAttachment
     removable?: boolean
     class?: string
   }>(),
@@ -22,20 +19,26 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  remove: [id: string]
+  remove: [id: string | number]
 }>()
+
+const kindIcon = computed(() => {
+  if (props.attachment.kind === 'image') return ImageIcon
+  if (props.attachment.kind === 'video') return Film
+  return Paperclip
+})
 </script>
 
 <template>
   <span
     :class="
       cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs text-foreground',
+        'inline-flex max-w-full items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-foreground',
         props.class,
       )
     "
   >
-    <Paperclip class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    <component :is="kindIcon" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
     <a
       v-if="attachment.url"
       :href="attachment.url"

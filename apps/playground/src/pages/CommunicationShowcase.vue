@@ -1,185 +1,205 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { Badge, Button, PageHeader } from '@flipozo/admin-ui'
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  PageHeader,
-} from '@flipozo/admin-ui'
-import {
-  AttachmentChip,
-  ConversationList,
-  MessageBubble,
-  MessageComposer,
-  type ConversationItem,
-  type MessageAttachment,
-  type MessageDeliveryStatus,
+  ChatInboxView,
+  type ChatConversation,
+  type ChatMessage,
 } from '@flipozo/admin-ui/communication'
 
-interface ThreadMessage {
-  id: string
-  sender: string
-  content: string
-  timestamp: string
-  direction: 'incoming' | 'outgoing'
-  status?: MessageDeliveryStatus
-  attachments?: MessageAttachment[]
-}
-
-const conversations = ref<ConversationItem[]>([
+const conversations = ref<ChatConversation[]>([
   {
     id: 'conv-1',
-    name: 'Northwind Support',
-    lastMessage: 'Can we enable SSO for our staging workspace?',
-    timestamp: '10:42 AM',
+    name: 'Northwind Studio',
+    handle: '@northwind.studio',
+    lastMessage: 'Can you send the pricing link?',
+    lastMessageAt: '10:42 AM',
     unreadCount: 2,
+    channel: 'Instagram',
+    status: 'open',
+    isAutomated: true,
     online: true,
   },
   {
     id: 'conv-2',
     name: 'Elena Vance',
+    handle: '@elenavance',
     lastMessage: 'Uploaded the Q4 invoice PDF.',
-    timestamp: 'Yesterday',
+    lastMessageAt: 'Yesterday',
     unreadCount: 0,
+    channel: 'Instagram',
+    status: 'open',
     online: false,
   },
   {
     id: 'conv-3',
     name: 'Billing Escalations',
+    handle: '@billing.ops',
     lastMessage: 'Refund #4821 processed.',
-    timestamp: 'Dec 12',
+    lastMessageAt: 'Dec 12',
     unreadCount: 0,
+    channel: 'Meta DM',
+    status: 'closed',
     online: true,
   },
 ])
 
-const activeId = ref('conv-1')
+const activeId = ref<string | number | null>('conv-1')
+const activeFilter = ref('all')
+const windowExpired = ref(false)
 
-const threads = ref<Record<string, ThreadMessage[]>>({
+const threads = ref<Record<string, ChatMessage[]>>({
   'conv-1': [
     {
       id: 'm1',
-      sender: 'Northwind Support',
-      content: 'Hi team, can we enable SAML SSO for our staging workspace?',
-      timestamp: '10:39 AM',
-      direction: 'incoming',
+      direction: 'in',
+      text: 'LINK',
+      createdAt: '10:39 AM',
+      context: {
+        label: 'Commented LINK on your Reel',
+        snippet: 'Autumn UI Kit Launch Teaser',
+      },
     },
     {
       id: 'm2',
-      sender: 'You',
-      content: 'Yes! I have attached the metadata setup guide below.',
-      timestamp: '10:41 AM',
-      direction: 'outgoing',
+      direction: 'out',
+      text: 'Hey! Here is the direct link to our pricing & setup guide.',
+      createdAt: '10:40 AM',
       status: 'read',
-      attachments: [{ id: 'a1', name: 'saml-setup-guide.pdf', size: 284_100 }],
+      isAutomated: true,
+      attachments: [{ id: 'a1', name: 'pricing-guide.pdf', kind: 'file', size: 284_100 }],
+    },
+    {
+      id: 'm3',
+      direction: 'out',
+      text: 'Let me know if you need a custom seat quote.',
+      createdAt: '10:42 AM',
+      status: 'failed',
     },
   ],
   'conv-2': [
     {
-      id: 'm3',
-      sender: 'Elena Vance',
-      content: 'Uploaded the Q4 invoice PDF for your records.',
-      timestamp: 'Yesterday',
-      direction: 'incoming',
-      attachments: [{ id: 'a2', name: 'q4-invoice.pdf', size: 152_400 }],
+      id: 'm4',
+      direction: 'in',
+      text: 'Uploaded the Q4 invoice PDF for your records.',
+      createdAt: 'Yesterday',
+      attachments: [{ id: 'a2', name: 'q4-invoice.pdf', kind: 'file', size: 152_400 }],
     },
   ],
   'conv-3': [
     {
-      id: 'm4',
-      sender: 'You',
-      content: 'Refund #4821 has been processed.',
-      timestamp: 'Dec 12',
-      direction: 'outgoing',
+      id: 'm5',
+      direction: 'out',
+      text: 'Refund #4821 has been processed.',
+      createdAt: 'Dec 12',
       status: 'delivered',
     },
   ],
 })
 
-const activeConversation = computed(
-  () => conversations.value.find((c) => c.id === activeId.value) ?? conversations.value[0],
+const activeMessages = computed(() =>
+  activeId.value !== null ? (threads.value[String(activeId.value)] ?? []) : [],
 )
 
-const activeMessages = computed(() => threads.value[activeId.value] ?? [])
-
-function selectConversation(id: string) {
+function handleSelect(id: string | number) {
   activeId.value = id
+}
+
+function handleMarkRead(id: string | number) {
   const target = conversations.value.find((c) => c.id === id)
   if (target) target.unreadCount = 0
 }
 
-function handleSend(payload: { text: string; files: File[] }) {
-  const list = threads.value[activeId.value] ?? []
-  const newMsg: ThreadMessage = {
+function handleSend(payload: { text: string; attachments: File[] }) {
+  if (activeId.value === null) return
+  const key = String(activeId.value)
+  const list = threads.value[key] ?? []
+  const newMsg: ChatMessage = {
     id: `m-${Date.now()}`,
-    sender: 'You',
-    content: payload.text || 'Sent attachment(s)',
-    timestamp: 'Just now',
-    direction: 'outgoing',
+    direction: 'out',
+    text: payload.text || 'Sent attachment(s)',
+    createdAt: 'Just now',
     status: 'sent',
-    attachments: payload.files.map((f, idx) => ({
+    attachments: payload.attachments.map((f, idx) => ({
       id: `att-${Date.now()}-${idx}`,
       name: f.name,
+      kind: f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : 'file',
       size: f.size,
     })),
   }
-  threads.value[activeId.value] = [...list, newMsg]
+  threads.value[key] = [...list, newMsg]
   const target = conversations.value.find((c) => c.id === activeId.value)
   if (target) {
-    target.lastMessage = newMsg.content
-    target.timestamp = 'Just now'
+    target.lastMessage = newMsg.text ?? ''
+    target.lastMessageAt = 'Just now'
   }
+}
+
+function handleRetry(messageId: string | number) {
+  if (activeId.value === null) return
+  const key = String(activeId.value)
+  threads.value[key] = (threads.value[key] ?? []).map((m) =>
+    m.id === messageId ? { ...m, status: 'delivered' } : m,
+  )
 }
 </script>
 
 <template>
   <div class="space-y-6">
-    <PageHeader title="Communication" />
+    <PageHeader title="Communication">
+      <template #actions>
+        <Button variant="outline" @click="windowExpired = !windowExpired">
+          {{ windowExpired ? 'Enable 24h Window' : 'Simulate 24h Window Expired' }}
+        </Button>
+      </template>
+    </PageHeader>
 
-    <div class="grid gap-6 lg:grid-cols-3">
-      <div class="space-y-4">
-        <ConversationList
-          :model-value="activeId"
-          :items="conversations"
-          @update:model-value="selectConversation"
-        />
+    <ChatInboxView
+      :conversations="conversations"
+      :messages="activeMessages"
+      :active-conversation-id="activeId"
+      :active-filter="activeFilter"
+      :filters="[
+        { id: 'all', label: 'All' },
+        { id: 'open', label: 'Open' },
+        { id: 'closed', label: 'Closed' },
+      ]"
+      :composer-disabled-reason="
+        windowExpired
+          ? '24-hour Instagram messaging window has expired. Wait for the user to reply.'
+          : undefined
+      "
+      @select="handleSelect"
+      @mark-read="handleMarkRead"
+      @send="handleSend"
+      @retry="handleRetry"
+      @filter="activeFilter = $event"
+    >
+      <template #header-actions="{ conversation }">
+        <Badge variant="outline">{{ conversation.status ?? 'open' }}</Badge>
+      </template>
 
-        <Card>
-          <CardHeader>
-            <CardTitle class="text-sm">Attachment Chips</CardTitle>
-          </CardHeader>
-          <CardContent class="flex flex-wrap gap-2">
-            <AttachmentChip :attachment="{ id: 'demo-1', name: 'spec.pdf', size: 412_000 }" />
-            <AttachmentChip
-              :attachment="{ id: 'demo-2', name: 'export.csv', size: 84_200 }"
-              removable
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card class="flex flex-col lg:col-span-2">
-        <CardHeader class="border-b border-border">
-          <CardTitle>{{ activeConversation?.name }}</CardTitle>
-        </CardHeader>
-        <CardContent class="flex flex-1 flex-col justify-between gap-4 pt-5">
-          <div class="space-y-4">
-            <MessageBubble
-              v-for="msg in activeMessages"
-              :key="msg.id"
-              :sender="msg.sender"
-              :content="msg.content"
-              :timestamp="msg.timestamp"
-              :direction="msg.direction"
-              :status="msg.status"
-              :attachments="msg.attachments"
-            />
+      <template #contact-panel="{ conversation }">
+        <div class="space-y-4 text-sm">
+          <div>
+            <p class="text-xs font-medium text-muted-foreground">Contact</p>
+            <p class="mt-0.5 font-semibold text-title">{{ conversation.name }}</p>
+            <p v-if="conversation.handle" class="text-xs text-muted-foreground">
+              {{ conversation.handle }}
+            </p>
           </div>
-
-          <MessageComposer @send="handleSend" />
-        </CardContent>
-      </Card>
-    </div>
+          <div class="border-t border-border pt-3">
+            <p class="text-xs font-medium text-muted-foreground">Channel</p>
+            <p class="mt-0.5 text-foreground">{{ conversation.channel ?? 'Direct' }}</p>
+          </div>
+          <div class="border-t border-border pt-3">
+            <p class="text-xs font-medium text-muted-foreground">Automation</p>
+            <p class="mt-0.5 text-foreground">
+              {{ conversation.isAutomated ? 'Reel keyword trigger active' : 'Manual replies only' }}
+            </p>
+          </div>
+        </div>
+      </template>
+    </ChatInboxView>
   </div>
 </template>

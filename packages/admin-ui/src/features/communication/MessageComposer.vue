@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Paperclip, Send } from '@lucide/vue'
+import { computed, nextTick, ref } from 'vue'
+import { Clock, Paperclip, Send } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/cn'
-import AttachmentChip, { type MessageAttachment } from './AttachmentChip.vue'
+import AttachmentChip from './AttachmentChip.vue'
+import type { ChatAttachment, ChatAttachmentKind } from './types'
 
 const props = withDefaults(
   defineProps<{
     placeholder?: string
     disabled?: boolean
+    disabledReason?: string
     sending?: boolean
     allowAttachments?: boolean
     class?: string
@@ -29,6 +30,21 @@ const emit = defineEmits<{
 const text = ref('')
 const files = ref<File[]>([])
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const textareaRef = ref<HTMLTextAreaElement | null>(null)
+
+const isBlocked = computed(() => props.disabled || Boolean(props.disabledReason))
+
+function resizeTextarea() {
+  const el = textareaRef.value
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${Math.min(el.scrollHeight, 144)}px`
+}
+
+function onTextInput(event: Event) {
+  text.value = (event.target as HTMLTextAreaElement).value
+  resizeTextarea()
+}
 
 function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement
@@ -38,21 +54,30 @@ function onFileChange(event: Event) {
   }
 }
 
-function removeFile(id: string) {
+function removeFile(id: string | number) {
   const idx = Number(id)
   files.value = files.value.filter((_, i) => i !== idx)
 }
 
-function toAttachment(file: File, idx: number): MessageAttachment {
-  return { id: String(idx), name: file.name, size: file.size }
+function inferKind(file: File): ChatAttachmentKind {
+  if (file.type.startsWith('image/')) return 'image'
+  if (file.type.startsWith('video/')) return 'video'
+  return 'file'
+}
+
+function toAttachment(file: File, idx: number): ChatAttachment {
+  return { id: String(idx), name: file.name, kind: inferKind(file), size: file.size }
 }
 
 function submit() {
   const trimmed = text.value.trim()
-  if ((!trimmed && files.value.length === 0) || props.disabled || props.sending) return
+  if ((!trimmed && files.value.length === 0) || isBlocked.value || props.sending) return
   emit('send', { text: trimmed, files: [...files.value] })
   text.value = ''
   files.value = []
+  nextTick(() => {
+    if (textareaRef.value) textareaRef.value.style.height = 'auto'
+  })
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -64,59 +89,80 @@ function onKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div :class="cn('rounded-lg border border-border bg-card p-3 space-y-2', props.class)">
-    <div v-if="files.length > 0" class="flex flex-wrap gap-1.5">
-      <AttachmentChip
-        v-for="(file, idx) in files"
-        :key="`${file.name}-${idx}`"
-        :attachment="toAttachment(file, idx)"
-        removable
-        @remove="removeFile"
-      />
+  <div :class="cn('space-y-2', props.class)">
+    <div
+      v-if="disabledReason"
+      role="status"
+      class="flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-xs text-muted-foreground"
+    >
+      <Clock class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>{{ disabledReason }}</span>
     </div>
 
-    <Textarea
-      v-model="text"
-      :rows="2"
-      :placeholder="placeholder"
-      :disabled="disabled || sending"
-      class="border-0 px-0 py-1 shadow-none focus-visible:ring-0"
-      @keydown="onKeydown"
-    />
-
-    <div class="flex items-center justify-between gap-2 border-t border-border pt-2">
-      <div>
-        <input
-          v-if="allowAttachments"
-          ref="fileInputRef"
-          type="file"
-          multiple
-          class="sr-only"
-          aria-label="Attach files"
-          @change="onFileChange"
+    <div
+      :class="
+        cn(
+          'space-y-2 rounded-lg border border-border bg-card p-3',
+          isBlocked && 'opacity-60',
+        )
+      "
+    >
+      <div v-if="files.length > 0" class="flex flex-wrap gap-1.5">
+        <AttachmentChip
+          v-for="(file, idx) in files"
+          :key="`${file.name}-${idx}`"
+          :attachment="toAttachment(file, idx)"
+          removable
+          @remove="removeFile"
         />
-        <Button
-          v-if="allowAttachments"
-          variant="ghost"
-          size="sm"
-          :disabled="disabled || sending"
-          aria-label="Attach files"
-          @click="fileInputRef?.click()"
-        >
-          <Paperclip class="h-4 w-4" aria-hidden="true" />
-          Attach
-        </Button>
       </div>
 
-      <Button
-        size="sm"
-        :loading="sending"
-        :disabled="disabled || (!text.trim() && files.length === 0)"
-        @click="submit"
-      >
-        <Send class="h-3.5 w-3.5" aria-hidden="true" />
-        Send
-      </Button>
+      <textarea
+        ref="textareaRef"
+        :value="text"
+        rows="2"
+        :placeholder="placeholder"
+        :disabled="isBlocked || sending"
+        class="max-h-36 w-full resize-none overflow-y-auto bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none disabled:cursor-not-allowed"
+        @input="onTextInput"
+        @keydown="onKeydown"
+      />
+
+      <div class="flex items-center justify-between gap-2 border-t border-border pt-2">
+        <div class="flex items-center gap-1">
+          <input
+            v-if="allowAttachments"
+            ref="fileInputRef"
+            type="file"
+            multiple
+            class="sr-only"
+            aria-label="Attach files"
+            @change="onFileChange"
+          />
+          <Button
+            v-if="allowAttachments"
+            variant="ghost"
+            size="sm"
+            :disabled="isBlocked || sending"
+            aria-label="Attach files"
+            @click="fileInputRef?.click()"
+          >
+            <Paperclip class="h-4 w-4" aria-hidden="true" />
+            Attach
+          </Button>
+          <slot name="actions" />
+        </div>
+
+        <Button
+          size="sm"
+          :loading="sending"
+          :disabled="isBlocked || (!text.trim() && files.length === 0)"
+          @click="submit"
+        >
+          <Send class="h-3.5 w-3.5" aria-hidden="true" />
+          Send
+        </Button>
+      </div>
     </div>
   </div>
 </template>

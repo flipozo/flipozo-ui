@@ -5,6 +5,7 @@ import {
   AdminUiProvider,
   Alert,
   BarChart,
+  ChatInboxView,
   Combobox,
   ConditionBuilder,
   Container,
@@ -190,6 +191,67 @@ describe('Audit enhancements & new components', () => {
     await composer.find('textarea').setValue('Ship it')
     await composer.find('textarea').trigger('keydown', { key: 'Enter' })
     expect(composer.emitted('send')?.[0]?.[0]).toMatchObject({ text: 'Ship it' })
+
+    const inbox = mount(ChatInboxView, {
+      props: {
+        conversations: [
+          {
+            id: 'c1',
+            name: 'Northwind',
+            handle: '@northwind',
+            lastMessage: 'Hello',
+            lastMessageAt: '10:00',
+            unreadCount: 1,
+            channel: 'Instagram',
+            isAutomated: true,
+          },
+        ],
+        messages: [
+          {
+            id: 'm1',
+            direction: 'in',
+            text: '<script>alert(1)</script>',
+            createdAt: '10:00',
+            context: { label: 'Commented LINK on your Reel', snippet: 'Launch Reel' },
+          },
+          {
+            id: 'm2',
+            direction: 'out',
+            text: 'Auto reply',
+            createdAt: '10:01',
+            status: 'failed',
+            isAutomated: true,
+          },
+        ],
+        activeConversationId: 'c1',
+        hasMoreMessages: true,
+        composerDisabledReason: '24-hour window expired',
+      },
+      slots: {
+        'contact-panel': ({ conversation }: { conversation: { name: string } }) =>
+          h('div', { 'data-testid': 'contact-pane' }, conversation.name),
+      },
+    })
+
+    // Plain-text XSS safety & context snippet & Automated badge
+    expect(inbox.text()).toContain('<script>alert(1)</script>')
+    expect(inbox.element.querySelector('script')).toBeNull()
+    expect(inbox.text()).toContain('Commented LINK on your Reel')
+    expect(inbox.text()).toContain('Automated')
+    expect(inbox.text()).toContain('24-hour window expired')
+    expect(inbox.find('[data-testid="contact-pane"]').text()).toBe('Northwind')
+
+    // Load more, retry, and markRead emits
+    await inbox.findAll('button').find((b) => b.text().includes('Load older messages'))!.trigger('click')
+    expect(inbox.emitted('loadMore')).toHaveLength(1)
+
+    await inbox.findAll('button').find((b) => b.text().includes('Retry'))!.trigger('click')
+    expect(inbox.emitted('retry')?.[0]).toEqual(['m2'])
+
+    await inbox.find('li button').trigger('click')
+    expect(inbox.emitted('select')?.[0]).toEqual(['c1'])
+    expect(inbox.emitted('markRead')?.[0]).toEqual(['c1'])
+    inbox.unmount()
 
     const cond = mount(ConditionBuilder, {
       props: {
