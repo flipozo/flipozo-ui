@@ -1,15 +1,12 @@
 # Changelog
 
-## 0.1.7 (2026-12-19)
+## 0.1.6 (Unreleased)
 
 - **Communication (`@flipozo/admin-ui/communication`)**:
   - Added composed `ChatInboxView.vue` with a responsive 3-pane desktop layout (conversation list, pinned-header/composer thread, optional `#contact-panel`), mobile drill-in with Back button, auto-scroll on new messages, `Load older messages`, and `#header-actions` / `#composer-actions` / `#empty` slots.
   - Enhanced `MessageBubble.vue` with `queued` / `sent` / `delivered` / `read` / `failed` delivery ticks, inline `Retry` emit on failed outbound messages, `Automated` badge (`isAutomated`), optional context snippet cards (e.g. Reel comment triggers), inline image previews, and plain-text-only rendering.
   - Enhanced `ConversationList.vue` with `handle`, `channel`, `isAutomated`, status filter tabs (`@filter`), and `@search` emit.
   - Enhanced `MessageComposer.vue` with auto-growing textarea (`Enter` to send / `Shift+Enter` for newline), `disabledReason` banner (e.g. 24-hour Meta/Instagram window), and `AttachmentChip` previews.
-
-## 0.1.6 (2026-12-19)
-
 - **MediaLibraryView**:
   - Added real `<img>` previews with `object-contain` and subtle checkerboard background in Grid view, List view, and the Asset Detail sheet, falling back to Lucide kind icons for non-images or on load `@error`.
   - Added `upload: [files: File[]]` emit and `uploading?: boolean` prop so consumer apps can wire real server uploads directly from the Upload Files modal.
