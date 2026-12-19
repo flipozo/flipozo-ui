@@ -1,7 +1,10 @@
 # Changelog
 
-## 0.1.6 (Unreleased)
+## 0.1.6 (2026-12-19)
 
+- **Workflows & Flow Builder (`@flipozo/admin-ui/workflows`)**:
+  - Added `FlowBuilderView.vue` and `FlowNodeCard.vue` (built with Reka UI + native Vue 3, zero external graph/layout dependencies) for Instagram DM automation flows (`trigger`, `message`, `condition`, `delay`, `action`).
+  - Added smooth cubic Bézier curves with drag-to-connect output port handles (`Yes` / `No` branches on conditions), pan/zoom viewport with **Fit View**, interactive minimap, multi-node box selection (`Shift + drag`) and group drag, snap-to-grid (`18px`), viewport virtualization for 50+ node graphs, and pure-TS hierarchical DAG `autoLayoutFlow()`.
 - **Communication (`@flipozo/admin-ui/communication`)**:
   - Added composed `ChatInboxView.vue` with a responsive 3-pane desktop layout (conversation list, pinned-header/composer thread, optional `#contact-panel`), mobile drill-in with Back button, auto-scroll on new messages, `Load older messages`, and `#header-actions` / `#composer-actions` / `#empty` slots.
   - Enhanced `MessageBubble.vue` with `queued` / `sent` / `delivered` / `read` / `failed` delivery ticks, inline `Retry` emit on failed outbound messages, `Automated` badge (`isAutomated`), optional context snippet cards (e.g. Reel comment triggers), inline image previews, and plain-text-only rendering.

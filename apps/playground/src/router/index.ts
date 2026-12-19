@@ -162,6 +162,12 @@ export const router = createRouter({
       meta: { title: 'Workflows' },
     },
     {
+      path: '/flows',
+      name: 'flows',
+      component: () => import('@/pages/FlowBuilder.vue'),
+      meta: { title: 'DM Flow Builder' },
+    },
+    {
       path: '/theme',
       name: 'theme',
       component: () => import('@/pages/ThemeCustomizer.vue'),

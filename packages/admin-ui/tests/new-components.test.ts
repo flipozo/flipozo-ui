@@ -12,6 +12,7 @@ import {
   ConversationList,
   CopyButton,
   FileUpload,
+  FlowBuilderView,
   FunnelChart,
   Grid,
   LineChart,
@@ -24,6 +25,9 @@ import {
   Textarea,
   VariablePicker,
   ZoomControls,
+  autoLayoutFlow,
+  bezierPath,
+  snapValue,
   type UploadedFileItem,
 } from '../src'
 
@@ -276,6 +280,81 @@ describe('Audit enhancements & new components', () => {
     const zoom = mount(ZoomControls, { props: { modelValue: 100 } })
     await zoom.find('button[aria-label="Zoom in"]').trigger('click')
     expect(zoom.emitted('update:modelValue')?.[0]).toEqual([110])
+
+    const flowWrapper = mount(FlowBuilderView, {
+      props: {
+        modelValue: {
+          id: 'f1',
+          name: 'IG Reel Auto DM',
+          active: true,
+          nodes: [
+            {
+              id: 't1',
+              kind: 'trigger',
+              title: 'Reel Comment',
+              x: 40,
+              y: 40,
+              triggerType: 'reel_comment',
+              keywords: ['LINK'],
+            },
+          ],
+          edges: [],
+        },
+      },
+    })
+    expect(flowWrapper.text()).toContain('Reel Comment')
+    expect(flowWrapper.text()).toContain('LINK')
+
+    await flowWrapper.findAll('button').find((b) => b.text().includes('Send DM'))!.trigger('click')
+    const updatedFlow = flowWrapper.emitted('update:modelValue')?.[0]?.[0] as {
+      nodes: Array<{ kind: string }>
+      edges: unknown[]
+    }
+    expect(updatedFlow.nodes).toHaveLength(2)
+    expect(updatedFlow.nodes[1]?.kind).toBe('message')
+    expect(updatedFlow.edges).toHaveLength(1)
+
+    await flowWrapper.findAll('button').find((b) => b.text().includes('Save'))!.trigger('click')
+    expect(flowWrapper.emitted('save')).toHaveLength(1)
+
+    // Auto-layout, Bézier curve, snap-to-grid, and 60-node virtualization
+    expect(snapValue(29, 18, true)).toBe(36)
+    const curve = bezierPath(100, 100, 200, 300)
+    expect(curve.d).toContain('M 100 100 C')
+
+    const largeNodes = Array.from({ length: 60 }, (_, idx) => ({
+      id: `n-${idx}`,
+      kind: idx === 0 ? ('trigger' as const) : ('message' as const),
+      title: `Node ${idx}`,
+      x: idx * 400,
+      y: idx * 300,
+    }))
+    const largeEdges = Array.from({ length: 59 }, (_, idx) => ({
+      id: `e-${idx}`,
+      source: `n-${Math.floor(idx / 2)}`,
+      target: `n-${idx + 1}`,
+    }))
+    const laidOut = autoLayoutFlow(largeNodes, largeEdges)
+    expect(laidOut[0]!.y).toBeLessThan(laidOut[1]!.y)
+
+    const largeFlow = mount(FlowBuilderView, {
+      props: {
+        modelValue: {
+          id: 'large',
+          name: 'Large Flow',
+          active: true,
+          nodes: largeNodes,
+          edges: largeEdges,
+        },
+      },
+    })
+    // Virtualization culls off-screen nodes (fewer than 60 DOM node cards rendered)
+    expect(largeFlow.findAll('[data-node-id]').length).toBeLessThan(60)
+    expect(largeFlow.find('[aria-label="Flow minimap"]').exists()).toBe(true)
+    largeFlow.unmount()
+
+    flowWrapper.unmount()
+
     vi.restoreAllMocks()
   })
 

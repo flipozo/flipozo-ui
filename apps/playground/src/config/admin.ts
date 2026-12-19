@@ -20,6 +20,7 @@ import {
   Table2,
   TicketPercent,
   Users,
+  Workflow,
 } from '@lucide/vue'
 import type { AdminUiConfig, AdminUser } from '@flipozo/admin-ui'
 
@@ -234,6 +235,13 @@ export const adminConfig: AdminUiConfig = {
       label: 'Workflows',
       href: '/workflows',
       icon: GitBranch,
+      section: 'Design System',
+    },
+    {
+      id: 'flow-builder',
+      label: 'DM Flow Builder',
+      href: '/flows',
+      icon: Workflow,
       section: 'Design System',
     },
     { id: 'theme', label: 'Theme Lab', href: '/theme', icon: Palette, section: 'Design System' },
