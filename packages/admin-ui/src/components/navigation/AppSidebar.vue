@@ -270,7 +270,13 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
             <template v-else>
               <Tooltip v-if="sidebar.collapsed.value">
                 <TooltipTrigger>
-                  <slot name="nav-link" :item="item" :active="isItemActive(item)" :collapsed="true">
+                  <slot
+                    name="nav-link"
+                    :item="item"
+                    :active="isItemActive(item)"
+                    :collapsed="true"
+                    :mobile="false"
+                  >
                     <a
                       :aria-label="item.label"
                       :href="item.disabled ? undefined : item.href"
@@ -303,7 +309,13 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
               </Tooltip>
 
               <div v-else>
-                <slot name="nav-link" :item="item" :active="isItemActive(item)" :collapsed="false">
+                <slot
+                  name="nav-link"
+                  :item="item"
+                  :active="isItemActive(item)"
+                  :collapsed="false"
+                  :mobile="false"
+                >
                   <a
                     :href="item.disabled ? undefined : item.href"
                     :aria-current="isItemActive(item) ? 'page' : undefined"
@@ -353,7 +365,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
 
   <!-- Mobile Drawer Sidebar -->
   <Sheet :open="sidebar.mobileOpen.value" @update:open="sidebar.setMobileOpen($event)">
-    <SheetContent side="left" class="w-64 bg-sidebar p-0 text-sidebar-foreground">
+    <SheetContent side="left" class="w-64 gap-0 bg-sidebar p-0 text-sidebar-foreground">
       <SheetTitle class="sr-only">{{ config.appName }} navigation</SheetTitle>
       <SheetDescription class="sr-only">Primary application navigation menu</SheetDescription>
 
@@ -363,7 +375,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
 
       <nav
         aria-label="Mobile navigation"
-        class="flex-1 space-y-4 overflow-y-auto p-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
+        class="flex-1 space-y-3 overflow-y-auto p-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
       >
         <div
           v-for="(section, sIdx) in sections"
@@ -372,7 +384,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         >
           <div
             v-if="section.title"
-            class="px-2.5 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+            class="px-2 pt-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
           >
             {{ section.title }}
           </div>
@@ -384,7 +396,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   :aria-expanded="isGroupOpen(item)"
                   :class="
                     cn(
-                      'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+                      'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm font-medium transition-colors',
                       isItemActive(item)
                         ? 'bg-sidebar-accent font-semibold text-foreground'
                         : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
@@ -428,6 +440,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                         :is-href-active="isHrefActive"
                         :is-item-active="isItemActive"
                         :show-active-indicator="false"
+                        compact
                         @toggle="toggleGroup"
                         @navigate="handleLinkClick"
                       >
@@ -445,6 +458,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                 :item="item"
                 :active="isItemActive(item)"
                 :collapsed="false"
+                :mobile="true"
               >
                 <a
                   :href="item.disabled ? undefined : item.href"
@@ -454,7 +468,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   :rel="item.external ? 'noopener noreferrer' : undefined"
                   :class="
                     cn(
-                      'flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors',
+                      'flex h-9 items-center justify-between gap-2 rounded-lg px-2 text-sm font-medium transition-colors',
                       isItemActive(item)
                         ? 'bg-sidebar-accent font-semibold text-foreground'
                         : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',

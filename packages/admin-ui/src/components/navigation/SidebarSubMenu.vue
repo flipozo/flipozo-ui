@@ -10,9 +10,11 @@ const props = withDefaults(
     isHrefActive: (href?: string) => boolean
     isItemActive: (item: NavItem) => boolean
     showActiveIndicator?: boolean
+    compact?: boolean
   }>(),
   {
     showActiveIndicator: true,
+    compact: false,
   },
 )
 
@@ -22,7 +24,12 @@ const emit = defineEmits<{
 }>()
 
 defineSlots<{
-  'nav-link'?: (props: { item: NavItem; active: boolean; collapsed: boolean }) => unknown
+  'nav-link'?: (props: {
+    item: NavItem
+    active: boolean
+    collapsed: boolean
+    mobile?: boolean
+  }) => unknown
 }>()
 
 function isOpen(id: string): boolean {
@@ -39,7 +46,8 @@ function isOpen(id: string): boolean {
           :aria-expanded="isOpen(child.id)"
           :class="
             cn(
-              'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
+              'flex w-full cursor-pointer items-center gap-2 rounded-lg py-1.5 text-sm font-medium transition-colors',
+              compact ? 'px-2' : 'px-2.5',
               isItemActive(child)
                 ? 'bg-sidebar-accent font-semibold text-foreground'
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
@@ -77,6 +85,7 @@ function isOpen(id: string): boolean {
                 :is-href-active="isHrefActive"
                 :is-item-active="isItemActive"
                 :show-active-indicator="showActiveIndicator"
+                :compact="compact"
                 @toggle="emit('toggle', $event)"
                 @navigate="(item, event) => emit('navigate', item, event)"
               >
@@ -94,7 +103,13 @@ function isOpen(id: string): boolean {
           class="absolute -left-[13.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
           aria-hidden="true"
         />
-        <slot name="nav-link" :item="child" :active="isHrefActive(child.href)" :collapsed="false">
+        <slot
+          name="nav-link"
+          :item="child"
+          :active="isHrefActive(child.href)"
+          :collapsed="false"
+          :mobile="compact"
+        >
           <a
             :href="child.disabled ? undefined : child.href"
             :aria-current="isHrefActive(child.href) ? 'page' : undefined"
@@ -103,7 +118,8 @@ function isOpen(id: string): boolean {
             :rel="child.external ? 'noopener noreferrer' : undefined"
             :class="
               cn(
-                'block rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
+                'block rounded-lg py-1.5 text-sm font-medium transition-colors',
+                compact ? 'px-2' : 'px-2.5',
                 isHrefActive(child.href)
                   ? 'bg-sidebar-accent font-semibold text-foreground'
                   : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',

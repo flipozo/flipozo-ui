@@ -2,6 +2,9 @@
 
 ## 0.1.7 (2026-12-21)
 
+- **AppSidebar & Mobile Drawer**:
+  - Removed the 16px header-to-nav gap in the mobile drawer `<SheetContent>` (`gap-0`) and tightened mobile nav section spacing (`space-y-3`).
+  - Set mobile drawer menu item and section heading horizontal padding to `8px` (`px-2`, passing `compact` / `mobile` to `SidebarSubMenu` and `#nav-link` slot) while preserving `10px` (`px-2.5`) on desktop.
 - **Toast (`ToastItem` & `useToast`)**:
   - Updated `<ToastTitle>` in `ToastItem.vue` from `font-semibold` to `font-medium` (`text-sm leading-snug text-title`).
   - Added universal variant-based fallback descriptions in `useToast.ts` so every toast displays a description even when none is passed explicitly.
