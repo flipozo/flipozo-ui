@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7 (2026-12-21)
+
+- **Toast (`ToastItem` & `useToast`)**:
+  - Updated `<ToastTitle>` in `ToastItem.vue` from `font-semibold` to `font-medium` (`text-sm leading-snug text-title`).
+  - Added universal variant-based fallback descriptions in `useToast.ts` so every toast displays a description even when none is passed explicitly.
+  - Added explicit descriptions to all `useLayoutBuilder.ts` toast notifications and the playground `UiPatternsShowcase.vue` toast demo buttons.
+- **Vite & Vitest Configs**:
+  - Replaced `__dirname` with `import.meta.dirname` across `packages/admin-ui/vite.config.ts`, `packages/admin-ui/vitest.config.ts`, and `apps/playground/vite.config.ts`.
+
 ## 0.1.6 (2026-12-19)
 
 - **Workflows & Flow Builder (`@flipozo/admin-ui/workflows`)**:

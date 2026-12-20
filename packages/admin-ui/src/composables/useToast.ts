@@ -1,5 +1,18 @@
 import { inject, ref } from 'vue'
-import { ADMIN_UI_CONTEXT_KEY, type ToastMessage, type ToastOptions } from '@/types/config'
+import {
+  ADMIN_UI_CONTEXT_KEY,
+  type ToastMessage,
+  type ToastOptions,
+  type ToastVariant,
+} from '@/types/config'
+
+const defaultDescriptions: Record<ToastVariant, string> = {
+  default: 'Notification update.',
+  success: 'The action completed successfully.',
+  error: 'Something went wrong. Please try again.',
+  warning: 'Please review before continuing.',
+  info: 'Here is an update for your workspace.',
+}
 
 export function createToastState() {
   const toasts = ref<ToastMessage[]>([])
@@ -18,11 +31,12 @@ export function createToastState() {
   function push(options: ToastOptions): string {
     const id = `toast-${++counter}-${Date.now()}`
     const duration = options.duration ?? 5000
+    const variant = options.variant ?? 'default'
     const message: ToastMessage = {
       id,
       title: options.title,
-      description: options.description,
-      variant: options.variant ?? 'default',
+      description: options.description?.trim() || defaultDescriptions[variant],
+      variant,
       duration,
     }
     toasts.value = [...toasts.value, message]

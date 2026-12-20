@@ -119,7 +119,7 @@ export function useLayoutBuilder(config: BuilderConfig) {
   function setAsDefault(id: string) {
     layouts.value = layouts.value.map((l) => ({ ...l, isDefault: l.id === id }))
     persist()
-    toast.success(`Default ${config.singularLabel} updated`)
+    toast.success(`Default ${config.singularLabel} updated`, 'This layout is now active by default.')
   }
 
   function duplicateLayout(layout: BuilderLayout) {
@@ -132,12 +132,16 @@ export function useLayoutBuilder(config: BuilderConfig) {
     persist()
     toast.success(
       `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} duplicated`,
+      `Created "${clone.name}".`,
     )
   }
 
   function deleteLayout(id: string) {
     if (layouts.value.length <= 1) {
-      toast.error(`At least one ${config.singularLabel} layout is required`)
+      toast.error(
+        `At least one ${config.singularLabel} layout is required`,
+        'Create another layout before deleting this one.',
+      )
       return
     }
     layouts.value = layouts.value.filter((l) => l.id !== id)
@@ -145,7 +149,10 @@ export function useLayoutBuilder(config: BuilderConfig) {
       layouts.value[0]!.isDefault = true
     }
     persist()
-    toast.info(`${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} deleted`)
+    toast.info(
+      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} deleted`,
+      'The layout has been removed.',
+    )
   }
 
   function exportJson(layout: BuilderLayout) {
@@ -156,14 +163,17 @@ export function useLayoutBuilder(config: BuilderConfig) {
     a.download = `${layout.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success('JSON exported')
+    toast.success('JSON exported', `Downloaded ${layout.name} layout schema.`)
   }
 
   function importJson(raw: string) {
     try {
       const parsed = JSON.parse(raw) as BuilderLayout
       if (!parsed.devices?.desktop || !parsed.devices?.mobile) {
-        toast.error(`Invalid ${config.singularLabel} schema JSON`)
+        toast.error(
+          `Invalid ${config.singularLabel} schema JSON`,
+          'Expected desktop and mobile device configurations.',
+        )
         return false
       }
       parsed.id = builderUid(config.kind === 'header' ? 'hdr' : 'ftr')
@@ -175,10 +185,11 @@ export function useLayoutBuilder(config: BuilderConfig) {
       importModalOpen.value = false
       toast.success(
         `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} imported`,
+        `Added "${parsed.name}" to your layouts.`,
       )
       return true
     } catch {
-      toast.error('Could not parse JSON')
+      toast.error('Could not parse JSON', 'Verify the JSON syntax and try again.')
       return false
     }
   }
@@ -187,7 +198,10 @@ export function useLayoutBuilder(config: BuilderConfig) {
     if (!activeLayout.value) return
     activeLayout.value.updatedAt = new Date().toISOString().slice(0, 10)
     persist()
-    toast.success(`${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} saved`)
+    toast.success(
+      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} saved`,
+      `Changes to "${activeLayout.value.name}" have been saved.`,
+    )
   }
 
   function openAddModal(rowId: string, colKey: string) {

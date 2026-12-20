@@ -500,11 +500,21 @@ const slides = [
     <!-- Toasts -->
     <Card v-else-if="section === 'toasts'">
       <CardContent class="flex flex-wrap gap-2 pt-6">
-        <Button @click="toast.success('Changes saved')">Success Toast</Button>
-        <Button variant="outline" @click="toast.info('Background job queued')">Info Toast</Button>
-        <Button variant="destructive" @click="toast.error('Failed to connect to server')"
-          >Error Toast</Button
+        <Button @click="toast.success('Changes saved', 'Your workspace preferences have been updated.')">
+          Success Toast
+        </Button>
+        <Button
+          variant="outline"
+          @click="toast.info('Background job queued', 'Your export will be ready in a few moments.')"
         >
+          Info Toast
+        </Button>
+        <Button
+          variant="destructive"
+          @click="toast.error('Failed to connect to server', 'Check your network connection and try again.')"
+        >
+          Error Toast
+        </Button>
       </CardContent>
     </Card>
 

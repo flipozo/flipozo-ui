@@ -56,7 +56,7 @@ const iconBgClasses: Record<ToastMessage['variant'], string> = {
     </span>
 
     <div class="min-w-0 flex-1">
-      <ToastTitle class="text-sm font-semibold leading-snug text-title">{{ toast.title }}</ToastTitle>
+      <ToastTitle class="text-sm font-medium leading-snug text-title">{{ toast.title }}</ToastTitle>
       <ToastDescription
         v-if="toast.description"
         class="mt-0.5 text-xs leading-snug text-muted-foreground"
