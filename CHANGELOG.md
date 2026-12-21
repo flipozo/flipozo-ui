@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.8 (2026-12-21)
+
+- **Charts (`@flipozo/admin-ui/charts` & Unovis 1.9.0)**:
+  - Upgraded `@unovis/ts` and `@unovis/vue` to `^1.9.0` with native built-in gradient fills.
+  - Added `TimelineChart` (`TimelineDatum`), `NestedDonutChart` (`NestedDonutDatum`), `RadialBarChart` (`RadialBarDatum`), `TreemapChart` (`TreemapDatum`), and `SankeyChart` (`SankeyData`, `SankeyNodeDatum`, `SankeyLinkDatum`).
+  - Added optional `gradient` prop support to `LineChart`, `BarChart`, and `DonutChart`.
+  - Added the **Built-in Gradient Fills (Unovis 1.9)** showcase section in `apps/playground/src/pages/Charts.vue` (including Horizontal Stacked Bar, Plot-wide `userSpaceOnUse` Stacked Bar, Waterfall, and `VisBulletLegend`).
+- **Styling & Variants (`tailwind-variants`)**:
+  - Replaced `class-variance-authority`, `clsx`, and `tailwind-merge` with `tailwind-variants` (`^4.1.0`) across `Alert`, `Badge`, `Button`, `Container`, `Grid`, `Stack`, and `src/lib/cn.ts`.
+- **Dependencies & CI**:
+  - Upgraded `@lucide/vue` to `^1.94.0` and `@vitejs/plugin-vue` to `^6.1.2`.
+  - Upgraded GitHub Actions in `.github/workflows/ci.yml` and `.github/workflows/release.yml` to native Node 24 releases (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-go@v7`, `actions/upload-artifact@v7`, `pnpm/action-setup@v6`, `changesets/action@v2`).
+
 ## 0.1.7 (2026-12-21)
 
 - **AppSidebar & Mobile Drawer**:

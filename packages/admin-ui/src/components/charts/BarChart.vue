@@ -5,6 +5,7 @@ import VisAxis from '@unovis/vue/components/axis'
 import VisGroupedBar from '@unovis/vue/components/grouped-bar'
 import VisTooltip from '@unovis/vue/components/tooltip'
 import { GroupedBar } from '@unovis/ts/components/grouped-bar'
+import type { Gradient } from '@unovis/ts/types/gradient'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/formatters'
@@ -19,6 +20,7 @@ const props = withDefaults(
     locale?: string
     valuePrefix?: string
     height?: number
+    gradient?: Gradient | boolean
   }>(),
   {
     loading: false,
@@ -75,6 +77,7 @@ const tooltipTriggers = {
               color="var(--vis-color0)"
               :rounded-corners="4"
               :bar-padding="0.2"
+              :gradient="gradient"
             />
             <VisAxis
               type="x"

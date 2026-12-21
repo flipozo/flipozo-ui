@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { cva, type VariantProps } from 'class-variance-authority'
+import { tv, type VariantProps } from 'tailwind-variants'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
-import { cn } from '@/lib/cn'
 
-const gridVariants = cva('grid', {
+const gridVariants = tv({
+  base: 'grid',
   variants: {
     cols: {
       1: 'grid-cols-1',
@@ -43,7 +43,7 @@ const props = withDefaults(defineProps<GridProps>(), {
 </script>
 
 <template>
-  <Primitive :as="as" :as-child="asChild" :class="cn(gridVariants({ cols, gap }), props.class)">
+  <Primitive :as="as" :as-child="asChild" :class="gridVariants({ cols, gap, class: props.class })">
     <slot />
   </Primitive>
 </template>

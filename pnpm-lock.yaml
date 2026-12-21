@@ -237,14 +237,14 @@ importers:
         specifier: workspace:*
         version: link:../../packages/admin-ui
       '@lucide/vue':
-        specifier: ^1.89.0
-        version: 1.89.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.94.0
+        version: 1.94.0(vue@3.5.47(typescript@6.0.3))
       '@unovis/ts':
-        specifier: ^1.8.1
-        version: 1.8.1(react@19.3.1)
+        specifier: ^1.9.0
+        version: 1.9.0(react@19.3.1)
       '@unovis/vue':
-        specifier: ^1.8.1
-        version: 1.8.1(@unovis/ts@1.8.1(react@19.3.1))(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.9.0
+        version: 1.9.0(@unovis/ts@1.9.0(react@19.3.1))(vue@3.5.47(typescript@6.0.3))
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@6.0.3)
@@ -256,8 +256,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@vitejs/plugin-vue':
-        specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+        specifier: ^6.1.2
+        version: 6.1.2(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -271,8 +271,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/admin-ui
       '@lucide/vue':
-        specifier: ^1.89.0
-        version: 1.89.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.94.0
+        version: 1.94.0(vue@3.5.47(typescript@6.0.3))
       vue:
         specifier: ^3.5.47
         version: 3.5.47(typescript@6.0.3)
@@ -287,8 +287,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@vitejs/plugin-vue':
-        specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+        specifier: ^6.1.2
+        version: 6.1.2(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       storybook:
         specifier: ^11.0.3
         version: 11.0.3(prettier@3.10.2)(react@19.3.1)
@@ -302,33 +302,27 @@ importers:
   packages/admin-ui:
     dependencies:
       '@lucide/vue':
-        specifier: ^1.89.0
-        version: 1.89.0(vue@3.5.47(typescript@6.0.3))
+        specifier: ^1.94.0
+        version: 1.94.0(vue@3.5.47(typescript@6.0.3))
       '@unovis/ts':
-        specifier: ^1.8.1
-        version: 1.8.1(react@19.3.1)
+        specifier: ^1.9.0
+        version: 1.9.0(react@19.3.1)
       '@unovis/vue':
-        specifier: ^1.8.1
-        version: 1.8.1(@unovis/ts@1.8.1(react@19.3.1))(vue@3.5.47(typescript@6.0.3))
-      class-variance-authority:
-        specifier: ^0.7.1
-        version: 0.7.1
-      clsx:
-        specifier: ^2.1.1
-        version: 2.1.1
+        specifier: ^1.9.0
+        version: 1.9.0(@unovis/ts@1.9.0(react@19.3.1))(vue@3.5.47(typescript@6.0.3))
       reka-ui:
         specifier: 3.0.0-alpha.1
         version: 3.0.0-alpha.1(vue@3.5.47(typescript@6.0.3))
-      tailwind-merge:
-        specifier: ^3.7.3
-        version: 3.7.3
+      tailwind-variants:
+        specifier: ^4.1.0
+        version: 4.1.0
     devDependencies:
       '@fontsource-variable/inter':
         specifier: ^5.3.2
         version: 5.3.2
       '@vitejs/plugin-vue':
-        specifier: ^6.1.1
-        version: 6.1.1(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
+        specifier: ^6.1.2
+        version: 6.1.2(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.47)(@vue/server-renderer@3.5.47)(vue@3.5.47(typescript@6.0.3))
@@ -745,8 +739,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucide/vue@1.89.0':
-    resolution: {integrity: sha512-UxuR7PqY6VHi5VW6BqmavX6Eh0yeG9GvrQf0r6zhsOYu9mNbJXs83NGKPMmIpZvL4+Jzz4K6WZEY9bKAy8n6rA==}
+  '@lucide/vue@1.94.0':
+    resolution: {integrity: sha512-p5Zn9teNLyrZqF3hC5ZnynqXqOOmw+Ax5d1aZ8QgqvkU1tQ9sI+m2M3AQdz4q2JwGWnkY6sz1q0CpD2jsGIfZQ==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -1149,6 +1143,9 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
+  '@rolldown/pluginutils@1.1.2':
+    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
   '@rollup/pluginutils@5.6.0':
     resolution: {integrity: sha512-sHGIxCuydUbd2Rr3eg5TQqXSIA5Gi7esaC0T+v1Wr4n2jbJMXb9r133pRajV+5HM3dgr0bJIQQPO6ZxXabFTYQ==}
     engines: {node: '>=14.0.0'}
@@ -1499,17 +1496,17 @@ packages:
   '@unovis/graphlibrary@2.2.0-3':
     resolution: {integrity: sha512-ReEjk/cDih+q+z0U0EluHpPWlfj31v+nIglmfCNUuNuTv5FtGOKTYHbUSISX6SxHR1RZMLfP/kNniPr0H9KRIw==}
 
-  '@unovis/ts@1.8.1':
-    resolution: {integrity: sha512-PQHaRc38OQOaPnaS2TjyUMup+knpu/134JcWOQ451zX/GRETHEuUfZxUHRqeLULhXDcQn2umTaMyExI6zegOdA==}
+  '@unovis/ts@1.9.0':
+    resolution: {integrity: sha512-oL5dQMiFkyZKjptyNX7kYXG/8wh5VAUgVmhZEFGT1u0+9l8qe+7sX3vJSCuaMTgMVyWm2RW2Mfmq5r253M6h2g==}
 
-  '@unovis/vue@1.8.1':
-    resolution: {integrity: sha512-Kt/HfYvIq6fJfTMXHg1rdusmd2JdzQpF6ln9EAb59n+GrVn7Qb+vscjJ5ckrCqv+AhxAbeBew1W8+tt+VmnWZQ==}
+  '@unovis/vue@1.9.0':
+    resolution: {integrity: sha512-dmVUFGe+W0Qj/dXrS6bZJBbagntOjyNP+yg+vlUVgmg7m2O/+LqNfoKjxDxu3sP9yey3MZt/iCjMia9O/6cQaQ==}
     peerDependencies:
-      '@unovis/ts': 1.8.1
+      '@unovis/ts': 1.9.0
       vue: ^3
 
-  '@vitejs/plugin-vue@6.1.1':
-    resolution: {integrity: sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==}
+  '@vitejs/plugin-vue@6.1.2':
+    resolution: {integrity: sha512-y8jggAgWIHNKA9/L15iEosqYrxIev4pj2akrYMfJ2VSLpLjRSJOakEj36g/QF1pxwN+I68B1PfayJ6kPREBdAA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
@@ -1734,13 +1731,6 @@ packages:
   chokidar@6.0.0:
     resolution: {integrity: sha512-Ec2Z7wpcKBiMpR7DxteoqS/sq5G5d2A4fpxzPv6+fD7xNNdrTghn7L11YwV5EN1B3i72Erc3XVT5FkWIDx90+A==}
     engines: {node: '>= 22.22'}
-
-  class-variance-authority@0.7.1:
-    resolution: {integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==}
-
-  clsx@2.1.1:
-    resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
-    engines: {node: '>=6'}
 
   commander@14.0.3:
     resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
@@ -2742,8 +2732,9 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
-  tailwind-merge@3.7.3:
-    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
+  tailwind-variants@4.1.0:
+    resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
+    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -3518,7 +3509,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucide/vue@1.89.0(vue@3.5.47(typescript@6.0.3))':
+  '@lucide/vue@1.94.0(vue@3.5.47(typescript@6.0.3))':
     dependencies:
       vue: 3.5.47(typescript@6.0.3)
 
@@ -3771,6 +3762,8 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.1': {}
+
+  '@rolldown/pluginutils@1.1.2': {}
 
   '@rollup/pluginutils@5.6.0':
     dependencies:
@@ -4145,7 +4138,7 @@ snapshots:
     dependencies:
       lodash-es: 4.18.1
 
-  '@unovis/ts@1.8.1(react@19.3.1)':
+  '@unovis/ts@1.9.0(react@19.3.1)':
     dependencies:
       '@maplibre/maplibre-gl-style-spec': 26.4.1
       '@types/d3-array': 3.2.2
@@ -4214,14 +4207,14 @@ snapshots:
       - react
       - use-sync-external-store
 
-  '@unovis/vue@1.8.1(@unovis/ts@1.8.1(react@19.3.1))(vue@3.5.47(typescript@6.0.3))':
+  '@unovis/vue@1.9.0(@unovis/ts@1.9.0(react@19.3.1))(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@unovis/ts': 1.8.1(react@19.3.1)
+      '@unovis/ts': 1.9.0(react@19.3.1)
       vue: 3.5.47(typescript@6.0.3)
 
-  '@vitejs/plugin-vue@6.1.1(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))':
+  '@vitejs/plugin-vue@6.1.2(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3))':
     dependencies:
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
       vite: 8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vue: 3.5.47(typescript@6.0.3)
 
@@ -4472,12 +4465,6 @@ snapshots:
   chokidar@6.0.0:
     dependencies:
       readdirp: 5.1.1
-
-  class-variance-authority@0.7.1:
-    dependencies:
-      clsx: 2.1.1
-
-  clsx@2.1.1: {}
 
   commander@14.0.3: {}
 
@@ -5476,7 +5463,7 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tailwind-merge@3.7.3: {}
+  tailwind-variants@4.1.0: {}
 
   tailwindcss@4.3.5: {}
 

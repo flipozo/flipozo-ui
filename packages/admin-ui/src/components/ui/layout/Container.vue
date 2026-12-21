@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { cva, type VariantProps } from 'class-variance-authority'
+import { tv, type VariantProps } from 'tailwind-variants'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
-import { cn } from '@/lib/cn'
 
-const containerVariants = cva('mx-auto w-full px-4 sm:px-6', {
+const containerVariants = tv({
+  base: 'mx-auto w-full px-4 sm:px-6',
   variants: {
     size: {
       sm: 'max-w-2xl',
@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<ContainerProps>(), {
 </script>
 
 <template>
-  <Primitive :as="as" :as-child="asChild" :class="cn(containerVariants({ size }), props.class)">
+  <Primitive :as="as" :as-child="asChild" :class="containerVariants({ size, class: props.class })">
     <slot />
   </Primitive>
 </template>

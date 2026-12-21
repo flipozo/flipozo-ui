@@ -72,15 +72,7 @@ export default defineConfig({
       fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
-      external: [
-        'vue',
-        'reka-ui',
-        '@lucide/vue',
-        /^@unovis\//,
-        'class-variance-authority',
-        'clsx',
-        'tailwind-merge',
-      ],
+      external: ['vue', 'reka-ui', '@lucide/vue', /^@unovis\//, 'tailwind-variants'],
     },
     sourcemap: false,
     emptyOutDir: true,

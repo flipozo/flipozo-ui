@@ -5,6 +5,7 @@ import VisSingleContainer from '@unovis/vue/containers/single-container'
 import VisDonut from '@unovis/vue/components/donut'
 import VisTooltip from '@unovis/vue/components/tooltip'
 import { Donut } from '@unovis/ts/components/donut'
+import type { Gradient } from '@unovis/ts/types/gradient'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/formatters'
@@ -17,6 +18,7 @@ const props = withDefaults(
     data: ChartDatum[]
     loading?: boolean
     locale?: string
+    gradient?: Gradient | boolean
   }>(),
   {
     loading: false,
@@ -76,6 +78,7 @@ const tooltipTriggers = {
             <VisDonut
               :value="value"
               :color="color"
+              :gradient="gradient"
               :arc-width="20"
               :pad-angle="0.02"
               :central-label="formatNumber(total, locale)"

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { tv, type VariantProps } from 'tailwind-variants'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
-import { cn } from '@/lib/cn'
 
-const alertVariants = cva('relative flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', {
+const alertVariants = tv({
+  base: 'relative flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
   variants: {
     variant: {
       info: 'border-border bg-info-subtle text-info',
@@ -55,7 +55,7 @@ function handleDismiss() {
 </script>
 
 <template>
-  <div v-if="!dismissed" :role="role" :class="cn(alertVariants({ variant }), props.class)">
+  <div v-if="!dismissed" :role="role" :class="alertVariants({ variant, class: props.class })">
     <slot name="icon">
       <component :is="iconComponent" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
     </slot>

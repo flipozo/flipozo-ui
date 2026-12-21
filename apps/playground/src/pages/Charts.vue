@@ -11,10 +11,21 @@ import {
   DonutChart,
   FunnelChart,
   LineChart,
+  NestedDonutChart,
   PageHeader,
+  RadialBarChart,
+  SankeyChart,
   SparklineChart,
+  TimelineChart,
+  TreemapChart,
   type ChartDatum,
+  type NestedDonutDatum,
+  type RadialBarDatum,
+  type SankeyData,
+  type TimelineDatum,
+  type TreemapDatum,
 } from '@flipozo/admin-ui'
+import VisBulletLegend from '@unovis/vue/html-components/bullet-legend'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
 import VisArea from '@unovis/vue/components/area'
 import VisAxis from '@unovis/vue/components/axis'
@@ -25,6 +36,8 @@ import VisScatter from '@unovis/vue/components/scatter'
 import VisStackedBar from '@unovis/vue/components/stacked-bar'
 import VisTooltip from '@unovis/vue/components/tooltip'
 import { CurveType } from '@unovis/ts/types/curve'
+import { GradientUnits } from '@unovis/ts/types/gradient'
+import { Orientation } from '@unovis/ts/types/position'
 import { GroupedBar } from '@unovis/ts/components/grouped-bar'
 import { Scatter } from '@unovis/ts/components/scatter'
 import { StackedBar } from '@unovis/ts/components/stacked-bar'
@@ -162,6 +175,106 @@ const scatterTriggers = {
   [Scatter.selectors.point]: (d: ScatterPoint) =>
     `<div style="font-size:12px;line-height:1.5"><strong>${d.segment}</strong><br/>Duration: ${d.duration}m · Order: $${d.orderValue}</div>`,
 }
+
+const timelineData: TimelineDatum[] = [
+  {
+    row: 'Alerts',
+    start: new Date('2026-10-18').getTime(),
+    end: new Date('2026-10-24').getTime(),
+    label: 'Triage',
+  },
+  {
+    row: 'Alerts',
+    start: new Date('2026-10-26').getTime(),
+    end: new Date('2026-11-02').getTime(),
+    label: 'Resolve',
+  },
+  {
+    row: 'Cloud',
+    start: new Date('2026-10-20').getTime(),
+    end: new Date('2026-10-23').getTime(),
+    label: 'Audit',
+  },
+  {
+    row: 'Cloud',
+    start: new Date('2026-10-25').getTime(),
+    end: new Date('2026-10-30').getTime(),
+    label: 'Patch',
+  },
+  {
+    row: 'SaaS',
+    start: new Date('2026-10-19').getTime(),
+    end: new Date('2026-10-25').getTime(),
+    label: 'Sync',
+  },
+  {
+    row: 'Identity',
+    start: new Date('2026-10-22').getTime(),
+    end: new Date('2026-10-28').getTime(),
+    label: 'SSO',
+  },
+]
+
+const nestedDonutData: NestedDonutDatum[] = [
+  { group: 'Cloud', subgroup: 'AWS', value: 28 },
+  { group: 'Cloud', subgroup: 'GCP', value: 14 },
+  { group: 'Cloud', subgroup: 'Azure', value: 11 },
+  { group: 'Identity', subgroup: 'Okta', value: 34 },
+  { group: 'Identity', subgroup: 'Entra ID', value: 21 },
+  { group: 'SaaS', subgroup: 'GitHub', value: 17 },
+  { group: 'SaaS', subgroup: 'Slack', value: 8 },
+]
+
+const radialBarData: RadialBarDatum[] = [
+  { label: 'Uptime', value: 92, maxValue: 100 },
+  { label: 'SLA Met', value: 78, maxValue: 100 },
+  { label: 'Automated', value: 64, maxValue: 100 },
+]
+
+const treemapData: TreemapDatum[] = [
+  { category: 'Identity', label: 'Okta', value: 34 },
+  { category: 'Identity', label: 'Entra ID', value: 21 },
+  { category: 'Identity', label: 'Google', value: 9 },
+  { category: 'Cloud', label: 'AWS', value: 28 },
+  { category: 'Cloud', label: 'GCP', value: 14 },
+  { category: 'Cloud', label: 'Azure', value: 11 },
+  { category: 'SaaS', label: 'GitHub', value: 17 },
+  { category: 'SaaS', label: 'Slack', value: 8 },
+  { category: 'SaaS', label: 'Jira', value: 6 },
+]
+
+const sankeyData: SankeyData = {
+  nodes: [
+    { id: 'alerts', label: 'Alerts' },
+    { id: 'triaged', label: 'Triaged' },
+    { id: 'auto', label: 'Auto-closed' },
+    { id: 'benign', label: 'Benign' },
+    { id: 'incident', label: 'Incident' },
+  ],
+  links: [
+    { source: 'alerts', target: 'auto', value: 48 },
+    { source: 'alerts', target: 'triaged', value: 34 },
+    { source: 'triaged', target: 'benign', value: 22 },
+    { source: 'triaged', target: 'incident', value: 12 },
+  ],
+}
+
+const waterfallData = [
+  { label: 'Start', base: 0, delta: 12, positive: true },
+  { label: 'Sales', base: 12, delta: 7, positive: true },
+  { label: 'Refunds', base: 14, delta: 5, positive: false },
+  { label: 'Upsells', base: 14, delta: 9, positive: true },
+  { label: 'Churn', base: 12, delta: 11, positive: false },
+  { label: 'Net', base: 12, delta: 5, positive: true },
+  { label: 'Fees', base: 13, delta: 4, positive: false },
+  { label: 'End', base: 13, delta: 8, positive: true },
+]
+
+const legendItems = [
+  { name: 'Series A', color: 'var(--vis-color0)', gradient: true },
+  { name: 'Series B', color: 'var(--vis-color1)', gradient: true },
+  { name: 'Series C', color: 'var(--vis-color2)', gradient: true },
+]
 </script>
 
 <template>
@@ -364,11 +477,164 @@ const scatterTriggers = {
               color="var(--vis-color1)"
             />
             <VisAxis type="x" label="Minutes" :grid-line="false" />
-            <VisAxis type="y" :domain-line="false" :tick-format="(v: number) => `$${v}`" />
+            <VisAxis :domain-line="false" type="y" :tick-format="(v: number) => `$${v}`" />
             <VisTooltip :triggers="scatterTriggers" />
           </VisXYContainer>
         </CardContent>
       </Card>
+    </div>
+
+    <div class="space-y-4 pt-2">
+      <div>
+        <h2 class="text-lg font-semibold text-title">Built-in Gradient Fills (Unovis 1.9)</h2>
+        <p class="text-sm text-muted-foreground">
+          Native gradient accessor across Timeline, Nested Donut, Radial Bar, Treemap, Sankey,
+          Stacked Bar, Waterfall, and Bullet Legend.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <TimelineChart
+          title="Timeline — Left to Right Gradient"
+          description="Unovis VisTimeline with built-in gradient"
+          :data="timelineData"
+          :loading="loading"
+        />
+        <NestedDonutChart
+          title="Nested Donut — Radial Per Ring"
+          description="Hierarchical breakdown with radial gradient"
+          :data="nestedDonutData"
+          central-sub-label="Alerts"
+          :loading="loading"
+        />
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <RadialBarChart
+          title="Radial Bar — Radial Per Ring"
+          description="Progress rings with gradient fills"
+          :data="radialBarData"
+          central-sub-label="Avg"
+          :loading="loading"
+        />
+        <TreemapChart
+          title="Treemap — Gradient Tiles"
+          description="0.95 → 0.9 opacity with 20% lighter end stop"
+          :data="treemapData"
+          :tile-gradient="
+            () => ({
+              stops: [
+                { offset: 0, opacity: 0.95 },
+                { offset: 1, opacity: 0.9, colorShift: 0.2 },
+              ],
+            })
+          "
+          :loading="loading"
+        />
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <SankeyChart
+          title="Sankey — Node Fade & Source → Target Links"
+          description="Flow diagram with built-in node and link gradients"
+          :data="sankeyData"
+          :loading="loading"
+        />
+        <Card>
+          <CardHeader>
+            <CardTitle>Horizontal Stacked Bar — Base Fade</CardTitle>
+            <CardDescription>Orientation.Horizontal with gradient</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <VisXYContainer :data="supportTickets" :height="240">
+              <VisStackedBar
+                :x="idxX"
+                :y="[
+                  (d: SupportPoint) => d.low,
+                  (d: SupportPoint) => d.medium,
+                  (d: SupportPoint) => d.high,
+                ]"
+                :color="['var(--vis-color0)', 'var(--vis-color1)', 'var(--vis-color2)']"
+                :orientation="Orientation.Horizontal"
+                :gradient="true"
+                :rounded-corners="3"
+              />
+              <VisAxis type="x" :domain-line="false" />
+              <VisAxis
+                type="y"
+                :tick-format="(i: number) => supportTickets[Math.round(i)]?.label ?? ''"
+                :grid-line="false"
+                :num-ticks="supportTickets.length"
+              />
+              <VisTooltip :triggers="stackedBarTriggers" />
+            </VisXYContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Stacked Bar — Plot-wide Fade (userSpaceOnUse)</CardTitle>
+            <CardDescription>Continuous gradient across the entire plot height</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <VisXYContainer :data="supportTickets" :height="220">
+              <VisStackedBar
+                :x="idxX"
+                :y="[
+                  (d: SupportPoint) => d.low,
+                  (d: SupportPoint) => d.medium,
+                  (d: SupportPoint) => d.high,
+                ]"
+                :color="['var(--vis-color0)', 'var(--vis-color1)', 'var(--vis-color2)']"
+                :gradient="() => ({ units: GradientUnits.UserSpaceOnUse })"
+                :rounded-corners="3"
+              />
+              <VisAxis
+                type="x"
+                :tick-format="(i: number) => supportTickets[Math.round(i)]?.label ?? ''"
+                :grid-line="false"
+                :num-ticks="supportTickets.length"
+              />
+              <VisAxis type="y" :domain-line="false" />
+              <VisTooltip :triggers="stackedBarTriggers" />
+            </VisXYContainer>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Waterfall &amp; Bullet Legend</CardTitle>
+            <CardDescription>StackedBar baseline waterfall + gradient bullets</CardDescription>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <VisXYContainer :data="waterfallData" :height="180">
+              <VisStackedBar
+                :x="idxX"
+                :y="(d: (typeof waterfallData)[number]) => d.delta"
+                :baseline="(d: (typeof waterfallData)[number]) => d.base"
+                :color="
+                  (d: (typeof waterfallData)[number]) =>
+                    d.positive ? 'var(--vis-color2)' : 'var(--vis-color4)'
+                "
+                :gradient="true"
+                :rounded-corners="3"
+              />
+              <VisAxis
+                type="x"
+                :tick-format="(i: number) => waterfallData[Math.round(i)]?.label ?? ''"
+                :grid-line="false"
+                :num-ticks="waterfallData.length"
+              />
+              <VisAxis type="y" :domain-line="false" />
+            </VisXYContainer>
+            <div class="pt-1">
+              <VisBulletLegend :items="legendItems" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   </div>
 </template>

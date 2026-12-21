@@ -7,6 +7,7 @@ import VisCrosshair from '@unovis/vue/components/crosshair'
 import VisLine from '@unovis/vue/components/line'
 import VisTooltip from '@unovis/vue/components/tooltip'
 import { CurveType } from '@unovis/ts/types/curve'
+import type { Gradient } from '@unovis/ts/types/gradient'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/formatters'
@@ -25,6 +26,7 @@ const props = withDefaults(
     locale?: string
     valuePrefix?: string
     height?: number
+    gradient?: Gradient | boolean
   }>(),
   {
     loading: false,
@@ -79,7 +81,8 @@ function tooltipTemplate(d: ChartDatum): string {
               :y="y"
               :curve-type="CurveType.MonotoneX"
               color="var(--vis-color0)"
-              :opacity="0.12"
+              :opacity="gradient ? 1 : 0.12"
+              :gradient="gradient"
             />
             <VisLine
               :x="x"

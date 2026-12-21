@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { cva, type VariantProps } from 'class-variance-authority'
+import { tv, type VariantProps } from 'tailwind-variants'
 import { Primitive, type PrimitiveProps } from 'reka-ui'
-import { cn } from '@/lib/cn'
 
-const stackVariants = cva('flex', {
+const stackVariants = tv({
+  base: 'flex',
   variants: {
     direction: {
       vertical: 'flex-col',
@@ -67,7 +67,7 @@ const props = withDefaults(defineProps<StackProps>(), {
   <Primitive
     :as="as"
     :as-child="asChild"
-    :class="cn(stackVariants({ direction, gap, align, justify, wrap }), props.class)"
+    :class="stackVariants({ direction, gap, align, justify, wrap, class: props.class })"
   >
     <slot />
   </Primitive>
