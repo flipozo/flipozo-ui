@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.8 (2026-12-21)
+## 0.1.7 (2026-12-21)
 
 - **Charts (`@flipozo/admin-ui/charts` & Unovis 1.9.0)**:
   - Upgraded `@unovis/ts` and `@unovis/vue` to `^1.9.0` with native built-in gradient fills.
@@ -12,9 +12,6 @@
 - **Dependencies & CI**:
   - Upgraded `@lucide/vue` to `^1.94.0` and `@vitejs/plugin-vue` to `^6.1.2`.
   - Upgraded GitHub Actions in `.github/workflows/ci.yml` and `.github/workflows/release.yml` to native Node 24 releases (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-go@v7`, `actions/upload-artifact@v7`, `pnpm/action-setup@v6`, `changesets/action@v2`).
-
-## 0.1.7 (2026-12-21)
-
 - **AppSidebar & Mobile Drawer**:
   - Removed the 16px header-to-nav gap in the mobile drawer `<SheetContent>` (`gap-0`) and tightened mobile nav section spacing (`space-y-3`).
   - Set mobile drawer menu item and section heading horizontal padding to `8px` (`px-2`, passing `compact` / `mobile` to `SidebarSubMenu` and `#nav-link` slot) while preserving `10px` (`px-2.5`) on desktop.
