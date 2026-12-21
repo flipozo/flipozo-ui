@@ -20,11 +20,7 @@ import {
   Underline,
   Undo2,
 } from '@lucide/vue'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -153,15 +149,7 @@ function insertLink() {
   }
   exec('createLink', safe)
 }
-const TEXT_COLORS = [
-  '#1c2732',
-  '#565865',
-  '#f04438',
-  '#f59e0b',
-  '#10b981',
-  '#3b82f6',
-  '#8b5cf6',
-]
+const TEXT_COLORS = ['#1c2732', '#565865', '#f04438', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6']
 
 const showHtml = ref(false)
 let savedRange: Range | null = null

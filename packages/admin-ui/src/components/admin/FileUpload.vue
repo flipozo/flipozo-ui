@@ -192,9 +192,7 @@ function removeFile(id: string) {
               <span v-if="item.status === 'error'" class="ml-1.5 font-medium text-destructive">
                 · Upload failed
               </span>
-              <span v-else-if="item.status === 'uploading'" class="ml-1.5">
-                · Uploading…
-              </span>
+              <span v-else-if="item.status === 'uploading'" class="ml-1.5"> · Uploading… </span>
             </p>
             <div
               v-if="item.progress !== undefined && item.progress < 100 && item.status !== 'error'"

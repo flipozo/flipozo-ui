@@ -67,50 +67,47 @@ import {
 
 Contains all the parts of a year picker
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `calendarLabel` | The accessible label for the year picker | `string` | No | - |
-| `defaultPlaceholder` | The default placeholder date | `DateValue` | No | - |
-| `defaultValue` | The default value for the year picker | `DateValue` | No | - |
-| `dir` | The reading direction of the calendar when applicable. If omitted, inherits globally from ConfigProvider or assumes LTR. | `"ltr" \| "rtl"` | No | - |
-| `disabled` | Whether the year picker is disabled | `boolean` | No | `false` |
-| `initialFocus` | If true, the year picker will focus the selected year, today, or the first year of the range on mount | `boolean` | No | `false` |
-| `isYearDisabled` | A function that returns whether or not a year is disabled | `Matcher` | No | - |
-| `isYearUnavailable` | A function that returns whether or not a year is unavailable | `Matcher` | No | - |
-| `locale` | The locale to use for formatting dates | `string` | No | - |
-| `maxValue` | The maximum date that can be selected | `DateValue` | No | - |
-| `minValue` | The minimum date that can be selected | `DateValue` | No | - |
-| `modelValue` | The controlled selected year value of the year picker. Can be bound as v-model. | `DateValue \| DateValue[] \| null` | No | - |
-| `multiple` | Whether multiple years can be selected | `boolean` | No | `false` |
-| `nextPage` | A function that returns the next page of the year picker. Receives the current placeholder as an argument. | `((placeholder: DateValue) => DateValue)` | No | - |
-| `placeholder` | The placeholder date, which is used to determine what year range to display when no date is selected | `DateValue` | No | - |
-| `preventDeselect` | Whether or not to prevent the user from deselecting a date without selecting another date first | `boolean` | No | `false` |
-| `prevPage` | A function that returns the previous page of the year picker. Receives the current placeholder as an argument. | `((placeholder: DateValue) => DateValue)` | No | - |
-| `readonly` | Whether the year picker is readonly | `boolean` | No | `false` |
-| `yearsPerPage` | Number of years to display per page | `number` | No | `12` |
+| Name                 | Description                                                                                                                                       | Type                                      | Required | Default |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------- | ------- |
+| `as`                 | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                      | No       | `"div"` |
+| `asChild`            | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                 | No       | -       |
+| `calendarLabel`      | The accessible label for the year picker                                                                                                          | `string`                                  | No       | -       |
+| `defaultPlaceholder` | The default placeholder date                                                                                                                      | `DateValue`                               | No       | -       |
+| `defaultValue`       | The default value for the year picker                                                                                                             | `DateValue`                               | No       | -       |
+| `dir`                | The reading direction of the calendar when applicable. If omitted, inherits globally from ConfigProvider or assumes LTR.                          | `"ltr" \| "rtl"`                          | No       | -       |
+| `disabled`           | Whether the year picker is disabled                                                                                                               | `boolean`                                 | No       | `false` |
+| `initialFocus`       | If true, the year picker will focus the selected year, today, or the first year of the range on mount                                             | `boolean`                                 | No       | `false` |
+| `isYearDisabled`     | A function that returns whether or not a year is disabled                                                                                         | `Matcher`                                 | No       | -       |
+| `isYearUnavailable`  | A function that returns whether or not a year is unavailable                                                                                      | `Matcher`                                 | No       | -       |
+| `locale`             | The locale to use for formatting dates                                                                                                            | `string`                                  | No       | -       |
+| `maxValue`           | The maximum date that can be selected                                                                                                             | `DateValue`                               | No       | -       |
+| `minValue`           | The minimum date that can be selected                                                                                                             | `DateValue`                               | No       | -       |
+| `modelValue`         | The controlled selected year value of the year picker. Can be bound as v-model.                                                                   | `DateValue \| DateValue[] \| null`        | No       | -       |
+| `multiple`           | Whether multiple years can be selected                                                                                                            | `boolean`                                 | No       | `false` |
+| `nextPage`           | A function that returns the next page of the year picker. Receives the current placeholder as an argument.                                        | `((placeholder: DateValue) => DateValue)` | No       | -       |
+| `placeholder`        | The placeholder date, which is used to determine what year range to display when no date is selected                                              | `DateValue`                               | No       | -       |
+| `preventDeselect`    | Whether or not to prevent the user from deselecting a date without selecting another date first                                                   | `boolean`                                 | No       | `false` |
+| `prevPage`           | A function that returns the previous page of the year picker. Receives the current placeholder as an argument.                                    | `((placeholder: DateValue) => DateValue)` | No       | -       |
+| `readonly`           | Whether the year picker is readonly                                                                                                               | `boolean`                                 | No       | `false` |
+| `yearsPerPage`       | Number of years to display per page                                                                                                               | `number`                                  | No       | `12`    |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `update:modelValue` | Event handler called whenever the model value changes | `[date: DateValue \| DateValue[]]` |
-| `update:placeholder` | Event handler called whenever the placeholder value changes | `[date: DateValue]` |
+| Name                 | Description                                                 | Type                               |
+| -------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| `update:modelValue`  | Event handler called whenever the model value changes       | `[date: DateValue \| DateValue[]]` |
+| `update:placeholder` | Event handler called whenever the placeholder value changes | `[date: DateValue]`                |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `date` | The current date of the placeholder | `DateValue` |
-| `grid` | The grid of years | `Grid<DateValue>` |
-| `locale` | The year picker locale | `string` |
-| `modelValue` | The current selected value | `DateValue \| DateValue[] \| undefined` |
+| Name         | Description                         | Type                                    |
+| ------------ | ----------------------------------- | --------------------------------------- |
+| `date`       | The current date of the placeholder | `DateValue`                             |
+| `grid`       | The grid of years                   | `Grid<DateValue>`                       |
+| `locale`     | The year picker locale              | `string`                                |
+| `modelValue` | The current selected value          | `DateValue \| DateValue[] \| undefined` |
 
 ### Header
 
@@ -118,71 +115,62 @@ Contains the navigation buttons and the heading segments.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Prev Button
 
 Calendar navigation button. It navigates the calendar one page (default: 12 years) in the past.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `prevPage` | The function to be used for the prev page. Overwrites the prevPage function set on the YearPickerRoot. | `((placeholder: DateValue) => DateValue)` | No | - |
+| Name       | Description                                                                                                                                       | Type                                      | Required | Default    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------- | ---------- |
+| `as`       | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                      | No       | `"button"` |
+| `asChild`  | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                 | No       | -          |
+| `prevPage` | The function to be used for the prev page. Overwrites the prevPage function set on the YearPickerRoot.                                            | `((placeholder: DateValue) => DateValue)` | No       | -          |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name       | Description           | Type      |
+| ---------- | --------------------- | --------- |
 | `disabled` | Current disable state | `boolean` |
 
 ### Next Button
 
 Calendar navigation button. It navigates the calendar one page (default: 12 years) in the future.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `nextPage` | The function to be used for the next page. Overwrites the nextPage function set on the YearPickerRoot. | `((placeholder: DateValue) => DateValue)` | No | - |
+| Name       | Description                                                                                                                                       | Type                                      | Required | Default    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------- | ---------- |
+| `as`       | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                      | No       | `"button"` |
+| `asChild`  | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                 | No       | -          |
+| `nextPage` | The function to be used for the next page. Overwrites the nextPage function set on the YearPickerRoot.                                            | `((placeholder: DateValue) => DateValue)` | No       | -          |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name       | Description           | Type      |
+| ---------- | --------------------- | --------- |
 | `disabled` | Current disable state | `boolean` |
 
 ### Heading
 
 Heading for displaying the current year range (e.g., "2020 - 2031").
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name           | Description                | Type     |
+| -------------- | -------------------------- | -------- |
 | `headingValue` | Current year range heading | `string` |
 
 ### Grid
@@ -191,10 +179,10 @@ Container for wrapping the year picker grid.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"table"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | --------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"table"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -         |
 
 ### Grid Body
 
@@ -202,10 +190,10 @@ Container for wrapping the grid body.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"tbody"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | --------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"tbody"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -         |
 
 ### Grid Row
 
@@ -213,10 +201,10 @@ Container for wrapping the grid row.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"tr"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"tr"`  |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Cell
 
@@ -224,36 +212,33 @@ Container for wrapping the year picker cells.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"td"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `date` | The date value for the cell | `DateValue` | Yes | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"td"`  |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `date`    | The date value for the cell                                                                                                                       | `DateValue`          | Yes      | -       |
 
 ### Cell Trigger
 
 Interactable container for displaying the cell years. Clicking it selects the year.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `year` | The date value provided to the cell trigger | `DateValue` | Yes | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `year`    | The date value provided to the cell trigger                                                                                                       | `DateValue`          | Yes      | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `yearValue` | Current year value | `string` |
-| `disabled` | Current disable state | `boolean` |
-| `selected` | Current selected state | `boolean` |
-| `today` | Current year is today state | `boolean` |
-| `unavailable` | Current unavailable state | `boolean` |
+| Name          | Description                 | Type      |
+| ------------- | --------------------------- | --------- |
+| `yearValue`   | Current year value          | `string`  |
+| `disabled`    | Current disable state       | `boolean` |
+| `selected`    | Current selected state      | `boolean` |
+| `today`       | Current year is today state | `boolean` |
+| `unavailable` | Current unavailable state   | `boolean` |
 
 ## Accessibility
 

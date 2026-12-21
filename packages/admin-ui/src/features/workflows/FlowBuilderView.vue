@@ -31,13 +31,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { FormField } from '@/components/admin'
 import ConditionBuilder, { type ConditionFieldOption } from './ConditionBuilder.vue'
 import FlowNodeCard from './FlowNodeCard.vue'
-import {
-  NODE_APPROX_HEIGHT,
-  NODE_WIDTH,
-  autoLayoutFlow,
-  bezierPath,
-  snapValue,
-} from './layout'
+import { NODE_APPROX_HEIGHT, NODE_WIDTH, autoLayoutFlow, bezierPath, snapValue } from './layout'
 import VariablePicker, { type VariableOption } from './VariablePicker.vue'
 import ZoomControls from './ZoomControls.vue'
 import type {
@@ -63,7 +57,11 @@ const props = withDefaults(
     variables: () => [
       { key: 'first_name', label: 'First Name', description: 'Instagram user first name' },
       { key: 'username', label: 'IG Handle', description: '@username of the contact' },
-      { key: 'comment_text', label: 'Trigger Comment', description: 'Text that triggered the flow' },
+      {
+        key: 'comment_text',
+        label: 'Trigger Comment',
+        description: 'Text that triggered the flow',
+      },
       { key: 'reel_url', label: 'Reel URL', description: 'Link to the source Reel' },
     ],
     conditionFields: () => [
@@ -102,10 +100,25 @@ const selectedNode = computed(
   () => props.modelValue.nodes.find((n) => n.id === primarySelectedId.value) ?? null,
 )
 
-const paletteItems: Array<{ kind: FlowNodeKind; label: string; description: string; icon: typeof Zap }> = [
+const paletteItems: Array<{
+  kind: FlowNodeKind
+  label: string
+  description: string
+  icon: typeof Zap
+}> = [
   { kind: 'trigger', label: 'IG Trigger', description: 'Reel comment, story reply, DM', icon: Zap },
-  { kind: 'message', label: 'Send DM', description: 'Text + quick-reply CTA buttons', icon: MessageSquare },
-  { kind: 'condition', label: 'Condition', description: 'Branch on follower or keyword', icon: GitBranch },
+  {
+    kind: 'message',
+    label: 'Send DM',
+    description: 'Text + quick-reply CTA buttons',
+    icon: MessageSquare,
+  },
+  {
+    kind: 'condition',
+    label: 'Condition',
+    description: 'Branch on follower or keyword',
+    icon: GitBranch,
+  },
   { kind: 'delay', label: 'Smart Delay', description: 'Wait before next step', icon: Clock },
   { kind: 'action', label: 'Tag / Action', description: 'Tag contact or call webhook', icon: Tag },
 ]
@@ -159,7 +172,9 @@ function addNode(kind: FlowNodeKind) {
               : 'Add Contact Tag',
     x,
     y,
-    ...(kind === 'trigger' ? { triggerType: 'reel_comment' as FlowTriggerType, keywords: ['LINK'] } : {}),
+    ...(kind === 'trigger'
+      ? { triggerType: 'reel_comment' as FlowTriggerType, keywords: ['LINK'] }
+      : {}),
     ...(kind === 'message'
       ? {
           messageText: 'Hey {{first_name}}! Here is the link you requested.',
@@ -170,12 +185,16 @@ function addNode(kind: FlowNodeKind) {
       ? {
           conditionGroup: {
             logic: 'and',
-            rules: [{ id: `r-${Date.now()}`, field: 'is_follower', operator: 'equals', value: 'true' }],
+            rules: [
+              { id: `r-${Date.now()}`, field: 'is_follower', operator: 'equals', value: 'true' },
+            ],
           },
         }
       : {}),
     ...(kind === 'delay' ? { delayAmount: 5, delayUnit: 'minutes' as FlowDelayUnit } : {}),
-    ...(kind === 'action' ? { actionType: 'add_tag' as FlowActionType, actionValue: 'reel-lead' } : {}),
+    ...(kind === 'action'
+      ? { actionType: 'add_tag' as FlowActionType, actionValue: 'reel-lead' }
+      : {}),
   }
 
   const nextEdges = [...props.modelValue.edges]
@@ -261,9 +280,8 @@ function setOutgoingEdge(
 
 function getEdgeTarget(sourceId: string, branch: 'default' | 'true' | 'false' = 'default'): string {
   return (
-    props.modelValue.edges.find(
-      (e) => e.source === sourceId && (e.branch ?? 'default') === branch,
-    )?.target ?? 'none'
+    props.modelValue.edges.find((e) => e.source === sourceId && (e.branch ?? 'default') === branch)
+      ?.target ?? 'none'
   )
 }
 
@@ -317,10 +335,7 @@ const visibleNodes = computed(() => {
 
   return nodes.filter(
     (n) =>
-      n.x + NODE_WIDTH >= left &&
-      n.x <= right &&
-      n.y + NODE_APPROX_HEIGHT >= top &&
-      n.y <= bottom,
+      n.x + NODE_WIDTH >= left && n.x <= right && n.y + NODE_APPROX_HEIGHT >= top && n.y <= bottom,
   )
 })
 
@@ -333,7 +348,11 @@ const bezierEdges = computed(() => {
 
   return props.modelValue.edges
     .map((edge: FlowEdge) => {
-      if (props.modelValue.nodes.length > 20 && !visibleIds.has(edge.source) && !visibleIds.has(edge.target)) {
+      if (
+        props.modelValue.nodes.length > 20 &&
+        !visibleIds.has(edge.source) &&
+        !visibleIds.has(edge.target)
+      ) {
         return null
       }
       const src = nodeMap.get(edge.source)
@@ -368,7 +387,8 @@ const bezierEdges = computed(() => {
 // Graph bounds for SVG & Minimap
 const graphBounds = computed(() => {
   const nodes = props.modelValue.nodes
-  if (nodes.length === 0) return { minX: 0, minY: 0, maxX: 1000, maxY: 800, width: 1000, height: 800 }
+  if (nodes.length === 0)
+    return { minX: 0, minY: 0, maxX: 1000, maxY: 800, width: 1000, height: 800 }
   const minX = Math.min(0, ...nodes.map((n) => n.x - 100))
   const minY = Math.min(0, ...nodes.map((n) => n.y - 100))
   const maxX = Math.max(1200, ...nodes.map((n) => n.x + NODE_WIDTH + 160))
@@ -409,7 +429,12 @@ let mode: InteractionMode = 'none'
 let dragStartPointer = { x: 0, y: 0 }
 let dragStartPositions = new Map<string, { x: number; y: number }>()
 let panStart = { x: 0, y: 0 }
-let connectSource: { nodeId: string; branch: 'default' | 'true' | 'false'; sx: number; sy: number } | null = null
+let connectSource: {
+  nodeId: string
+  branch: 'default' | 'true' | 'false'
+  sx: number
+  sy: number
+} | null = null
 
 const marqueeBox = ref<{ x: number; y: number; width: number; height: number } | null>(null)
 const draftEdge = ref<{ d: string } | null>(null)
@@ -602,7 +627,9 @@ onBeforeUnmount(() => {
     @keydown="onCanvasKeydown"
   >
     <!-- Top Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2.5"
+    >
       <div class="flex min-w-0 items-center gap-3">
         <Input
           :model-value="modelValue.name"
@@ -686,7 +713,9 @@ onBeforeUnmount(() => {
           class="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card p-2.5 text-left transition-colors hover:bg-muted/50"
           @click="addNode(item.kind)"
         >
-          <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground">
+          <span
+            class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
+          >
             <component :is="item.icon" class="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <div class="min-w-0">
@@ -695,8 +724,11 @@ onBeforeUnmount(() => {
           </div>
         </button>
 
-        <div class="mt-auto rounded-lg border border-border bg-muted/40 p-2.5 text-[11px] text-muted-foreground">
-          Drag canvas to pan · Scroll to zoom · Drag bottom port to connect · Shift+drag for box select
+        <div
+          class="mt-auto rounded-lg border border-border bg-muted/40 p-2.5 text-[11px] text-muted-foreground"
+        >
+          Drag canvas to pan · Scroll to zoom · Drag bottom port to connect · Shift+drag for box
+          select
         </div>
       </aside>
 
@@ -759,11 +791,7 @@ onBeforeUnmount(() => {
               :d="edge.d"
               fill="none"
               :stroke="
-                edge.branch === 'true'
-                  ? '#116a53'
-                  : edge.branch === 'false'
-                    ? '#f04438'
-                    : '#94a3b8'
+                edge.branch === 'true' ? '#116a53' : edge.branch === 'false' ? '#f04438' : '#94a3b8'
               "
               stroke-width="2"
               marker-end="url(#flow-arrow)"
@@ -896,7 +924,9 @@ onBeforeUnmount(() => {
               <FormField label="Instagram Trigger">
                 <Select
                   :model-value="selectedNode.triggerType ?? 'reel_comment'"
-                  @update:model-value="updateNode(selectedNode.id, { triggerType: $event as FlowTriggerType })"
+                  @update:model-value="
+                    updateNode(selectedNode.id, { triggerType: $event as FlowTriggerType })
+                  "
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -1007,13 +1037,17 @@ onBeforeUnmount(() => {
                     :id="id"
                     type="number"
                     :model-value="selectedNode.delayAmount ?? 5"
-                    @update:model-value="updateNode(selectedNode.id, { delayAmount: Number($event) || 1 })"
+                    @update:model-value="
+                      updateNode(selectedNode.id, { delayAmount: Number($event) || 1 })
+                    "
                   />
                 </FormField>
                 <FormField label="Unit">
                   <Select
                     :model-value="selectedNode.delayUnit ?? 'minutes'"
-                    @update:model-value="updateNode(selectedNode.id, { delayUnit: $event as FlowDelayUnit })"
+                    @update:model-value="
+                      updateNode(selectedNode.id, { delayUnit: $event as FlowDelayUnit })
+                    "
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -1034,7 +1068,9 @@ onBeforeUnmount(() => {
               <FormField label="Action Type">
                 <Select
                   :model-value="selectedNode.actionType ?? 'add_tag'"
-                  @update:model-value="updateNode(selectedNode.id, { actionType: $event as FlowActionType })"
+                  @update:model-value="
+                    updateNode(selectedNode.id, { actionType: $event as FlowActionType })
+                  "
                 >
                   <SelectTrigger>
                     <SelectValue />

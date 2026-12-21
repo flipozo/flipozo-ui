@@ -65,7 +65,9 @@ function insertVariable(variable: VariableOption) {
       <Card>
         <CardHeader>
           <CardTitle>Variable Picker</CardTitle>
-          <CardDescription>Insert dynamic template tokens into message or email bodies.</CardDescription>
+          <CardDescription
+            >Insert dynamic template tokens into message or email bodies.</CardDescription
+          >
         </CardHeader>
         <CardContent class="space-y-3">
           <VariablePicker :variables="variables" @select="insertVariable" />
@@ -80,7 +82,9 @@ function insertVariable(variable: VariableOption) {
         </CardHeader>
         <CardContent class="space-y-4">
           <ZoomControls v-model="zoomLevel" />
-          <div class="flex h-32 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/30">
+          <div
+            class="flex h-32 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/30"
+          >
             <div
               class="rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-transform duration-150"
               :style="{ transform: `scale(${zoomLevel / 100})` }"

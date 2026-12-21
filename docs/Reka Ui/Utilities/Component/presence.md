@@ -40,9 +40,7 @@ When you need to ensure content is always rendered regardless of the present sta
     <div>
       This content will always be rendered
 
-      <div v-if="present">
-        This content is hidden
-      </div>
+      <div v-if="present">This content is hidden</div>
     </div>
   </Presence>
 </template>

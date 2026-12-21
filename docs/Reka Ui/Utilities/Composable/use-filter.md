@@ -42,13 +42,13 @@ const searchQuery = ref('')
 const items = ref(['Apple', 'Banana', 'Cherry', 'Date'])
 
 const filteredItems = computed(() =>
-  items.value.filter(item => contains(item, searchQuery.value))
+  items.value.filter((item) => contains(item, searchQuery.value)),
 )
 </script>
 
 <template>
   <div>
-    <input v-model="searchQuery" placeholder="Search...">
+    <input v-model="searchQuery" placeholder="Search..." />
     <ul>
       <li v-for="item in filteredItems" :key="item">
         {{ item }}

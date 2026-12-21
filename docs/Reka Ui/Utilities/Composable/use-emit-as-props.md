@@ -20,8 +20,6 @@ const emitsAsProps = useEmitAsProps(emits)
 </script>
 
 <template>
-  <Comp v-bind="emitsAsProps">
-    ...
-  </Comp>
+  <Comp v-bind="emitsAsProps"> ... </Comp>
 </template>
 ```

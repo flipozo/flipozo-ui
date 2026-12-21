@@ -272,7 +272,9 @@ const events = [
       <Card>
         <CardHeader>
           <CardTitle>EntityCell</CardTitle>
-          <CardDescription>Reusable avatar/thumbnail + title + meta + subtitle table cell.</CardDescription>
+          <CardDescription
+            >Reusable avatar/thumbnail + title + meta + subtitle table cell.</CardDescription
+          >
         </CardHeader>
         <CardContent class="grid gap-4 sm:grid-cols-2">
           <EntityCell
@@ -281,11 +283,7 @@ const events = [
             meta="#1"
             subtitle="mail@gplrock.com"
           />
-          <EntityCell
-            variant="product"
-            title="Wireless Headphones"
-            meta="#845"
-          />
+          <EntityCell variant="product" title="Wireless Headphones" meta="#845" />
         </CardContent>
       </Card>
     </div>

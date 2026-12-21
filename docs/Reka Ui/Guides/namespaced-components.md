@@ -1,6 +1,7 @@
 ---
 url: /docs/guides/namespaced-components.md
 ---
+
 # Namespaced components
 
 Reka UI design pattern is to create primitives for each component, and allow user to construct or [compose](./composition) components however they want.
@@ -26,16 +27,12 @@ import { Dialog } from 'reka-ui/namespaced'
 
 <template>
   <Dialog.Root>
-    <Dialog.Trigger>
-      Trigger
-    </Dialog.Trigger>
+    <Dialog.Trigger> Trigger </Dialog.Trigger>
   </Dialog.Root>
 
   <Dialog.Portal>
     <Dialog.Overlay />
-    <Dialog.Content>
-      …
-    </Dialog.Content>
+    <Dialog.Content> … </Dialog.Content>
   </Dialog.Portal>
 </template>
 ```

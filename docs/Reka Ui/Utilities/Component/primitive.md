@@ -23,15 +23,13 @@ import type { PrimitiveProps } from 'reka-ui'
 import { Primitive } from 'reka-ui'
 
 const props = withDefaults(defineProps<PrimitiveProps>(), {
-  as: 'span'
+  as: 'span',
 })
 </script>
 
 <template>
   <!-- Now this element will be rendered as `span` by default -->
-  <Primitive v-bind="props">
-    ...
-  </Primitive>
+  <Primitive v-bind="props"> ... </Primitive>
 </template>
 ```
 

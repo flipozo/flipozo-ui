@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { CheckCircle2, Circle, Database, FolderCheck, Loader2, Server, ShieldCheck } from '@lucide/vue'
+import {
+  CheckCircle2,
+  Circle,
+  Database,
+  FolderCheck,
+  Loader2,
+  Server,
+  ShieldCheck,
+} from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -64,18 +72,63 @@ const props = withDefaults(
     defaultAppName: 'Acme Admin',
     finishLabel: 'Open Dashboard',
     initialRequirements: () => [
-      { id: 'runtime', label: 'Node.js >= 22.0 & PHP >= 8.3', detail: 'Detected v22.12.0 / 8.3.14', status: 'passed' },
-      { id: 'ext-pdo', label: 'PDO & OpenSSL Extensions', detail: 'Enabled and verified', status: 'passed' },
-      { id: 'env-file', label: 'Environment Config (.env)', detail: 'Writable (0644)', status: 'passed' },
-      { id: 'storage', label: 'Storage & Cache Directories', detail: 'Writable (storage/, bootstrap/cache/)', status: 'passed' },
-      { id: 'queue', label: 'Background Queue Worker', detail: 'Optional for local preview', status: 'warning' },
+      {
+        id: 'runtime',
+        label: 'Node.js >= 22.0 & PHP >= 8.3',
+        detail: 'Detected v22.12.0 / 8.3.14',
+        status: 'passed',
+      },
+      {
+        id: 'ext-pdo',
+        label: 'PDO & OpenSSL Extensions',
+        detail: 'Enabled and verified',
+        status: 'passed',
+      },
+      {
+        id: 'env-file',
+        label: 'Environment Config (.env)',
+        detail: 'Writable (0644)',
+        status: 'passed',
+      },
+      {
+        id: 'storage',
+        label: 'Storage & Cache Directories',
+        detail: 'Writable (storage/, bootstrap/cache/)',
+        status: 'passed',
+      },
+      {
+        id: 'queue',
+        label: 'Background Queue Worker',
+        detail: 'Optional for local preview',
+        status: 'warning',
+      },
     ],
     initialTasks: () => [
       { id: 'env', label: 'Write environment configuration', status: 'pending', duration: '0.2s' },
-      { id: 'migrate', label: 'Run database schema migrations', status: 'pending', duration: '1.4s' },
-      { id: 'seed', label: 'Seed roles, permissions, and sample records', status: 'pending', duration: '0.9s' },
-      { id: 'admin', label: 'Create primary administrator account', status: 'pending', duration: '0.3s' },
-      { id: 'cache', label: 'Warm route & configuration caches', status: 'pending', duration: '0.4s' },
+      {
+        id: 'migrate',
+        label: 'Run database schema migrations',
+        status: 'pending',
+        duration: '1.4s',
+      },
+      {
+        id: 'seed',
+        label: 'Seed roles, permissions, and sample records',
+        status: 'pending',
+        duration: '0.9s',
+      },
+      {
+        id: 'admin',
+        label: 'Create primary administrator account',
+        status: 'pending',
+        duration: '0.3s',
+      },
+      {
+        id: 'cache',
+        label: 'Warm route & configuration caches',
+        status: 'pending',
+        duration: '0.4s',
+      },
     ],
   },
 )
@@ -152,7 +205,10 @@ function testDatabaseConnection() {
   setTimeout(() => {
     testingConnection.value = false
     connectionVerified.value = true
-    toast.success('Connection successful', `Connected to ${dbDriver.value} at ${dbHost.value}:${dbPort.value}.`)
+    toast.success(
+      'Connection successful',
+      `Connected to ${dbDriver.value} at ${dbHost.value}:${dbPort.value}.`,
+    )
   }, 450)
 }
 
@@ -229,7 +285,8 @@ function startInstallation() {
           <div>
             <CardTitle>Setup Wizard</CardTitle>
             <CardDescription>
-              Step {{ currentStep }} of {{ steps.length }} — {{ steps[currentStep - 1]?.description }}
+              Step {{ currentStep }} of {{ steps.length }} —
+              {{ steps[currentStep - 1]?.description }}
             </CardDescription>
           </div>
           <Badge :variant="installCompleted ? 'default' : 'outline'" class="tabular-nums">
@@ -278,9 +335,16 @@ function startInstallation() {
             <div class="flex items-center justify-between gap-2">
               <div>
                 <CardTitle>System Requirements</CardTitle>
-                <CardDescription>Verify server extensions, runtime versions, and writable paths.</CardDescription>
+                <CardDescription
+                  >Verify server extensions, runtime versions, and writable paths.</CardDescription
+                >
               </div>
-              <Button variant="outline" size="sm" :loading="checkingRequirements" @click="recheckRequirements">
+              <Button
+                variant="outline"
+                size="sm"
+                :loading="checkingRequirements"
+                @click="recheckRequirements"
+              >
                 Re-check
               </Button>
             </div>
@@ -309,7 +373,10 @@ function startInstallation() {
         <template v-else-if="currentStep === 2">
           <CardHeader>
             <CardTitle>Database Configuration</CardTitle>
-            <CardDescription>Configure the primary database connection used during schema migration.</CardDescription>
+            <CardDescription
+              >Configure the primary database connection used during schema
+              migration.</CardDescription
+            >
           </CardHeader>
           <CardContent class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
@@ -345,7 +412,11 @@ function startInstallation() {
           <CardFooter class="flex-wrap justify-between gap-2 border-t border-border pt-4">
             <div class="flex items-center gap-2">
               <Button variant="outline" @click="currentStep = 1">Back</Button>
-              <Button variant="outline" :loading="testingConnection" @click="testDatabaseConnection">
+              <Button
+                variant="outline"
+                :loading="testingConnection"
+                @click="testDatabaseConnection"
+              >
                 Test Connection
               </Button>
               <Badge v-if="connectionVerified" variant="outline">Verified</Badge>
@@ -357,7 +428,9 @@ function startInstallation() {
         <template v-else-if="currentStep === 3">
           <CardHeader>
             <CardTitle>Application &amp; Admin Account</CardTitle>
-            <CardDescription>Set workspace metadata and create the initial administrator.</CardDescription>
+            <CardDescription
+              >Set workspace metadata and create the initial administrator.</CardDescription
+            >
           </CardHeader>
           <CardContent class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
@@ -388,17 +461,25 @@ function startInstallation() {
             </div>
 
             <div class="space-y-3 pt-2">
-              <div class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
+              <div
+                class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5"
+              >
                 <div>
                   <p class="text-sm font-medium text-foreground">Seed Demo Data</p>
-                  <p class="text-xs text-muted-foreground">Populate sample users, orders, and analytics metrics.</p>
+                  <p class="text-xs text-muted-foreground">
+                    Populate sample users, orders, and analytics metrics.
+                  </p>
                 </div>
                 <Switch v-model="seedDemoData" aria-label="Seed Demo Data" />
               </div>
-              <div class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
+              <div
+                class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5"
+              >
                 <div>
                   <p class="text-sm font-medium text-foreground">Anonymous Diagnostics</p>
-                  <p class="text-xs text-muted-foreground">Send anonymized installer error reports.</p>
+                  <p class="text-xs text-muted-foreground">
+                    Send anonymized installer error reports.
+                  </p>
                 </div>
                 <Switch v-model="enableTelemetry" aria-label="Anonymous Diagnostics" />
               </div>
@@ -417,7 +498,9 @@ function startInstallation() {
                 <CardTitle>Installation Progress</CardTitle>
                 <CardDescription>Executing setup tasks for {{ appName }}.</CardDescription>
               </div>
-              <StatusBadge :status="installCompleted ? 'completed' : installing ? 'processing' : 'pending'" />
+              <StatusBadge
+                :status="installCompleted ? 'completed' : installing ? 'processing' : 'pending'"
+              />
             </div>
           </CardHeader>
           <CardContent class="space-y-4">

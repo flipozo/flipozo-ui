@@ -36,33 +36,30 @@ Contains all the parts of an avatar
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"span"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | -------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"span"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -        |
 
 ### Image
 
 The image to render. By default it will only render when it has loaded. You can use the `@loadingStatusChange` handler if you need more control.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"img"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `crossOrigin` |  | `"" \| "anonymous" \| "use-credentials"` | No | - |
-| `referrerPolicy` |  | `"" \| "no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url"` | No | - |
-| `src` |  | `string` | Yes | - |
+| Name             | Description                                                                                                                                       | Type                                                                                                                                                                                     | Required | Default |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
+| `as`             | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                                                                                                                                                                     | No       | `"img"` |
+| `asChild`        | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                                                                                                                                                                | No       | -       |
+| `crossOrigin`    |                                                                                                                                                   | `"" \| "anonymous" \| "use-credentials"`                                                                                                                                                 | No       | -       |
+| `referrerPolicy` |                                                                                                                                                   | `"" \| "no-referrer" \| "no-referrer-when-downgrade" \| "origin" \| "origin-when-cross-origin" \| "same-origin" \| "strict-origin" \| "strict-origin-when-cross-origin" \| "unsafe-url"` | No       | -       |
+| `src`            |                                                                                                                                                   | `string`                                                                                                                                                                                 | Yes      | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `loadingStatusChange` | A callback providing information about the loading status of the image.  This is useful in case you want to control more precisely what to render as the image is loading. | `[value: ImageLoadingStatus]` |
+| Name                  | Description                                                                                                                                                               | Type                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `loadingStatusChange` | A callback providing information about the loading status of the image. This is useful in case you want to control more precisely what to render as the image is loading. | `[value: ImageLoadingStatus]` |
 
 ### Fallback
 
@@ -70,11 +67,11 @@ An element that renders when the image hasn't loaded. This means whilst it's loa
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"span"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `delayMs` | Useful for delaying rendering so it only appears for those with slower connections. | `number` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | -------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"span"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -        |
+| `delayMs` | Useful for delaying rendering so it only appears for those with slower connections.                                                               | `number`             | No       | -        |
 
 ## Examples
 

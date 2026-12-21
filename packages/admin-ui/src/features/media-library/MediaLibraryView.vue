@@ -157,7 +157,11 @@ const deleteDialogOpen = ref(false)
 const deleteTargetIds = ref<string[]>([])
 
 const folderList = computed(() => {
-  const set = new Set([...props.folders, ...localCustomFolders.value, ...props.modelValue.map((a) => a.folder)])
+  const set = new Set([
+    ...props.folders,
+    ...localCustomFolders.value,
+    ...props.modelValue.map((a) => a.folder),
+  ])
   return ['all', ...Array.from(set).sort()]
 })
 
@@ -186,7 +190,9 @@ const filteredAssets = computed(() => {
 
 const totalUsedBytes = computed(() => props.modelValue.reduce((sum, a) => sum + a.size, 0))
 const storagePercent = computed(() =>
-  props.quotaBytes > 0 ? Math.min(100, Math.round((totalUsedBytes.value / props.quotaBytes) * 100)) : 0,
+  props.quotaBytes > 0
+    ? Math.min(100, Math.round((totalUsedBytes.value / props.quotaBytes) * 100))
+    : 0,
 )
 
 function kindIcon(kind: MediaKind) {
@@ -262,7 +268,10 @@ function confirmDelete() {
     activeAsset.value = null
     inspectorOpen.value = false
   }
-  toast.success('Deleted', `Removed ${toRemove.size} media ${toRemove.size === 1 ? 'asset' : 'assets'}.`)
+  toast.success(
+    'Deleted',
+    `Removed ${toRemove.size} media ${toRemove.size === 1 ? 'asset' : 'assets'}.`,
+  )
   deleteTargetIds.value = []
 }
 
@@ -299,7 +308,8 @@ async function commitUploads() {
       size: file.size,
       dimensions: kind === 'image' ? '1200 × 900' : undefined,
       duration: kind === 'video' || kind === 'audio' ? '00:45' : undefined,
-      folder: folderFilter.value !== 'all' ? folderFilter.value : folderOptions.value[0] ?? 'Marketing',
+      folder:
+        folderFilter.value !== 'all' ? folderFilter.value : (folderOptions.value[0] ?? 'Marketing'),
       alt: '',
       caption: '',
       url: `https://cdn.example.com/media/${encodeURIComponent(file.name)}`,
@@ -309,7 +319,10 @@ async function commitUploads() {
   })
 
   emit('update:modelValue', [...created, ...props.modelValue])
-  toast.success('Upload complete', `Added ${created.length} ${created.length === 1 ? 'file' : 'files'} to ${props.title}.`)
+  toast.success(
+    'Upload complete',
+    `Added ${created.length} ${created.length === 1 ? 'file' : 'files'} to ${props.title}.`,
+  )
   pendingUploads.value = []
   uploadDialogOpen.value = false
 }
@@ -365,7 +378,11 @@ function clearFilters() {
     <Card>
       <CardContent class="space-y-4 pt-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by media type">
+          <div
+            class="flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label="Filter by media type"
+          >
             <button
               v-for="tab in [
                 { id: 'all', label: 'All', count: kindCounts.all },
@@ -451,7 +468,9 @@ function clearFilters() {
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground"
+        >
           <div class="flex items-center gap-2">
             <span class="font-medium text-foreground tabular-nums">
               {{ formatFileSize(totalUsedBytes) }}
@@ -514,10 +533,7 @@ function clearFilters() {
             aria-hidden="true"
           />
 
-          <div
-            class="absolute top-2.5 left-2.5 rounded bg-card/90 p-0.5 shadow-xs"
-            @click.stop
-          >
+          <div class="absolute top-2.5 left-2.5 rounded bg-card/90 p-0.5 shadow-xs" @click.stop>
             <Checkbox
               :model-value="isSelected(asset.id)"
               :aria-label="`Select ${asset.name}`"
@@ -539,7 +555,9 @@ function clearFilters() {
             <p class="truncate text-sm font-medium text-foreground">{{ asset.title }}</p>
             <p class="truncate text-xs text-muted-foreground">{{ asset.name }}</p>
           </div>
-          <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+          <div
+            class="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums"
+          >
             <span>{{ formatFileSize(asset.size) }}</span>
             <span>{{ asset.dimensions ?? asset.duration ?? asset.folder }}</span>
           </div>
@@ -587,7 +605,9 @@ function clearFilters() {
               class="min-w-0 cursor-pointer text-left"
               @click="openInspector(asset)"
             >
-              <p class="truncate text-sm font-medium text-foreground hover:underline">{{ asset.title }}</p>
+              <p class="truncate text-sm font-medium text-foreground hover:underline">
+                {{ asset.title }}
+              </p>
               <p class="truncate text-xs text-muted-foreground">{{ asset.name }}</p>
             </button>
           </div>
@@ -639,7 +659,9 @@ function clearFilters() {
             "
           >
             <img
-              v-if="activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)"
+              v-if="
+                activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)
+              "
               :src="activeAsset.url"
               :alt="activeAsset.alt || activeAsset.name"
               class="h-full w-full object-contain p-2"
@@ -673,14 +695,18 @@ function clearFilters() {
             <slot name="asset-actions" :asset="activeAsset" />
           </div>
 
-          <div class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs">
+          <div
+            class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs"
+          >
             <div>
               <p class="text-muted-foreground">Type</p>
               <p class="font-medium text-foreground">{{ activeAsset.mime }}</p>
             </div>
             <div>
               <p class="text-muted-foreground">Size</p>
-              <p class="font-medium text-foreground tabular-nums">{{ formatFileSize(activeAsset.size) }}</p>
+              <p class="font-medium text-foreground tabular-nums">
+                {{ formatFileSize(activeAsset.size) }}
+              </p>
             </div>
             <div v-if="activeAsset.dimensions">
               <p class="text-muted-foreground">Dimensions</p>
@@ -715,7 +741,11 @@ function clearFilters() {
             </FormField>
 
             <FormField v-slot="{ id }" label="Alt Text">
-              <Input :id="id" v-model="editAlt" placeholder="Describe this asset for accessibility" />
+              <Input
+                :id="id"
+                v-model="editAlt"
+                placeholder="Describe this asset for accessibility"
+              />
             </FormField>
 
             <FormField v-slot="{ id }" label="Caption">

@@ -20,10 +20,10 @@ We use the `DateValue` objects provided by `@internationalized/date` to
 represent dates in the various components. These objects are immutable, and provide information about
 the type of date they represent:
 
-* `CalendarDate`: A date with no time component, such as `2023-10-11`.
-* `CalendarDateTime`: A date with a time component, but without a timezone, such as
+- `CalendarDate`: A date with no time component, such as `2023-10-11`.
+- `CalendarDateTime`: A date with a time component, but without a timezone, such as
   `2023-10-11T12:30:00`.
-* `ZonedDateTime`: A date with a time component and a timezone, such as
+- `ZonedDateTime`: A date with a time component and a timezone, such as
   `2023-10-11T21:00:00:00-04:00[America/New_York]`.
 
 The benefit of using these objects is that we can be very specific about the type of date we want,
@@ -101,7 +101,7 @@ const date = new ZonedDateTime(
   -25200000, // UTC offset in milliseconds (PDT)
   12, // hour
   30, // minute
-  0 // second
+  0, // second
 )
 
 // From ISO 8601 strings using different parsing functions
@@ -162,11 +162,11 @@ const localDate = parseAbsoluteToLocal('2024-07-12T07:45:00Z') // ZonedDateTime 
 
 ## Common Gotchas and Tips
 
-* **Month Indexing**: Unlike JavaScript's Date object (which is 0-indexed), @internationalized/date uses 1-indexed months (January = 1).
-* **Immutability**: Always reassign when modifying date objects: `date = date.add({ days: 1 })`.
-* **Timezone Handling**: Use `ZonedDateTime` for schedule-critical events like meetings or appointments.
-* **Type Consistency**: Match your DateValue types to your needs - if you need time selection, use `CalendarDateTime` instead of `CalendarDate`.
-* **Parsing Functions**: Choose the right parsing function to avoid unexpected results. For example, use `parseDate` for date-only strings and `parseDateTime` for date-time strings without timezone.
+- **Month Indexing**: Unlike JavaScript's Date object (which is 0-indexed), @internationalized/date uses 1-indexed months (January = 1).
+- **Immutability**: Always reassign when modifying date objects: `date = date.add({ days: 1 })`.
+- **Timezone Handling**: Use `ZonedDateTime` for schedule-critical events like meetings or appointments.
+- **Type Consistency**: Match your DateValue types to your needs - if you need time selection, use `CalendarDateTime` instead of `CalendarDate`.
+- **Parsing Functions**: Choose the right parsing function to avoid unexpected results. For example, use `parseDate` for date-only strings and `parseDateTime` for date-time strings without timezone.
 
 ### How to use?
 
@@ -212,7 +212,12 @@ isAfterOrSame(date, minDate) // returns true
 isBefore(date, maxDate) // returns true
 isBetweenInclusive(date, minDate, maxDate) // returns true
 isBetween(date, minDate, maxDate) // returns true
-createMonth({ dateObj: new CalendarDate(1995, 8, 18), weekStartsOn: 0, locale: 'en', fixedWeeks: true }) // returns a grid of days as DateValue for the month, also containing the dateObj, plus an array of days for the month
+createMonth({
+  dateObj: new CalendarDate(1995, 8, 18),
+  weekStartsOn: 0,
+  locale: 'en',
+  fixedWeeks: true,
+}) // returns a grid of days as DateValue for the month, also containing the dateObj, plus an array of days for the month
 createYear({ dateObj: new CalendarDate(1995, 8, 18), numberOfMonths: 2, pagedNavigation: true }) // returns an array of months as DateValue, centered around the dateObj taking into account the numberOfMonths and pagedNavigation when returning the months
 createDecade({ dateObj: new CalendarDate(1995, 8, 18), startIndex: -10, endIndex: 10 }) // returns a decade centered around the dateObj
 createDateRange({ start: new CalendarDate(1995, 8, 18), end: new CalendarDate(2005, 8, 18) }) // returns an array of dates as DateValue between the start and end date

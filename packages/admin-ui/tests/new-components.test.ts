@@ -172,9 +172,7 @@ describe('Audit enhancements & new components', () => {
 
     const conv = mount(ConversationList, {
       props: {
-        items: [
-          { id: 'c1', name: 'Alice', lastMessage: 'Hi', timestamp: '10:00', unreadCount: 2 },
-        ],
+        items: [{ id: 'c1', name: 'Alice', lastMessage: 'Hi', timestamp: '10:00', unreadCount: 2 }],
       },
     })
     await conv.find('li button').trigger('click')
@@ -246,10 +244,16 @@ describe('Audit enhancements & new components', () => {
     expect(inbox.find('[data-testid="contact-pane"]').text()).toBe('Northwind')
 
     // Load more, retry, and markRead emits
-    await inbox.findAll('button').find((b) => b.text().includes('Load older messages'))!.trigger('click')
+    await inbox
+      .findAll('button')
+      .find((b) => b.text().includes('Load older messages'))!
+      .trigger('click')
     expect(inbox.emitted('loadMore')).toHaveLength(1)
 
-    await inbox.findAll('button').find((b) => b.text().includes('Retry'))!.trigger('click')
+    await inbox
+      .findAll('button')
+      .find((b) => b.text().includes('Retry'))!
+      .trigger('click')
     expect(inbox.emitted('retry')?.[0]).toEqual(['m2'])
 
     await inbox.find('li button').trigger('click')
@@ -305,7 +309,10 @@ describe('Audit enhancements & new components', () => {
     expect(flowWrapper.text()).toContain('Reel Comment')
     expect(flowWrapper.text()).toContain('LINK')
 
-    await flowWrapper.findAll('button').find((b) => b.text().includes('Send DM'))!.trigger('click')
+    await flowWrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Send DM'))!
+      .trigger('click')
     const updatedFlow = flowWrapper.emitted('update:modelValue')?.[0]?.[0] as {
       nodes: Array<{ kind: string }>
       edges: unknown[]
@@ -314,7 +321,10 @@ describe('Audit enhancements & new components', () => {
     expect(updatedFlow.nodes[1]?.kind).toBe('message')
     expect(updatedFlow.edges).toHaveLength(1)
 
-    await flowWrapper.findAll('button').find((b) => b.text().includes('Save'))!.trigger('click')
+    await flowWrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Save'))!
+      .trigger('click')
     expect(flowWrapper.emitted('save')).toHaveLength(1)
 
     // Auto-layout, Bézier curve, snap-to-grid, and 60-node virtualization
@@ -403,7 +413,10 @@ describe('Audit enhancements & new components', () => {
     expect(wrapper.text()).toContain('Brand Guide')
 
     // Filter to Images only
-    await wrapper.findAll('[role="tab"]').find((t) => t.text().includes('Images'))!.trigger('click')
+    await wrapper
+      .findAll('[role="tab"]')
+      .find((t) => t.text().includes('Images'))!
+      .trigger('click')
     expect(wrapper.text()).toContain('Hero Banner')
     expect(wrapper.text()).not.toContain('Brand Guide')
 
@@ -459,7 +472,11 @@ describe('Audit enhancements & new components', () => {
             },
             {
               'asset-actions': ({ asset }: { asset: { id: string; name: string } }) =>
-                h('button', { type: 'button', 'data-testid': 'set-logo-btn' }, `Set ${asset.name} as Logo`),
+                h(
+                  'button',
+                  { type: 'button', 'data-testid': 'set-logo-btn' },
+                  `Set ${asset.name} as Logo`,
+                ),
             },
           ),
       },
@@ -476,7 +493,10 @@ describe('Audit enhancements & new components', () => {
 
     // Switch back to Grid and open Asset Detail sheet
     await wrapper.find('button[aria-label="Grid view"]').trigger('click')
-    await wrapper.findAll('button').find((b) => b.text().includes('Brand Logo'))!.trigger('click')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Brand Logo'))!
+      .trigger('click')
 
     // Detail sheet renders Download link + custom #asset-actions slot
     const downloadLink = document.body.querySelector('a[download="logo.svg"]')
@@ -489,7 +509,10 @@ describe('Audit enhancements & new components', () => {
     expect(wrapper.find('img[src="https://example.com/logo.svg"]').exists()).toBe(false)
 
     // Upload Files modal emits `upload` with File[]
-    await wrapper.findAll('button').find((b) => b.text().includes('Upload Files'))!.trigger('click')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Upload Files'))!
+      .trigger('click')
     const fileInput = document.body.querySelector('input[type="file"]') as HTMLInputElement
     const testFile = new File(['hello'], 'new-logo.png', { type: 'image/png' })
     Object.defineProperty(fileInput, 'files', { value: [testFile], configurable: true })

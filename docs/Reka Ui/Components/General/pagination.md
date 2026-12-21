@@ -17,7 +17,16 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import { PaginationEllipsis, PaginationFirst, PaginationLast, PaginationList, PaginationListItem, PaginationNext, PaginationPrev, PaginationRoot } from 'reka-ui'
+import {
+  PaginationEllipsis,
+  PaginationFirst,
+  PaginationLast,
+  PaginationList,
+  PaginationListItem,
+  PaginationNext,
+  PaginationPrev,
+  PaginationRoot,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -26,17 +35,8 @@ import { PaginationEllipsis, PaginationFirst, PaginationLast, PaginationList, Pa
       <PaginationFirst />
       <PaginationPrev />
       <template v-for="(page, index) in items">
-        <PaginationListItem
-          v-if="page.type === 'page'"
-          :key="index"
-        />
-        <PaginationEllipsis
-          v-else
-          :key="page.type"
-          :index="index"
-        >
-          &#8230;
-        </PaginationEllipsis>
+        <PaginationListItem v-if="page.type === 'page'" :key="index" />
+        <PaginationEllipsis v-else :key="page.type" :index="index"> &#8230; </PaginationEllipsis>
       </template>
       <PaginationNext />
       <PaginationLast />
@@ -51,56 +51,50 @@ import { PaginationEllipsis, PaginationFirst, PaginationLast, PaginationList, Pa
 
 Contains all of the paginations parts.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"nav"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `clampPage` | When true, keeps the page within the page count. If total or itemsPerPage drops below the current page, the page moves to the last page and update:page is emitted. A total of 0 resets the page to 1, so keep the previous total while new data loads. | `boolean` | No | - |
-| `defaultPage` | The value of the page that should be active when initially rendered. Use when you do not need to control the value state. | `number` | No | `1` |
-| `disabled` | When true, prevents the user from interacting with item | `boolean` | No | - |
-| `itemsPerPage` | Number of items per page | `number` | Yes | - |
-| `page` | The controlled value of the current page. Can be binded as v-model:page. | `number` | No | - |
-| `showEdges` | When true, always show first page, last page, and ellipsis | `boolean` | No | `false` |
-| `siblingCount` | Number of sibling should be shown around the current page | `number` | No | `2` |
-| `total` | Number of items in your list | `number` | No | `0` |
+| Name           | Description                                                                                                                                                                                                                                             | Type                 | Required | Default |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`           | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                | `AsTag \| Component` | No       | `"nav"` |
+| `asChild`      | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                       | `boolean`            | No       | -       |
+| `clampPage`    | When true, keeps the page within the page count. If total or itemsPerPage drops below the current page, the page moves to the last page and update:page is emitted. A total of 0 resets the page to 1, so keep the previous total while new data loads. | `boolean`            | No       | -       |
+| `defaultPage`  | The value of the page that should be active when initially rendered. Use when you do not need to control the value state.                                                                                                                               | `number`             | No       | `1`     |
+| `disabled`     | When true, prevents the user from interacting with item                                                                                                                                                                                                 | `boolean`            | No       | -       |
+| `itemsPerPage` | Number of items per page                                                                                                                                                                                                                                | `number`             | Yes      | -       |
+| `page`         | The controlled value of the current page. Can be binded as v-model:page.                                                                                                                                                                                | `number`             | No       | -       |
+| `showEdges`    | When true, always show first page, last page, and ellipsis                                                                                                                                                                                              | `boolean`            | No       | `false` |
+| `siblingCount` | Number of sibling should be shown around the current page                                                                                                                                                                                               | `number`             | No       | `2`     |
+| `total`        | Number of items in your list                                                                                                                                                                                                                            | `number`             | No       | `0`     |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name          | Description                                      | Type              |
+| ------------- | ------------------------------------------------ | ----------------- |
 | `update:page` | Event handler called when the page value changes | `[value: number]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `page` | Current page state | `number` |
-| `pageCount` | Number of pages | `number` |
+| Name        | Description        | Type     |
+| ----------- | ------------------ | -------- |
+| `page`      | Current page state | `number` |
+| `pageCount` | Number of pages    | `number` |
 
 ### List
 
 Used to show the list of pages. It also makes pagination accessible to assistive technologies.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `items` | Pages item | `{ type: "ellipsis"; } \| { type: "page"; value: number; }` |
+| Name    | Description | Type                                                        |
+| ------- | ----------- | ----------------------------------------------------------- |
+| `items` | Pages item  | `{ type: "ellipsis"; } \| { type: "page"; value: number; }` |
 
 ### Item
 
@@ -108,11 +102,11 @@ Used to render the button that changes the current page.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `value` | Value for the page | `number` | Yes | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
+| `value`   | Value for the page                                                                                                                                | `number`             | Yes      | -          |
 
 ### Ellipsis
 
@@ -120,10 +114,10 @@ Placeholder element when the list is long, and only a small amount of `siblingCo
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### First
 
@@ -131,10 +125,10 @@ Triggers that set the page value to 1
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Prev
 
@@ -142,10 +136,10 @@ Triggers that set the page value to the previous page
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Next
 
@@ -153,10 +147,10 @@ Triggers that set the page value to the next page
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Last
 
@@ -164,10 +158,10 @@ Triggers that set the page value to the last page
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ## Examples
 
@@ -184,17 +178,8 @@ import { PaginationEllipsis, PaginationList, PaginationListItem, PaginationRoot 
   <PaginationRoot>
     <PaginationList v-slot="{ items }">
       <template v-for="(page, index) in items">
-        <PaginationListItem
-          v-if="page.type === 'page'"
-          :key="index"
-        />
-        <PaginationEllipsis
-          v-else
-          :key="page.type"
-          :index="index"
-        >
-          &#8230;
-        </PaginationEllipsis>
+        <PaginationListItem v-if="page.type === 'page'" :key="index" />
+        <PaginationEllipsis v-else :key="page.type" :index="index"> &#8230; </PaginationEllipsis>
       </template>
     </PaginationList>
   </PaginationRoot>
@@ -207,7 +192,13 @@ You can add `PaginationFirst` to allow user to navigate to first page, or `Pagin
 
 ```vue line=8,10
 <script setup lang="ts">
-import { PaginationFirst, PaginationLast, PaginationList, PaginationListItem, PaginationRoot } from 'reka-ui'
+import {
+  PaginationFirst,
+  PaginationLast,
+  PaginationList,
+  PaginationListItem,
+  PaginationRoot,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -236,9 +227,7 @@ const currentPage = ref(1)
 
 <template>
   <Select v-model="currentPage" />
-  <PaginationRoot v-model:page="currentPage">
-    ...
-  </PaginationRoot>
+  <PaginationRoot v-model:page="currentPage"> ... </PaginationRoot>
 </template>
 ```
 
@@ -270,9 +259,7 @@ const total = ref(100)
 
 ```vue
 <template>
-  <PaginationRoot aria-label="Search results pages">
-    …
-  </PaginationRoot>
+  <PaginationRoot aria-label="Search results pages"> … </PaginationRoot>
 </template>
 ```
 

@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import {
-  Archive,
-  Download,
-  Eye,
-  Loader2,
-  Plus,
-  Send,
-  Settings,
-  Trash2,
-} from '@lucide/vue'
+import { Archive, Download, Eye, Loader2, Plus, Send, Settings, Trash2 } from '@lucide/vue'
 import {
   Accordion,
   AccordionContent,
@@ -274,7 +265,11 @@ const slides = [
             variant="dots"
             align="start"
             :items="[
-              { label: 'View details', icon: Eye, onSelect: () => toast.info('View details clicked') },
+              {
+                label: 'View details',
+                icon: Eye,
+                onSelect: () => toast.info('View details clicked'),
+              },
               { label: 'Download', icon: Download, onSelect: () => toast.info('Download clicked') },
               { label: 'Archive', icon: Archive, onSelect: () => toast.info('Archive clicked') },
               {
@@ -500,18 +495,27 @@ const slides = [
     <!-- Toasts -->
     <Card v-else-if="section === 'toasts'">
       <CardContent class="flex flex-wrap gap-2 pt-6">
-        <Button @click="toast.success('Changes saved', 'Your workspace preferences have been updated.')">
+        <Button
+          @click="toast.success('Changes saved', 'Your workspace preferences have been updated.')"
+        >
           Success Toast
         </Button>
         <Button
           variant="outline"
-          @click="toast.info('Background job queued', 'Your export will be ready in a few moments.')"
+          @click="
+            toast.info('Background job queued', 'Your export will be ready in a few moments.')
+          "
         >
           Info Toast
         </Button>
         <Button
           variant="destructive"
-          @click="toast.error('Failed to connect to server', 'Check your network connection and try again.')"
+          @click="
+            toast.error(
+              'Failed to connect to server',
+              'Check your network connection and try again.',
+            )
+          "
         >
           Error Toast
         </Button>

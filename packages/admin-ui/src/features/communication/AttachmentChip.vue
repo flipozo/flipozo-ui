@@ -38,7 +38,11 @@ const kindIcon = computed(() => {
       )
     "
   >
-    <component :is="kindIcon" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+    <component
+      :is="kindIcon"
+      class="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+      aria-hidden="true"
+    />
     <a
       v-if="attachment.url"
       :href="attachment.url"

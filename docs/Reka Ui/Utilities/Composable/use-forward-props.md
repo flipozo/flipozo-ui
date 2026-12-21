@@ -20,8 +20,6 @@ const forwarded = useForwardProps(props)
 </script>
 
 <template>
-  <Comp v-bind="forwarded">
-    ...
-  </Comp>
+  <Comp v-bind="forwarded"> ... </Comp>
 </template>
 ```

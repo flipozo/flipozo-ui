@@ -33,37 +33,34 @@ import { SwitchRoot, SwitchThumb } from 'reka-ui'
 
 Contains all the parts of a switch. An `input` will also render when used within a `form` to ensure events propagate correctly.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultValue` | The state of the switch when it is initially rendered. Use when you do not need to control its state. | `NoInfer<TrueValue \| FalseValue>` | No | - |
-| `disabled` | When true, prevents the user from interacting with the switch. | `boolean` | No | - |
-| `falseValue` | The value used when the switch is off. Defaults to false. | `FalseValue` | No | `(() => false) as unknown as undefined` |
-| `id` |  | `string` | No | - |
-| `modelValue` | The controlled state of the switch. Can be bind as v-model. | `null \| NoInfer<TrueValue \| FalseValue>` | No | - |
-| `name` | The name of the field. Submitted with its owning form as part of a name/value pair. | `string` | No | - |
-| `required` | When true, indicates that the user must set the value before the owning form can be submitted. | `boolean` | No | - |
-| `trueValue` | The value used when the switch is on. Defaults to true. | `TrueValue` | No | `(() => true) as unknown as undefined` |
-| `value` | The value given as data when submitted with a name. | `string` | No | `"on"` |
+| Name           | Description                                                                                                                                       | Type                                       | Required | Default                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------- | --------------------------------------- |
+| `as`           | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                       | No       | `"button"`                              |
+| `asChild`      | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                  | No       | -                                       |
+| `defaultValue` | The state of the switch when it is initially rendered. Use when you do not need to control its state.                                             | `NoInfer<TrueValue \| FalseValue>`         | No       | -                                       |
+| `disabled`     | When true, prevents the user from interacting with the switch.                                                                                    | `boolean`                                  | No       | -                                       |
+| `falseValue`   | The value used when the switch is off. Defaults to false.                                                                                         | `FalseValue`                               | No       | `(() => false) as unknown as undefined` |
+| `id`           |                                                                                                                                                   | `string`                                   | No       | -                                       |
+| `modelValue`   | The controlled state of the switch. Can be bind as v-model.                                                                                       | `null \| NoInfer<TrueValue \| FalseValue>` | No       | -                                       |
+| `name`         | The name of the field. Submitted with its owning form as part of a name/value pair.                                                               | `string`                                   | No       | -                                       |
+| `required`     | When true, indicates that the user must set the value before the owning form can be submitted.                                                    | `boolean`                                  | No       | -                                       |
+| `trueValue`    | The value used when the switch is on. Defaults to true.                                                                                           | `TrueValue`                                | No       | `(() => true) as unknown as undefined`  |
+| `value`        | The value given as data when submitted with a name.                                                                                               | `string`                                   | No       | `"on"`                                  |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name                | Description                                                | Type                                 |
+| ------------------- | ---------------------------------------------------------- | ------------------------------------ |
 | `update:modelValue` | Event handler called when the value of the switch changes. | `[payload: TrueValue \| FalseValue]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `modelValue` | Current value | `TrueValue \| FalseValue` |
-| `checked` | Whether the switch is checked | `boolean` |
+| Name         | Description                   | Type                      |
+| ------------ | ----------------------------- | ------------------------- |
+| `modelValue` | Current value                 | `TrueValue \| FalseValue` |
+| `checked`    | Whether the switch is checked | `boolean`                 |
 
 ### Thumb
 
@@ -71,10 +68,10 @@ The thumb that is used to visually indicate whether the switch is on or off.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"span"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | -------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"span"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -        |
 
 ## Examples
 
@@ -99,13 +96,15 @@ const enabled = ref(0)
   <SwitchRoot v-model="status" true-value="active" false-value="inactive">
     <SwitchThumb />
   </SwitchRoot>
-  <span>Status: {{ status }}</span> <!-- "active" or "inactive" -->
+  <span>Status: {{ status }}</span>
+  <!-- "active" or "inactive" -->
 
   <!-- Number values -->
   <SwitchRoot v-model="enabled" :true-value="1" :false-value="0">
     <SwitchThumb />
   </SwitchRoot>
-  <span>Enabled: {{ enabled }}</span> <!-- 1 or 0 -->
+  <span>Enabled: {{ enabled }}</span>
+  <!-- 1 or 0 -->
 </template>
 ```
 

@@ -25,16 +25,36 @@ const emit = defineEmits<{
 const kindMeta = computed(() => {
   switch (props.node.kind) {
     case 'trigger':
-      return { label: 'Trigger', icon: Zap, badgeClass: 'bg-warning-subtle text-warning border-warning/25' }
+      return {
+        label: 'Trigger',
+        icon: Zap,
+        badgeClass: 'bg-warning-subtle text-warning border-warning/25',
+      }
     case 'message':
-      return { label: 'Send DM', icon: MessageSquare, badgeClass: 'bg-info-subtle text-info border-border' }
+      return {
+        label: 'Send DM',
+        icon: MessageSquare,
+        badgeClass: 'bg-info-subtle text-info border-border',
+      }
     case 'condition':
-      return { label: 'Condition', icon: GitBranch, badgeClass: 'bg-muted text-foreground border-border' }
+      return {
+        label: 'Condition',
+        icon: GitBranch,
+        badgeClass: 'bg-muted text-foreground border-border',
+      }
     case 'delay':
-      return { label: 'Delay', icon: Clock, badgeClass: 'bg-muted text-muted-foreground border-border' }
+      return {
+        label: 'Delay',
+        icon: Clock,
+        badgeClass: 'bg-muted text-muted-foreground border-border',
+      }
     case 'action':
     default:
-      return { label: 'Action', icon: Tag, badgeClass: 'bg-success-subtle text-success border-success/25' }
+      return {
+        label: 'Action',
+        icon: Tag,
+        badgeClass: 'bg-success-subtle text-success border-success/25',
+      }
   }
 })
 
@@ -63,7 +83,9 @@ const actionLabels: Record<string, string> = {
     :class="
       cn(
         'absolute w-64 select-none rounded-lg border bg-card text-left shadow-xs transition-shadow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected ? 'border-primary ring-2 ring-primary/20 shadow-sm' : 'border-border hover:border-foreground/40',
+        selected
+          ? 'border-primary ring-2 ring-primary/20 shadow-sm'
+          : 'border-border hover:border-foreground/40',
       )
     "
     @click.stop="emit('select', node.id, $event.shiftKey || $event.ctrlKey || $event.metaKey)"

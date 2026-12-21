@@ -52,30 +52,27 @@ import {
 
 Contains all the parts of a dialog
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `defaultOpen` | The open state of the dialog when it is initially rendered. Use when you do not need to control its open state. | `boolean` | No | `false` |
-| `modal` | The modality of the dialog When set to true,  interaction with outside elements will be disabled and only dialog content will be visible to screen readers. | `boolean` | No | `true` |
-| `open` | The controlled open state of the dialog. Can be binded as v-model:open. | `boolean` | No | - |
-| `unmountOnHide` | When set to false, the dialog content will not be unmounted when closed, but instead hidden with CSS.  Useful for SEO or when you want to improve performance by not remounting the component on every open. | `boolean` | No | `true` |
+| Name            | Description                                                                                                                                                                                                 | Type      | Required | Default |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | -------- | ------- |
+| `defaultOpen`   | The open state of the dialog when it is initially rendered. Use when you do not need to control its open state.                                                                                             | `boolean` | No       | `false` |
+| `modal`         | The modality of the dialog When set to true, interaction with outside elements will be disabled and only dialog content will be visible to screen readers.                                                  | `boolean` | No       | `true`  |
+| `open`          | The controlled open state of the dialog. Can be binded as v-model:open.                                                                                                                                     | `boolean` | No       | -       |
+| `unmountOnHide` | When set to false, the dialog content will not be unmounted when closed, but instead hidden with CSS. Useful for SEO or when you want to improve performance by not remounting the component on every open. | `boolean` | No       | `true`  |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name          | Description                                                     | Type               |
+| ------------- | --------------------------------------------------------------- | ------------------ |
 | `update:open` | Event handler called when the open state of the dialog changes. | `[value: boolean]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `open` | Current open state | `boolean` |
-| `close` | Close the dialog | `(): void` |
+| Name    | Description        | Type       |
+| ------- | ------------------ | ---------- |
+| `open`  | Current open state | `boolean`  |
+| `close` | Close the dialog   | `(): void` |
 
 ### Trigger
 
@@ -83,10 +80,10 @@ The button that opens the dialog
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Portal
 
@@ -94,12 +91,12 @@ When used, portals your overlay and content parts into the `body`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `defer` | Defer the resolving of a Teleport target until other parts of the application have mounted (requires Vue 3.5.0+) reference | `boolean` | No | - |
-| `disabled` | Disable teleport and render the component inline reference | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
-| `to` | Vue native teleport component prop :to reference | `string \| HTMLElement` | No | - |
+| Name         | Description                                                                                                                | Type                    | Required | Default |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------- | ------- |
+| `defer`      | Defer the resolving of a Teleport target until other parts of the application have mounted (requires Vue 3.5.0+) reference | `boolean`               | No       | -       |
+| `disabled`   | Disable teleport and render the component inline reference                                                                 | `boolean`               | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.        | `boolean`               | No       | -       |
+| `to`         | Vue native teleport component prop :to reference                                                                           | `string \| HTMLElement` | No       | -       |
 
 ### Overlay
 
@@ -107,38 +104,35 @@ A layer that covers the inert portion of the view when the dialog is open.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
+| Name         | Description                                                                                                                                       | Type                 | Required | Default |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`         | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`    | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                               | `boolean`            | No       | -       |
 
 ### Content
 
 Contains content to be rendered in the open dialog
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disableOutsidePointerEvents` | When true, hover/focus/click interactions will be disabled on elements outside the DismissableLayer. Users will need to click twice on outside elements to interact with them: once to close the DismissableLayer, and again to trigger the element. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
+| Name                          | Description                                                                                                                                                                                                                                          | Type                 | Required | Default |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`                          | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                             | `AsTag \| Component` | No       | `"div"` |
+| `asChild`                     | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                    | `boolean`            | No       | -       |
+| `disableOutsidePointerEvents` | When true, hover/focus/click interactions will be disabled on elements outside the DismissableLayer. Users will need to click twice on outside elements to interact with them: once to close the DismissableLayer, and again to trigger the element. | `boolean`            | No       | -       |
+| `forceMount`                  | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                                                                                                                                  | `boolean`            | No       | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `closeAutoFocus` | Event handler called when auto-focusing on close. Can be prevented. | `[event: Event]` |
-| `escapeKeyDown` | Event handler called when the escape key is down. Can be prevented. | `[event: KeyboardEvent]` |
-| `focusOutside` | Event handler called when the focus moves outside of the DismissableLayer. Can be prevented. | `[event: FocusOutsideEvent]` |
-| `interactOutside` | Event handler called when an interaction happens outside the DismissableLayer. Specifically, when a pointerdown event happens outside or focus moves outside of it. Can be prevented. | `[event: PointerDownOutsideEvent \| FocusOutsideEvent]` |
-| `openAutoFocus` | Event handler called when auto-focusing on open. Can be prevented. | `[event: Event]` |
-| `pointerDownOutside` | Event handler called when a pointerdown event happens outside of the DismissableLayer. Can be prevented. | `[event: PointerDownOutsideEvent]` |
+| Name                 | Description                                                                                                                                                                           | Type                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `closeAutoFocus`     | Event handler called when auto-focusing on close. Can be prevented.                                                                                                                   | `[event: Event]`                                        |
+| `escapeKeyDown`      | Event handler called when the escape key is down. Can be prevented.                                                                                                                   | `[event: KeyboardEvent]`                                |
+| `focusOutside`       | Event handler called when the focus moves outside of the DismissableLayer. Can be prevented.                                                                                          | `[event: FocusOutsideEvent]`                            |
+| `interactOutside`    | Event handler called when an interaction happens outside the DismissableLayer. Specifically, when a pointerdown event happens outside or focus moves outside of it. Can be prevented. | `[event: PointerDownOutsideEvent \| FocusOutsideEvent]` |
+| `openAutoFocus`      | Event handler called when auto-focusing on open. Can be prevented.                                                                                                                    | `[event: Event]`                                        |
+| `pointerDownOutside` | Event handler called when a pointerdown event happens outside of the DismissableLayer. Can be prevented.                                                                              | `[event: PointerDownOutsideEvent]`                      |
 
 ### Close
 
@@ -146,10 +140,10 @@ The button that closes the dialog
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Title
 
@@ -159,10 +153,10 @@ If you want to hide the title, wrap it inside our Visually Hidden utility like t
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"h2"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"h2"`  |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Description
 
@@ -172,10 +166,10 @@ If you want to hide the description, wrap it inside our Visually Hidden utility 
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"p"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"p"`   |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ## Examples
 
@@ -187,7 +181,9 @@ While a nested dialog is open, the content of each dialog below it has the `data
 
 ```css
 .DialogContent {
-  transition: transform 200ms, filter 200ms;
+  transition:
+    transform 200ms,
+    filter 200ms;
   transform: scale(calc(1 - 0.05 * var(--nested-dialogs)));
 }
 
@@ -204,7 +200,7 @@ Use the controlled props to programmatically close the Dialog after an async ope
 <script setup>
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTrigger } from 'reka-ui'
 
-const wait = () => new Promise(resolve => setTimeout(resolve, 1000))
+const wait = () => new Promise((resolve) => setTimeout(resolve, 1000))
 const open = ref(false)
 </script>
 
@@ -217,14 +213,12 @@ const open = ref(false)
         <form
           @submit.prevent="
             (event) => {
-              wait().then(() => (open = false));
+              wait().then(() => (open = false))
             }
           "
         >
           <!-- some inputs -->
-          <button type="submit">
-            Submit
-          </button>
+          <button type="submit">Submit</button>
         </form>
       </DialogContent>
     </DialogPortal>
@@ -248,9 +242,7 @@ import './styles.css'
     <DialogTrigger />
     <DialogPortal>
       <DialogOverlay class="DialogOverlay">
-        <DialogContent class="DialogContent">
-          ...
-        </DialogContent>
+        <DialogContent class="DialogContent"> ... </DialogContent>
       </DialogOverlay>
     </DialogPortal>
   </DialogRoot>
@@ -366,15 +358,11 @@ import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTrigger }
       <DialogContent>
         <form>
           <!-- some inputs -->
-          <button type="submit" @click="close">
-            Submit
-          </button>
+          <button type="submit" @click="close">Submit</button>
         </form>
       </DialogContent>
       <DialogFooter>
-        <button type="submit" @click="close">
-          Submit
-        </button>
+        <button type="submit" @click="close">Submit</button>
       </DialogFooter>
     </DialogPortal>
   </DialogRoot>
@@ -419,7 +407,13 @@ export { DialogRoot as Dialog, DialogTrigger } from 'reka-ui'
 <script setup lang="ts">
 import type { DialogContentEmits, DialogContentProps } from 'reka-ui'
 import { Cross2Icon } from '@radix-icons/vue'
-import { DialogClose, DialogContent, DialogOverlay, DialogPortal, useForwardPropsEmits } from 'reka-ui'
+import {
+  DialogClose,
+  DialogContent,
+  DialogOverlay,
+  DialogPortal,
+  useForwardPropsEmits,
+} from 'reka-ui'
 
 const props = defineProps<DialogContentProps>()
 const emits = defineEmits<DialogContentEmits>()

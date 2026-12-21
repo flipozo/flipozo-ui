@@ -174,22 +174,34 @@ const recentActivities: RecentActivityItem[] = [
         <Container size="lg" class="rounded-lg border border-dashed border-border bg-muted/20 py-3">
           <p class="mb-2 text-xs font-medium text-muted-foreground">Container (size="lg")</p>
           <Grid :cols="3" gap="sm">
-            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+            <div
+              class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground"
+            >
               Grid Col 1
             </div>
-            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+            <div
+              class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground"
+            >
               Grid Col 2
             </div>
-            <div class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground">
+            <div
+              class="rounded-md border border-border bg-card p-3 text-xs font-medium text-foreground"
+            >
               Grid Col 3
             </div>
           </Grid>
         </Container>
 
         <Stack direction="horizontal" gap="sm" wrap class="rounded-lg border border-border p-3">
-          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 1</span>
-          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 2</span>
-          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground">Stack Item 3</span>
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
+            >Stack Item 1</span
+          >
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
+            >Stack Item 2</span
+          >
+          <span class="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
+            >Stack Item 3</span
+          >
         </Stack>
       </CardContent>
     </Card>
@@ -422,7 +434,11 @@ const recentActivities: RecentActivityItem[] = [
     </Card>
 
     <Card>
-      <CardHeader><CardTitle>Layout Primitives, Copy Action, Character Counter &amp; Multi-Select</CardTitle></CardHeader>
+      <CardHeader
+        ><CardTitle
+          >Layout Primitives, Copy Action, Character Counter &amp; Multi-Select</CardTitle
+        ></CardHeader
+      >
       <CardContent class="space-y-4">
         <Container size="full" class="rounded-lg border border-dashed border-border py-3">
           <Grid :cols="2" gap="md">
@@ -445,7 +461,12 @@ const recentActivities: RecentActivityItem[] = [
               </FormField>
             </Stack>
             <FormField label="Notes with Character Counter">
-              <Textarea v-model="notesVal" :maxlength="120" show-count placeholder="Write notes..." />
+              <Textarea
+                v-model="notesVal"
+                :maxlength="120"
+                show-count
+                placeholder="Write notes..."
+              />
             </FormField>
           </Grid>
         </Container>

@@ -93,7 +93,13 @@ const hasActiveFilters = computed(
 )
 
 const filterTabsRef = ref<HTMLElement | null>(null)
-const pillStyle = ref<{ left: string; top: string; width: string; height: string; opacity: string }>({
+const pillStyle = ref<{
+  left: string
+  top: string
+  width: string
+  height: string
+  opacity: string
+}>({
   left: '0px',
   top: '0px',
   width: '0px',

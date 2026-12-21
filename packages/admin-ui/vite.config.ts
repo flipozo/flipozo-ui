@@ -14,9 +14,18 @@ function copyThemeCss() {
       const distDir = resolve(import.meta.dirname, 'dist')
       const filesDir = resolve(distDir, 'files')
       mkdirSync(filesDir, { recursive: true })
-      copyFileSync(resolve(import.meta.dirname, 'src/styles/theme.css'), resolve(distDir, 'theme.css'))
-      copyFileSync(resolve(import.meta.dirname, 'src/styles/tokens.css'), resolve(distDir, 'tokens.css'))
-      copyFileSync(resolve(import.meta.dirname, 'src/styles/base.css'), resolve(distDir, 'base.css'))
+      copyFileSync(
+        resolve(import.meta.dirname, 'src/styles/theme.css'),
+        resolve(distDir, 'theme.css'),
+      )
+      copyFileSync(
+        resolve(import.meta.dirname, 'src/styles/tokens.css'),
+        resolve(distDir, 'tokens.css'),
+      )
+      copyFileSync(
+        resolve(import.meta.dirname, 'src/styles/base.css'),
+        resolve(distDir, 'base.css'),
+      )
 
       const interCssPath = require.resolve('@fontsource-variable/inter/index.css')
       const interFilesDir = resolve(dirname(interCssPath), 'files')

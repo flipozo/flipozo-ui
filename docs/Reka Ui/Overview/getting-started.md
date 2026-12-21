@@ -20,7 +20,14 @@ Import and structure the parts.
 ```vue twoslash
 <!-- Popover.vue -->
 <script setup lang="ts">
-import { PopoverArrow, PopoverClose, PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
+import {
+  PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverPortal,
+  PopoverRoot,
+  PopoverTrigger,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -44,9 +51,7 @@ Add styles where desired.
 ```vue
 <template>
   <PopoverRoot>
-    <PopoverTrigger class="PopoverTrigger">
-      More info
-    </PopoverTrigger>
+    <PopoverTrigger class="PopoverTrigger"> More info </PopoverTrigger>
     <PopoverPortal>
       <PopoverContent class="PopoverContent">
         Some more info...
@@ -88,12 +93,12 @@ These components are low-level enough to give you control over how you want to w
 
 In a few simple steps, we've implemented a fully accessible Popover component, without having to worry about many of its complexities.
 
-* Adheres to [WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) design pattern.
-* Can be controlled or uncontrolled.
-* Customize side, alignment, offsets, collision handling.
-* Optionally render a pointing arrow.
-* Focus is fully managed and customizable.
-* Dismissing and layering behavior is highly customizable.
+- Adheres to [WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) design pattern.
+- Can be controlled or uncontrolled.
+- Customize side, alignment, offsets, collision handling.
+- Optionally render a pointing arrow.
+- Focus is fully managed and customizable.
+- Dismissing and layering behavior is highly customizable.
 
 ## Working with LLMs
 
@@ -103,20 +108,20 @@ Reka UI documentation is optimized for Large Language Models (LLMs) to help you 
 
 Our documentation includes a special LLM-friendly format that makes it easier for AI assistants to understand and provide accurate help with Reka UI components. This format:
 
-* Removes visual elements and complex formatting that can confuse LLMs
-* Structures content in a way that's optimized for text processing
-* Includes comprehensive component information in a linear format
-* Maintains all the essential technical details while being machine-readable
+- Removes visual elements and complex formatting that can confuse LLMs
+- Structures content in a way that's optimized for text processing
+- Includes comprehensive component information in a linear format
+- Maintains all the essential technical details while being machine-readable
 
 ### Accessing LLM Documentation
 
 You can access the LLM-optimized version of our documentation at [llms.txt](/llms.txt). This file contains:
 
-* Complete overview of all Reka UI components
-* Detailed API documentation
-* Usage examples and implementation patterns
-* Accessibility guidelines
-* Styling and customization options
+- Complete overview of all Reka UI components
+- Detailed API documentation
+- Usage examples and implementation patterns
+- Accessibility guidelines
+- Styling and customization options
 
 ### Using LLMs with Reka UI
 

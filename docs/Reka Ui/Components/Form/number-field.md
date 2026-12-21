@@ -21,7 +21,12 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFieldRoot } from 'reka-ui'
+import {
+  NumberFieldDecrement,
+  NumberFieldIncrement,
+  NumberFieldInput,
+  NumberFieldRoot,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -39,48 +44,45 @@ import { NumberFieldDecrement, NumberFieldIncrement, NumberFieldInput, NumberFie
 
 Contains all the parts of a number field. An `input` will also render when used within a `form` to ensure events propagate correctly.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `allowInvalid` | When true, a typed value is kept as-is even if invalid (out of min/max range or off the step grid); step interactions still clamp and snap. The field does not flag the value as invalid (no aria-invalid/data-invalid), so validating and surfacing the error is up to the consumer. | `boolean` | No | - |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultValue` | The value of the number field when initially rendered. Use when you do not need to control the state of the number field. | `number` | No | - |
-| `disabled` | When true, prevents the user from interacting with the Number Field. | `boolean` | No | - |
-| `disableWheelChange` | When true, prevents the value from changing on wheel scroll. | `boolean` | No | - |
-| `focusOnChange` | When true, the input will be focused when the value changes. | `boolean` | No | `true` |
-| `formatOptions` | Formatting options for the value displayed in the number field. This also affects what characters are allowed to be typed by the user. | `Intl.NumberFormatOptions` | No | - |
-| `id` | Id of the element | `string` | No | - |
-| `invertWheelChange` | When true, inverts the direction of the wheel change. | `boolean` | No | - |
-| `keepValueOnUnparsableInput` | When true, committing text that cannot be parsed as a number (e.g. a lone . or -) keeps the current value and restores its formatted text, instead of clearing the value. Empty or whitespace-only input still clears the value. | `boolean` | No | - |
-| `locale` | The locale to use for formatting and currencies | `string` | No | - |
-| `max` | The largest value allowed for the input. | `number` | No | - |
-| `min` | The smallest value allowed for the input. | `number` | No | - |
-| `modelValue` | The controlled value of the number field. Can be bound as v-model. | `number \| null` | No | - |
-| `name` | The name of the field. Submitted with its owning form as part of a name/value pair. | `string` | No | - |
-| `readonly` | When true, the Number Field is read-only. | `boolean` | No | - |
-| `required` | When true, indicates that the user must set the value before the owning form can be submitted. | `boolean` | No | - |
-| `startingValue` | The value the first increment or decrement sets when the field is empty. It is clamped to min/max but not snapped to step. Defaults to min, or 0 when min is not set. | `number` | No | - |
-| `step` | The amount that the input value changes with each increment or decrement "tick". | `number` | No | `1` |
-| `stepSnapping` | When false, prevents the value from snapping to the nearest increment of the step value | `boolean` | No | `true` |
+| Name                         | Description                                                                                                                                                                                                                                                                           | Type                       | Required | Default |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------- | ------- |
+| `allowInvalid`               | When true, a typed value is kept as-is even if invalid (out of min/max range or off the step grid); step interactions still clamp and snap. The field does not flag the value as invalid (no aria-invalid/data-invalid), so validating and surfacing the error is up to the consumer. | `boolean`                  | No       | -       |
+| `as`                         | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                                              | `AsTag \| Component`       | No       | `"div"` |
+| `asChild`                    | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                                                     | `boolean`                  | No       | -       |
+| `defaultValue`               | The value of the number field when initially rendered. Use when you do not need to control the state of the number field.                                                                                                                                                             | `number`                   | No       | -       |
+| `disabled`                   | When true, prevents the user from interacting with the Number Field.                                                                                                                                                                                                                  | `boolean`                  | No       | -       |
+| `disableWheelChange`         | When true, prevents the value from changing on wheel scroll.                                                                                                                                                                                                                          | `boolean`                  | No       | -       |
+| `focusOnChange`              | When true, the input will be focused when the value changes.                                                                                                                                                                                                                          | `boolean`                  | No       | `true`  |
+| `formatOptions`              | Formatting options for the value displayed in the number field. This also affects what characters are allowed to be typed by the user.                                                                                                                                                | `Intl.NumberFormatOptions` | No       | -       |
+| `id`                         | Id of the element                                                                                                                                                                                                                                                                     | `string`                   | No       | -       |
+| `invertWheelChange`          | When true, inverts the direction of the wheel change.                                                                                                                                                                                                                                 | `boolean`                  | No       | -       |
+| `keepValueOnUnparsableInput` | When true, committing text that cannot be parsed as a number (e.g. a lone . or -) keeps the current value and restores its formatted text, instead of clearing the value. Empty or whitespace-only input still clears the value.                                                      | `boolean`                  | No       | -       |
+| `locale`                     | The locale to use for formatting and currencies                                                                                                                                                                                                                                       | `string`                   | No       | -       |
+| `max`                        | The largest value allowed for the input.                                                                                                                                                                                                                                              | `number`                   | No       | -       |
+| `min`                        | The smallest value allowed for the input.                                                                                                                                                                                                                                             | `number`                   | No       | -       |
+| `modelValue`                 | The controlled value of the number field. Can be bound as v-model.                                                                                                                                                                                                                    | `number \| null`           | No       | -       |
+| `name`                       | The name of the field. Submitted with its owning form as part of a name/value pair.                                                                                                                                                                                                   | `string`                   | No       | -       |
+| `readonly`                   | When true, the Number Field is read-only.                                                                                                                                                                                                                                             | `boolean`                  | No       | -       |
+| `required`                   | When true, indicates that the user must set the value before the owning form can be submitted.                                                                                                                                                                                        | `boolean`                  | No       | -       |
+| `startingValue`              | The value the first increment or decrement sets when the field is empty. It is clamped to min/max but not snapped to step. Defaults to min, or 0 when min is not set.                                                                                                                 | `number`                   | No       | -       |
+| `step`                       | The amount that the input value changes with each increment or decrement "tick".                                                                                                                                                                                                      | `number`                   | No       | `1`     |
+| `stepSnapping`               | When false, prevents the value from snapping to the nearest increment of the step value                                                                                                                                                                                               | `boolean`                  | No       | `true`  |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name                | Description                                  | Type            |
+| ------------------- | -------------------------------------------- | --------------- |
 | `update:modelValue` | Event handler called when the value changes. | `[val: number]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `modelValue` |  | `number \| undefined` |
-| `textValue` |  | `string` |
-| `readonly` |  | `boolean` |
+| Name         | Description | Type                  |
+| ------------ | ----------- | --------------------- |
+| `modelValue` |             | `number \| undefined` |
+| `textValue`  |             | `string`              |
+| `readonly`   |             | `boolean`             |
 
 ### Input
 
@@ -90,10 +92,10 @@ The input component that renders the text value based on value and format option
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"input"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | --------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"input"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -         |
 
 ### Increment
 
@@ -101,11 +103,11 @@ The button that increases the value.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disabled` |  | `boolean` | No | - |
+| Name       | Description                                                                                                                                       | Type                 | Required | Default    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`       | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild`  | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
+| `disabled` |                                                                                                                                                   | `boolean`            | No       | -          |
 
 ### Decrement
 
@@ -113,11 +115,11 @@ The button that decreases the value.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disabled` |  | `boolean` | No | - |
+| Name       | Description                                                                                                                                       | Type                 | Required | Default    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`       | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild`  | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
+| `disabled` |                                                                                                                                                   | `boolean`            | No       | -          |
 
 ## Example
 
@@ -187,11 +189,7 @@ The starting value is clamped to `min` and `max`, but it is not snapped to `step
 
 ```vue line=3
 <template>
-  <NumberFieldRoot
-    :starting-value="600"
-  >
-    …
-  </NumberFieldRoot>
+  <NumberFieldRoot :starting-value="600"> … </NumberFieldRoot>
 </template>
 ```
 
@@ -203,11 +201,7 @@ Use `keepValueOnUnparsableInput` to keep the current value instead. The input go
 
 ```vue line=3
 <template>
-  <NumberFieldRoot
-    keep-value-on-unparsable-input
-  >
-    …
-  </NumberFieldRoot>
+  <NumberFieldRoot keep-value-on-unparsable-input> … </NumberFieldRoot>
 </template>
 ```
 

@@ -31,21 +31,18 @@ import { AspectRatio } from 'reka-ui'
 
 Contains the content you want to constrain to a given ratio.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `ratio` | The desired ratio. Eg: 16/9 | `number` | No | `1` |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `ratio`   | The desired ratio. Eg: 16/9                                                                                                                       | `number`             | No       | `1`     |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name     | Description                 | Type     |
+| -------- | --------------------------- | -------- |
 | `aspect` | Current aspect ratio (in %) | `number` |
 
 ## Accessibility

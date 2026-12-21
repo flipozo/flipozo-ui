@@ -14,7 +14,7 @@ design systems and web apps using Vue.js.
 
 Presenting **Reka UI**, the new identity of [Radix Vue](https://www.radix-vue.com/) in its v2 evolution.
 
-**Reka** (pronounced `/ree·kuh/`) means "design" in [Malay](https://translate.google.com/?hl=en\&sl=ms\&tl=en\&text=reka\&op=translate), and also evokes "Eureka."
+**Reka** (pronounced `/ree·kuh/`) means "design" in [Malay](https://translate.google.com/?hl=en&sl=ms&tl=en&text=reka&op=translate), and also evokes "Eureka."
 
 Reka UI strives to deliver a low-level UI component library centered on accessibility, customization, and developer experience. Use these components as the foundation of your design system or integrate them progressively.
 
@@ -50,7 +50,7 @@ Our library is designed with performance in mind. All components are compiled in
 
 Reka UI is inspired by the principles and goals of [Radix UI](https://www.radix-ui.com/), sharing a commitment to accessibility, customization, and developer-friendly design.
 
-***
+---
 
 # Built by Vue lovers 💚
 
@@ -58,9 +58,9 @@ Reka UI is inspired by the principles and goals of [Radix UI](https://www.radix-
 
 All credits go to these open-source works and resources
 
-* Radix UI - https://radix-ui.com
-* React Aria - https://react-spectrum.adobe.com/react-aria
-* Floating UI - https://floating-ui.com
-* VueUse - https://vueuse.org
-* HeadlessUI - https://headlessui.com
-* Ariakit - https://ariakit.org/
+- Radix UI - https://radix-ui.com
+- React Aria - https://react-spectrum.adobe.com/react-aria
+- Floating UI - https://floating-ui.com
+- VueUse - https://vueuse.org
+- HeadlessUI - https://headlessui.com
+- Ariakit - https://ariakit.org/

@@ -101,10 +101,7 @@ function onKeydown(event: KeyboardEvent) {
 
     <div
       :class="
-        cn(
-          'space-y-2 rounded-lg border border-border bg-card p-3',
-          isBlocked && 'opacity-60',
-        )
+        cn('space-y-2 rounded-lg border border-border bg-card p-3', isBlocked && 'opacity-60')
       "
     >
       <div v-if="files.length > 0" class="flex flex-wrap gap-1.5">

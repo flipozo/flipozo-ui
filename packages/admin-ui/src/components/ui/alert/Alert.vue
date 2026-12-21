@@ -4,22 +4,19 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
-const alertVariants = cva(
-  'relative flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
-  {
-    variants: {
-      variant: {
-        info: 'border-border bg-info-subtle text-info',
-        success: 'border-success/25 bg-success-subtle text-success',
-        warning: 'border-warning/25 bg-warning-subtle text-warning',
-        destructive: 'border-destructive/25 bg-destructive-subtle text-destructive',
-      },
-    },
-    defaultVariants: {
-      variant: 'info',
+const alertVariants = cva('relative flex items-start gap-3 rounded-lg border px-4 py-3 text-sm', {
+  variants: {
+    variant: {
+      info: 'border-border bg-info-subtle text-info',
+      success: 'border-success/25 bg-success-subtle text-success',
+      warning: 'border-warning/25 bg-warning-subtle text-warning',
+      destructive: 'border-destructive/25 bg-destructive-subtle text-destructive',
     },
   },
-)
+  defaultVariants: {
+    variant: 'info',
+  },
+})
 
 type AlertVariants = VariantProps<typeof alertVariants>
 

@@ -17,10 +17,10 @@ Virtualization is a technique used to efficiently render large lists or tree str
 
 All virtualizer ([Combobox](/docs/components/combobox#virtualizer), [Listbox](/docs/components/listbox#virtualizer), and [Tree](/docs/components/tree#virtualizer)) components offer the following props and customization:
 
-* Custom item rendering: Flexibility to render complex item structures
-* `estimateSize`: Set estimate item heights for static or dynamic item
-* `overscan`: Control the number of items rendered outside the visible area
-* `textContent`: Text content for each item to achieve type-ahead feature
+- Custom item rendering: Flexibility to render complex item structures
+- `estimateSize`: Set estimate item heights for static or dynamic item
+- `overscan`: Control the number of items rendered outside the visible area
+- `textContent`: Text content for each item to achieve type-ahead feature
 
 ## Usage
 
@@ -34,7 +34,13 @@ Here's a few important note to make sure virtualization works!
 
 ```vue
 <script setup>
-import { ComboboxContent, ComboboxItem, ComboboxRoot, ComboboxViewport, ComboboxVirtualizer } from 'reka-ui'
+import {
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxRoot,
+  ComboboxViewport,
+  ComboboxVirtualizer,
+} from 'reka-ui'
 
 const items = [
   // … large array of items
@@ -76,9 +82,7 @@ Do ensure that `<Virtualizer>`'s parent element has a defined height!
     <ComboboxContent>
       <!-- Height must be defined -->
       <ComboboxViewport class="max-h-80 overflow-y-auto">
-        <ComboboxVirtualizer>
-          …
-        </ComboboxVirtualizer>
+        <ComboboxVirtualizer> … </ComboboxVirtualizer>
       </ComboboxViewport>
     </ComboboxContent>
   </ComboboxRoot>

@@ -77,45 +77,45 @@ const resolvedLabel = props.label ?? (props.variant === 'solid' ? 'Actions' : 'M
       <slot name="trigger">
         <Button
           v-if="variant === 'outline'"
-        variant="outline"
-        :class="cn('hover:bg-muted', props.class)"
-        @mouseenter="handleMouseEnter"
-        @mouseleave="handleMouseLeave"
-      >
-        {{ resolvedLabel }}
-        <ChevronDown
-          :class="[
-            'h-4 w-4 text-muted-foreground transition-transform duration-200',
-            open && 'rotate-180',
-          ]"
-          aria-hidden="true"
-        />
-      </Button>
+          variant="outline"
+          :class="cn('hover:bg-muted', props.class)"
+          @mouseenter="handleMouseEnter"
+          @mouseleave="handleMouseLeave"
+        >
+          {{ resolvedLabel }}
+          <ChevronDown
+            :class="[
+              'h-4 w-4 text-muted-foreground transition-transform duration-200',
+              open && 'rotate-180',
+            ]"
+            aria-hidden="true"
+          />
+        </Button>
 
-      <Button
-        v-else-if="variant === 'solid'"
-        :class="props.class"
-        @mouseenter="handleMouseEnter"
-        @mouseleave="handleMouseLeave"
-      >
-        {{ resolvedLabel }}
-        <ChevronDown
-          :class="['h-4 w-4 transition-transform duration-200', open && 'rotate-180']"
-          aria-hidden="true"
-        />
-      </Button>
+        <Button
+          v-else-if="variant === 'solid'"
+          :class="props.class"
+          @mouseenter="handleMouseEnter"
+          @mouseleave="handleMouseLeave"
+        >
+          {{ resolvedLabel }}
+          <ChevronDown
+            :class="['h-4 w-4 transition-transform duration-200', open && 'rotate-180']"
+            aria-hidden="true"
+          />
+        </Button>
 
-      <Button
-        v-else
-        variant="ghost"
-        size="icon"
-        :class="cn('hover:bg-transparent', props.class)"
-        :aria-label="ariaLabel ?? 'More actions'"
-        @mouseenter="handleMouseEnter"
-        @mouseleave="handleMouseLeave"
-      >
-        <MoreVertical class="h-4 w-4" aria-hidden="true" />
-      </Button>
+        <Button
+          v-else
+          variant="ghost"
+          size="icon"
+          :class="cn('hover:bg-transparent', props.class)"
+          :aria-label="ariaLabel ?? 'More actions'"
+          @mouseenter="handleMouseEnter"
+          @mouseleave="handleMouseLeave"
+        >
+          <MoreVertical class="h-4 w-4" aria-hidden="true" />
+        </Button>
       </slot>
     </DropdownMenuTrigger>
 

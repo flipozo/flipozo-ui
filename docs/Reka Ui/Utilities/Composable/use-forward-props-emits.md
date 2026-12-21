@@ -19,8 +19,6 @@ const forwarded = useForwardPropsEmits(props, emits)
 </script>
 
 <template>
-  <Comp v-bind="forwarded">
-    ...
-  </Comp>
+  <Comp v-bind="forwarded"> ... </Comp>
 </template>
 ```

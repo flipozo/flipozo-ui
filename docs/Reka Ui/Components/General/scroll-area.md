@@ -40,24 +40,21 @@ import { ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewpor
 
 Contains all the parts of a scroll area.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `dir` | The reading direction of the combobox when applicable.  If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"` | No | - |
-| `scrollHideDelay` | If type is set to either scroll or hover, this prop determines the length of time, in milliseconds,  before the scrollbars are hidden after the user stops interacting with scrollbars. | `number` | No | `600` |
-| `type` | Describes the nature of scrollbar visibility, similar to how the scrollbar preferences in MacOS control visibility of native scrollbars. auto - means that scrollbars are visible when content is overflowing on the corresponding orientation.  always - means that scrollbars are always visible regardless of whether the content is overflowing. scroll - means that scrollbars are visible when the user is scrolling along its corresponding orientation. hover - when the user is scrolling along its corresponding orientation and when the user is hovering over the scroll area. glimpse - a hybrid approach that briefly shows scrollbars when the user enters the scroll area, then hides them until further interaction. | `"scroll" \| "auto" \| "always" \| "hover" \| "glimpse"` | No | `"hover"` |
+| Name              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Type                                                     | Required | Default   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | -------- | --------- |
+| `as`              | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `AsTag \| Component`                                     | No       | `"div"`   |
+| `asChild`         | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `boolean`                                                | No       | -         |
+| `dir`             | The reading direction of the combobox when applicable. If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `"ltr" \| "rtl"`                                         | No       | -         |
+| `scrollHideDelay` | If type is set to either scroll or hover, this prop determines the length of time, in milliseconds, before the scrollbars are hidden after the user stops interacting with scrollbars.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `number`                                                 | No       | `600`     |
+| `type`            | Describes the nature of scrollbar visibility, similar to how the scrollbar preferences in MacOS control visibility of native scrollbars. auto - means that scrollbars are visible when content is overflowing on the corresponding orientation. always - means that scrollbars are always visible regardless of whether the content is overflowing. scroll - means that scrollbars are visible when the user is scrolling along its corresponding orientation. hover - when the user is scrolling along its corresponding orientation and when the user is hovering over the scroll area. glimpse - a hybrid approach that briefly shows scrollbars when the user enters the scroll area, then hides them until further interaction. | `"scroll" \| "auto" \| "always" \| "hover" \| "glimpse"` | No       | `"hover"` |
 
 **Methods**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `scrollTop` | Scroll viewport to top | `() => void` |
+| Name            | Description                 | Type         |
+| --------------- | --------------------------- | ------------ |
+| `scrollTop`     | Scroll viewport to top      | `() => void` |
 | `scrollTopLeft` | Scroll viewport to top-left | `() => void` |
 
 ### Viewport
@@ -66,35 +63,32 @@ The viewport area of the scroll area.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `nonce` | Will add nonce attribute to the style tag which can be used by Content Security Policy.  If omitted, inherits globally from ConfigProvider. | `string` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `nonce`   | Will add nonce attribute to the style tag which can be used by Content Security Policy. If omitted, inherits globally from ConfigProvider.        | `string`             | No       | -       |
 
 ### Virtualizer
 
 Virtualizes large collections within the viewport. Place `ScrollAreaVirtualizer` inside `ScrollAreaViewport` and render each item through its default slot. The slot renders one root element per item, which the virtualizer positions.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `estimateSize` | Estimated size (in px) of each item. A change of a numeric estimate measures the items again. A callback is not watched, as an inline callback is a new function on every render: when its results change, call virtualizer.measure() on the exposed instance. | `number \| ((index: number) => number)` | No | - |
-| `horizontal` | Whether to virtualize items horizontally. | `boolean` | No | - |
-| `options` | List of items | `T` | Yes | - |
-| `overscan` | Number of items rendered outside the visible area | `number` | No | - |
+| Name           | Description                                                                                                                                                                                                                                                    | Type                                    | Required | Default |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | -------- | ------- |
+| `estimateSize` | Estimated size (in px) of each item. A change of a numeric estimate measures the items again. A callback is not watched, as an inline callback is a new function on every render: when its results change, call virtualizer.measure() on the exposed instance. | `number \| ((index: number) => number)` | No       | -       |
+| `horizontal`   | Whether to virtualize items horizontally.                                                                                                                                                                                                                      | `boolean`                               | No       | -       |
+| `options`      | List of items                                                                                                                                                                                                                                                  | `T`                                     | Yes      | -       |
+| `overscan`     | Number of items rendered outside the visible area                                                                                                                                                                                                              | `number`                                | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `option` |  | `T` |
-| `virtualizer` |  | `Virtualizer<HTMLElement, Element>` |
-| `virtualItem` |  | `VirtualItem` |
+| Name          | Description | Type                                |
+| ------------- | ----------- | ----------------------------------- |
+| `option`      |             | `T`                                 |
+| `virtualizer` |             | `Virtualizer<HTMLElement, Element>` |
+| `virtualItem` |             | `VirtualItem`                       |
 
 ### Scrollbar
 
@@ -102,12 +96,12 @@ The vertical scrollbar. Add a second `Scrollbar` with an `orientation` prop to e
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
-| `orientation` | The orientation of the scrollbar | `"vertical" \| "horizontal"` | No | `"vertical"` |
+| Name          | Description                                                                                                                                       | Type                         | Required | Default      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------- | ------------ |
+| `as`          | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`         | No       | `"div"`      |
+| `asChild`     | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                    | No       | -            |
+| `forceMount`  | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                               | `boolean`                    | No       | -            |
+| `orientation` | The orientation of the scrollbar                                                                                                                  | `"vertical" \| "horizontal"` | No       | `"vertical"` |
 
 ### Thumb
 
@@ -115,10 +109,10 @@ The thumb to be used in `ScrollAreaScrollbar`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Corner
 
@@ -126,10 +120,10 @@ The corner where both vertical and horizontal scrollbars meet.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ## Examples
 
@@ -139,7 +133,13 @@ Use `ScrollAreaVirtualizer` for large collections. Only visible items and the co
 
 ```vue
 <script setup lang="ts">
-import { ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport, ScrollAreaVirtualizer } from 'reka-ui'
+import {
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+  ScrollAreaVirtualizer,
+} from 'reka-ui'
 
 const items = Array.from({ length: 10_000 }, (_, index) => `Item ${index + 1}`)
 </script>
@@ -147,11 +147,7 @@ const items = Array.from({ length: 10_000 }, (_, index) => `Item ${index + 1}`)
 <template>
   <ScrollAreaRoot class="h-80 overflow-hidden">
     <ScrollAreaViewport class="h-full">
-      <ScrollAreaVirtualizer
-        v-slot="{ option }"
-        :options="items"
-        :estimate-size="32"
-      >
+      <ScrollAreaVirtualizer v-slot="{ option }" :options="items" :estimate-size="32">
         <div class="h-8">
           {{ option }}
         </div>
@@ -172,7 +168,13 @@ The underlying [TanStack Virtual](https://tanstack.com/virtual/latest/docs/api/v
 
 ```vue line=5,8,20
 <script setup lang="ts">
-import { ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport, ScrollAreaVirtualizer } from 'reka-ui'
+import {
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+  ScrollAreaVirtualizer,
+} from 'reka-ui'
 import { useTemplateRef } from 'vue'
 
 const list = useTemplateRef('list')
@@ -183,18 +185,11 @@ function scrollToItem(index: number) {
 </script>
 
 <template>
-  <button @click="scrollToItem(5000)">
-    Go to item 5001
-  </button>
+  <button @click="scrollToItem(5000)">Go to item 5001</button>
 
   <ScrollAreaRoot class="h-80 overflow-hidden">
     <ScrollAreaViewport class="h-full">
-      <ScrollAreaVirtualizer
-        ref="list"
-        v-slot="{ option }"
-        :options="items"
-        :estimate-size="32"
-      >
+      <ScrollAreaVirtualizer ref="list" v-slot="{ option }" :options="items" :estimate-size="32">
         <div class="h-8">
           {{ option }}
         </div>
@@ -213,7 +208,13 @@ When the size of an item depends on its content, pass `virtualizer.measureElemen
 
 ```vue line=14,18
 <script setup lang="ts">
-import { ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport, ScrollAreaVirtualizer } from 'reka-ui'
+import {
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+  ScrollAreaVirtualizer,
+} from 'reka-ui'
 
 const messages = Array.from({ length: 10_000 }, (_, index) => ({
   author: `User ${index + 1}`,
@@ -229,7 +230,7 @@ const messages = Array.from({ length: 10_000 }, (_, index) => ({
         :options="messages"
         :estimate-size="64"
       >
-        <div :ref="el => virtualizer.measureElement(el as Element | null)">
+        <div :ref="(el) => virtualizer.measureElement(el as Element | null)">
           <strong>{{ option.author }}</strong>
           <p>{{ option.text }}</p>
         </div>
@@ -246,7 +247,13 @@ const messages = Array.from({ length: 10_000 }, (_, index) => ({
 
 ```vue line=9-13
 <script setup lang="ts">
-import { ScrollAreaRoot, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport, ScrollAreaVirtualizer } from 'reka-ui'
+import {
+  ScrollAreaRoot,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+  ScrollAreaVirtualizer,
+} from 'reka-ui'
 import { nextTick, ref, useTemplateRef } from 'vue'
 
 const list = useTemplateRef('list')
@@ -261,9 +268,7 @@ async function toggleCompact() {
 </script>
 
 <template>
-  <button @click="toggleCompact">
-    Toggle compact rows
-  </button>
+  <button @click="toggleCompact">Toggle compact rows</button>
 
   <ScrollAreaRoot class="h-80 overflow-hidden">
     <ScrollAreaViewport class="h-full">
@@ -271,7 +276,7 @@ async function toggleCompact() {
         ref="list"
         v-slot="{ option }"
         :options="items"
-        :estimate-size="() => compact ? 24 : 40"
+        :estimate-size="() => (compact ? 24 : 40)"
       >
         <div :style="{ height: compact ? '24px' : '40px' }">
           {{ option }}
@@ -300,7 +305,7 @@ function scrollToBottom() {
     const top = scrollArea.value?.$el.scrollHeight
     viewport.scrollTo({
       top,
-      behavior: 'smooth'
+      behavior: 'smooth',
     })
   }
 }
@@ -328,8 +333,8 @@ In most cases, it's best to rely on native scrolling and work with the customiza
 
 `ScrollAreaVirtualizer` mounts only the items near the scroll position, so assistive technologies see only those items.
 
-* The virtualizer adds no role to the items. The items are the elements that you render in the slot, so their semantics are yours to set. When you render the items as a list, for example with `role="list"` on a wrapper and `role="listitem"` on each item, set `aria-setsize` and `aria-posinset` on each item from `options.length` and `virtualItem.index + 1`, so that the position in the whole collection is announced.
-* The item that contains the focused element remains mounted when it scrolls out of view, together with the items before and after it. The focus stays on the element, and Tab and Shift + Tab move it to the adjacent item, which the browser scrolls into view. The items are released once the focus leaves the virtualizer.
+- The virtualizer adds no role to the items. The items are the elements that you render in the slot, so their semantics are yours to set. When you render the items as a list, for example with `role="list"` on a wrapper and `role="listitem"` on each item, set `aria-setsize` and `aria-posinset` on each item from `options.length` and `virtualItem.index + 1`, so that the position in the whole collection is announced.
+- The item that contains the focused element remains mounted when it scrolls out of view, together with the items before and after it. The focus stays on the element, and Tab and Shift + Tab move it to the adjacent item, which the browser scrolls into view. The items are released once the focus leaves the virtualizer.
 
 ### Keyboard Interactions
 

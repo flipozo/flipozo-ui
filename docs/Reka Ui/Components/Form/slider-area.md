@@ -17,12 +17,7 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import {
-  SliderAreaArea,
-  SliderAreaRegion,
-  SliderAreaRoot,
-  SliderAreaThumb,
-} from 'reka-ui'
+import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } from 'reka-ui'
 </script>
 
 <template>
@@ -41,44 +36,41 @@ import {
 
 Contains all the parts of a slider area. It will render an `input` when used within a `form` to ensure events propagate correctly.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultValue` | The value of the slider area when initially rendered. Use when you do not need to control the state. | `number[][]` | No | `[[0, 0]] as number[][]` |
-| `dir` | The reading direction. If omitted, inherits globally from ConfigProvider or assumes LTR. | `"ltr" \| "rtl"` | No | - |
-| `disabled` | When true, prevents the user from interacting with the slider area. | `boolean` | No | `false` |
-| `invertedX` | Whether the X axis is visually inverted. | `boolean` | No | `false` |
-| `invertedY` | Whether the Y axis is visually inverted. | `boolean` | No | `false` |
-| `maxX` | The maximum value for the X axis. | `number` | No | `100` |
-| `maxY` | The maximum value for the Y axis. | `number` | No | `100` |
-| `minX` | The minimum value for the X axis. | `number` | No | `0` |
-| `minXStepsBetweenThumbs` | The minimum permitted steps between multiple thumbs on the X axis. | `number` | No | `0` |
-| `minY` | The minimum value for the Y axis. | `number` | No | `0` |
-| `minYStepsBetweenThumbs` | The minimum permitted steps between multiple thumbs on the Y axis. | `number` | No | `0` |
-| `modelValue` | The controlled value of the slider area. Can be bind as v-model. | `number[][] \| null` | No | - |
-| `name` | The name of the field. Submitted with its owning form as part of a name/value pair. | `string` | No | - |
-| `required` | When true, indicates that the user must set the value before the owning form can be submitted. | `boolean` | No | - |
-| `stepX` | The stepping interval for the X axis. | `number` | No | `1` |
-| `stepY` | The stepping interval for the Y axis. | `number` | No | `1` |
-| `thumbAlignment` | The alignment of the slider area thumb.  contain: thumbs will be contained within the bounds of the track. overflow: thumbs will not be bound by the track. No extra offset will be added. | `"overflow" \| "contain"` | No | `"overflow"` |
+| Name                     | Description                                                                                                                                                                               | Type                      | Required | Default                  |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------- | ------------------------ |
+| `as`                     | The element or component this component should render as. Can be overwritten by asChild.                                                                                                  | `AsTag \| Component`      | No       | `"div"`                  |
+| `asChild`                | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                         | `boolean`                 | No       | -                        |
+| `defaultValue`           | The value of the slider area when initially rendered. Use when you do not need to control the state.                                                                                      | `number[][]`              | No       | `[[0, 0]] as number[][]` |
+| `dir`                    | The reading direction. If omitted, inherits globally from ConfigProvider or assumes LTR.                                                                                                  | `"ltr" \| "rtl"`          | No       | -                        |
+| `disabled`               | When true, prevents the user from interacting with the slider area.                                                                                                                       | `boolean`                 | No       | `false`                  |
+| `invertedX`              | Whether the X axis is visually inverted.                                                                                                                                                  | `boolean`                 | No       | `false`                  |
+| `invertedY`              | Whether the Y axis is visually inverted.                                                                                                                                                  | `boolean`                 | No       | `false`                  |
+| `maxX`                   | The maximum value for the X axis.                                                                                                                                                         | `number`                  | No       | `100`                    |
+| `maxY`                   | The maximum value for the Y axis.                                                                                                                                                         | `number`                  | No       | `100`                    |
+| `minX`                   | The minimum value for the X axis.                                                                                                                                                         | `number`                  | No       | `0`                      |
+| `minXStepsBetweenThumbs` | The minimum permitted steps between multiple thumbs on the X axis.                                                                                                                        | `number`                  | No       | `0`                      |
+| `minY`                   | The minimum value for the Y axis.                                                                                                                                                         | `number`                  | No       | `0`                      |
+| `minYStepsBetweenThumbs` | The minimum permitted steps between multiple thumbs on the Y axis.                                                                                                                        | `number`                  | No       | `0`                      |
+| `modelValue`             | The controlled value of the slider area. Can be bind as v-model.                                                                                                                          | `number[][] \| null`      | No       | -                        |
+| `name`                   | The name of the field. Submitted with its owning form as part of a name/value pair.                                                                                                       | `string`                  | No       | -                        |
+| `required`               | When true, indicates that the user must set the value before the owning form can be submitted.                                                                                            | `boolean`                 | No       | -                        |
+| `stepX`                  | The stepping interval for the X axis.                                                                                                                                                     | `number`                  | No       | `1`                      |
+| `stepY`                  | The stepping interval for the Y axis.                                                                                                                                                     | `number`                  | No       | `1`                      |
+| `thumbAlignment`         | The alignment of the slider area thumb. contain: thumbs will be contained within the bounds of the track. overflow: thumbs will not be bound by the track. No extra offset will be added. | `"overflow" \| "contain"` | No       | `"overflow"`             |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `update:modelValue` | Event handler called when the slider area value changes | `[payload: number[][]]` |
-| `valueCommit` | Event handler called when the value changes at the end of an interaction. | `[payload: number[][]]` |
+| Name                | Description                                                               | Type                    |
+| ------------------- | ------------------------------------------------------------------------- | ----------------------- |
+| `update:modelValue` | Event handler called when the slider area value changes                   | `[payload: number[][]]` |
+| `valueCommit`       | Event handler called when the value changes at the end of an interaction. | `[payload: number[][]]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name         | Description                | Type                 |
+| ------------ | -------------------------- | -------------------- |
 | `modelValue` | Current slider area values | `number[][] \| null` |
 
 ### Area
@@ -87,10 +79,10 @@ The visual area that represents the 2D range. Must live inside `SliderAreaRoot`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Region
 
@@ -98,10 +90,10 @@ The region part. Must live inside `SliderAreaArea`. Represents the bounding box 
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"span"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | -------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"span"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -        |
 
 ### Thumb
 
@@ -109,10 +101,10 @@ A draggable thumb that positions itself within the 2D area. It has `role="slider
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ## Examples
 
@@ -127,11 +119,7 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 </script>
 
 <template>
-  <SliderAreaRoot
-    :default-value="[[50, 50]]"
-    :step-x="10"
-    :step-y="10"
-  >
+  <SliderAreaRoot :default-value="[[50, 50]]" :step-x="10" :step-y="10">
     <SliderAreaArea>
       <SliderAreaRegion />
     </SliderAreaArea>
@@ -151,13 +139,7 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 </script>
 
 <template>
-  <SliderAreaRoot
-    :min-x="0"
-    :max-x="360"
-    :min-y="0"
-    :max-y="100"
-    :default-value="[[180, 50]]"
-  >
+  <SliderAreaRoot :min-x="0" :max-x="360" :min-y="0" :max-y="100" :default-value="[[180, 50]]">
     <SliderAreaArea>
       <SliderAreaRegion />
     </SliderAreaArea>
@@ -177,7 +159,12 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 </script>
 
 <template>
-  <SliderAreaRoot :default-value="[[25, 25], [75, 75]]">
+  <SliderAreaRoot
+    :default-value="[
+      [25, 25],
+      [75, 75],
+    ]"
+  >
     <SliderAreaArea>
       <SliderAreaRegion />
     </SliderAreaArea>
@@ -199,7 +186,10 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 
 <template>
   <SliderAreaRoot
-    :default-value="[[25, 25], [75, 75]]"
+    :default-value="[
+      [25, 25],
+      [75, 75],
+    ]"
     :step-x="10"
     :step-y="10"
     :min-x-steps-between-thumbs="1"
@@ -225,11 +215,7 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 </script>
 
 <template>
-  <SliderAreaRoot
-    :default-value="[[20, 30]]"
-    inverted-x
-    inverted-y
-  >
+  <SliderAreaRoot :default-value="[[20, 30]]" inverted-x inverted-y>
     <SliderAreaArea>
       <SliderAreaRegion />
     </SliderAreaArea>
@@ -242,8 +228,8 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 
 Use the `thumbAlignment` prop to control how the thumb is positioned relative to the track edges.
 
-* `overflow` (default): the thumb can visually overflow the track boundaries.
-* `contain`: the thumb is contained within the track boundaries.
+- `overflow` (default): the thumb can visually overflow the track boundaries.
+- `contain`: the thumb is contained within the track boundaries.
 
 ```vue line=9
 // index.vue
@@ -252,10 +238,7 @@ import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb } fro
 </script>
 
 <template>
-  <SliderAreaRoot
-    :default-value="[[50, 50]]"
-    thumb-alignment="contain"
-  >
+  <SliderAreaRoot :default-value="[[50, 50]]" thumb-alignment="contain">
     <SliderAreaArea>
       <SliderAreaRegion />
     </SliderAreaArea>
@@ -274,8 +257,8 @@ Adheres to the [Slider WAI-ARIA design pattern](https://www.w3.org/WAI/ARIA/apg/
 
 When axes are inverted, some keyboard controls are inverted as well:
 
-* When invertedX is set (or dir is rtl), ArrowRight, ArrowLeft, Shift + ArrowRight, and Shift + ArrowLeft are inverted.
-* When invertedY is set, ArrowUp, ArrowDown, PageUp, PageDown, Shift + ArrowUp, and Shift + ArrowDown are inverted.
+- When invertedX is set (or dir is rtl), ArrowRight, ArrowLeft, Shift + ArrowRight, and Shift + ArrowLeft are inverted.
+- When invertedY is set, ArrowUp, ArrowDown, PageUp, PageDown, Shift + ArrowUp, and Shift + ArrowDown are inverted.
 
 ## Custom APIs
 
@@ -305,10 +288,16 @@ export { default as SliderArea } from './SliderArea.vue'
 ```
 
 ```vue
- <!-- SliderArea.vue -->
+<!-- SliderArea.vue -->
 <script setup lang="ts">
 import type { SliderAreaRootEmits, SliderAreaRootProps } from 'reka-ui'
-import { SliderAreaArea, SliderAreaRegion, SliderAreaRoot, SliderAreaThumb, useForwardPropsEmits } from 'reka-ui'
+import {
+  SliderAreaArea,
+  SliderAreaRegion,
+  SliderAreaRoot,
+  SliderAreaThumb,
+  useForwardPropsEmits,
+} from 'reka-ui'
 
 const props = defineProps<SliderAreaRootProps>()
 const emits = defineEmits<SliderAreaRootEmits>()
@@ -322,10 +311,7 @@ const forward = useForwardPropsEmits(props, emits)
       <SliderAreaRegion />
     </SliderAreaArea>
 
-    <SliderAreaThumb
-      v-for="(_, i) in modelValue"
-      :key="i"
-    />
+    <SliderAreaThumb v-for="(_, i) in modelValue" :key="i" />
   </SliderAreaRoot>
 </template>
 ```
@@ -338,8 +324,16 @@ Because of a limitation in the implementation, the following example won't work 
 
 ```vue
 <SliderAreaRoot
-  @mousedown="() => { console.log('onMouseDown')  }"
-  @mouseup="() => { console.log('onMouseUp')  }"
+  @mousedown="
+    () => {
+      console.log('onMouseDown')
+    }
+  "
+  @mouseup="
+    () => {
+      console.log('onMouseUp')
+    }
+  "
 >
   …
 </SliderAreaRoot>

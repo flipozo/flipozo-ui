@@ -35,7 +35,9 @@ const POPUP_CLASSES: Record<DrawerDirection, string> = {
   <DrawerPortal>
     <DrawerBackdrop class="fixed inset-0 z-50 bg-black/50" />
     <DrawerViewport
-      :class="cn('pointer-events-none fixed inset-0 z-50 flex', VIEWPORT_CLASSES[resolvedDirection])"
+      :class="
+        cn('pointer-events-none fixed inset-0 z-50 flex', VIEWPORT_CLASSES[resolvedDirection])
+      "
     >
       <DrawerPopup
         v-bind="$attrs"

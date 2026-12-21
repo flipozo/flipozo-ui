@@ -34,30 +34,27 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui
 
 Contains all the parts of a collapsible
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultOpen` | The open state of the collapsible when it is initially rendered.  Use when you do not need to control its open state. | `boolean` | No | `false` |
-| `disabled` | When true, prevents the user from interacting with the collapsible. | `boolean` | No | - |
-| `open` | The controlled open state of the collapsible. Can be binded with v-model. | `boolean` | No | - |
-| `unmountOnHide` | When true, the element will be unmounted on closed state. | `boolean` | No | `true` |
+| Name            | Description                                                                                                                                       | Type                 | Required | Default |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`            | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`       | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `defaultOpen`   | The open state of the collapsible when it is initially rendered. Use when you do not need to control its open state.                              | `boolean`            | No       | `false` |
+| `disabled`      | When true, prevents the user from interacting with the collapsible.                                                                               | `boolean`            | No       | -       |
+| `open`          | The controlled open state of the collapsible. Can be binded with v-model.                                                                         | `boolean`            | No       | -       |
+| `unmountOnHide` | When true, the element will be unmounted on closed state.                                                                                         | `boolean`            | No       | `true`  |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name          | Description                                                          | Type               |
+| ------------- | -------------------------------------------------------------------- | ------------------ |
 | `update:open` | Event handler called when the open state of the collapsible changes. | `[value: boolean]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name   | Description        | Type      |
+| ------ | ------------------ | --------- |
 | `open` | Current open state | `boolean` |
 
 ### Trigger
@@ -66,31 +63,28 @@ The button that toggles the collapsible
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Content
 
 The component that contains the collapsible content.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
+| Name         | Description                                                                                                                                       | Type                 | Required | Default |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`         | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`    | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                               | `boolean`            | No       | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `contentFound` |  | `[]` |
+| Name           | Description | Type |
+| -------------- | ----------- | ---- |
+| `contentFound` |             | `[]` |
 
 ## Examples
 
@@ -108,9 +102,7 @@ import './styles.css'
 <template>
   <CollapsibleRoot>
     <CollapsibleTrigger>…</CollapsibleTrigger>
-    <CollapsibleContent class="CollapsibleContent">
-      …
-    </CollapsibleContent>
+    <CollapsibleContent class="CollapsibleContent"> … </CollapsibleContent>
   </CollapsibleRoot>
 </template>
 ```
@@ -120,10 +112,10 @@ import './styles.css'
 .CollapsibleContent {
   overflow: hidden;
 }
-.CollapsibleContent[data-state="open"] {
+.CollapsibleContent[data-state='open'] {
   animation: slideDown 300ms ease-out;
 }
-.CollapsibleContent[data-state="closed"] {
+.CollapsibleContent[data-state='closed'] {
   animation: slideUp 300ms ease-out;
 }
 
@@ -158,9 +150,7 @@ import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui
 </script>
 
 <template>
-  <CollapsibleRoot :unmount-on-hide="false">
-    …
-  </CollapsibleRoot>
+  <CollapsibleRoot :unmount-on-hide="false"> … </CollapsibleRoot>
 </template>
 ```
 

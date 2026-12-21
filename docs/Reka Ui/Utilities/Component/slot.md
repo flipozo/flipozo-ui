@@ -21,9 +21,7 @@ Say we want to assign an `id` attribute to whatever component/element that was r
 <!-- Native Slot -->
 <!-- Comp.vue -->
 <template>
-  <slot id="reka-01">
-    ...
-  </slot>
+  <slot id="reka-01"> ... </slot>
 </template>
 
 <!-- parent template -->
@@ -39,7 +37,7 @@ Say we want to assign an `id` attribute to whatever component/element that was r
 
 This can be troublesome and takes more boilerplate if you want to ensure some attributes are being passed onto a certain element, for example for accessibility.
 
-***
+---
 
 Alternatively, if you use `Slot` from Reka UI, the attributes assigned to the Slot component will be inherited by the immediate child element.
 

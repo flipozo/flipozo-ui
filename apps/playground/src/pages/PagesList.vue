@@ -105,9 +105,7 @@ function removePage(id: string) {
   <div class="space-y-5">
     <PageHeader title="Pages" description="Manage static and landing pages across your site.">
       <template #actions>
-        <Button @click="router.push('/pages/create')">
-          Add Page
-        </Button>
+        <Button @click="router.push('/pages/create')"> Add Page </Button>
       </template>
     </PageHeader>
 
@@ -152,7 +150,12 @@ function removePage(id: string) {
           aria-label="Page actions"
           :items="[
             { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/pages/${row.id}/edit`) },
-            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => removePage(row.id) },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => removePage(row.id),
+            },
           ]"
         />
       </template>

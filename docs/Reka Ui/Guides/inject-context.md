@@ -33,15 +33,13 @@ import { injectAccordionItemContext, injectAccordionRootContext } from 'reka-ui'
 const accordionRootContext = injectAccordionRootContext()
 const accordionItemContext = injectAccordionItemContext()
 
-const isSingleOpen = computed(() =>
-  accordionRootContext.isSingle.value && accordionItemContext.open.value
+const isSingleOpen = computed(
+  () => accordionRootContext.isSingle.value && accordionItemContext.open.value,
 )
 </script>
 
 <template>
-  <div>
-    …
-  </div>
+  <div>…</div>
 </template>
 ```
 

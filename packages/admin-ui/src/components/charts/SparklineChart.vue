@@ -29,7 +29,11 @@ const y = (d: number) => d
 <template>
   <div :class="cn('w-full', props.class)">
     <div v-if="data.length > 0" role="img" :aria-label="label">
-      <VisXYContainer :data="data" :height="height" :padding="{ top: 2, right: 2, bottom: 2, left: 2 }">
+      <VisXYContainer
+        :data="data"
+        :height="height"
+        :padding="{ top: 2, right: 2, bottom: 2, left: 2 }"
+      >
         <VisArea
           v-if="showArea"
           :x="x"
@@ -47,8 +51,6 @@ const y = (d: number) => d
         />
       </VisXYContainer>
     </div>
-    <span class="sr-only">
-      {{ label }}: {{ data.join(', ') }}
-    </span>
+    <span class="sr-only"> {{ label }}: {{ data.join(', ') }} </span>
   </div>
 </template>

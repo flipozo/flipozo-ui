@@ -59,7 +59,7 @@ You can style a component state by targeting its `data-state` attribute.
   border-bottom: 1px solid gainsboro;
 }
 
-.AccordionItem[data-state="open"] {
+.AccordionItem[data-state='open'] {
   border-bottom-width: 2px;
 }
 ```

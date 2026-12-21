@@ -45,11 +45,7 @@ import {
     <CarouselPrevious />
     <CarouselNext />
     <CarouselIndicatorGroup>
-      <CarouselIndicator
-        v-for="(_, index) in snapCount"
-        :key="index"
-        :index="index"
-      />
+      <CarouselIndicator v-for="(_, index) in snapCount" :key="index" :index="index" />
     </CarouselIndicatorGroup>
   </CarouselRoot>
 </template>
@@ -81,59 +77,56 @@ The slides register once they mount, so on the server `snapCount` is `0`, Previo
 
 Contains all the parts of a carousel. Renders a `region` with `aria-roledescription="carousel"`: give it a name with `aria-label` or `aria-labelledby`.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `align` | Where a snap places its slides in the viewport. | `"start" \| "center" \| "end"` | No | `"start"` |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `autoHeight` | When true, the viewport takes the height of the current slides. Horizontal only. | `boolean` | No | - |
-| `autoplay` | Advance to the next snap on an interval. Pauses on hover, stops when keyboard focus enters the carousel. | `boolean \| CarouselAutoplayOptions` | No | `false` |
-| `autoScroll` | Scroll the track continuously. Pauses on hover, stops when keyboard focus enters the carousel. | `boolean \| CarouselAutoScrollOptions` | No | `false` |
-| `containScroll` | How the snaps at the ends of the track are handled. 'trimSnaps' merges the snaps that would leave empty space, 'keepSnaps' keeps one snap per group, false adds empty space so every snap can be aligned. Ignored with loop. | `false \| "trimSnaps" \| "keepSnaps"` | No | `"trimSnaps"` |
-| `defaultPlaying` | The rotation state when initially rendered. Rotation stops on mount when the user prefers reduced motion. | `boolean` | No | `true` |
-| `defaultValue` | The index of the snap to show when initially rendered. Use when you do not need to control the index. | `number` | No | - |
-| `dir` | The reading direction of the carousel.  If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"` | No | - |
-| `dragFree` | When true, the track scrolls freely with momentum instead of resting on a snap. | `boolean` | No | - |
-| `draggable` | When false, the track can't be dragged, swiped or scrolled by the user; the controls still navigate. | `boolean` | No | `true` |
-| `fade` | When true, slides are stacked and cross-fade instead of sliding. Set the transition on the items yourself. | `boolean` | No | - |
-| `inViewThreshold` | The fraction (0 to 1) of an item that has to be visible for it to count as in view. | `number` | No | `0` |
-| `itemCount` | The number of slides. Only needed on the server, to render snapCount, the indicators, the enabled Previous/Next and the slide labels before hydration: the slides register once mounted, and their count wins from then on. | `number` | No | - |
-| `loop` | When true, the last slide is followed by the first one, and vice versa. When the slides are too few to wrap, Next on the last snap scrolls back to the first instead. | `boolean` | No | - |
-| `modelValue` | The controlled index of the current snap. Can be bound as v-model. | `number` | No | - |
-| `orientation` | The axis the slides are laid out and scroll along. | `"vertical" \| "horizontal"` | No | `"horizontal"` |
-| `playing` | The controlled rotation state of autoplay or autoScroll. Can be bound as v-model:playing. | `boolean` | No | - |
-| `skipSnaps` | When true, a fast gesture can move past several snaps. When false, one gesture moves one snap. | `boolean` | No | - |
-| `slidesToScroll` | How many slides one navigation step moves. 'auto' moves as many as fit in the viewport. | `number \| "auto"` | No | `1` |
-| `wheel` | When true, a mouse wheel pages through the snaps, and in fade mode the wheel and trackpad do too. | `boolean` | No | - |
+| Name              | Description                                                                                                                                                                                                                  | Type                                   | Required | Default        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------- | -------------- |
+| `align`           | Where a snap places its slides in the viewport.                                                                                                                                                                              | `"start" \| "center" \| "end"`         | No       | `"start"`      |
+| `as`              | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                     | `AsTag \| Component`                   | No       | `"div"`        |
+| `asChild`         | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                            | `boolean`                              | No       | -              |
+| `autoHeight`      | When true, the viewport takes the height of the current slides. Horizontal only.                                                                                                                                             | `boolean`                              | No       | -              |
+| `autoplay`        | Advance to the next snap on an interval. Pauses on hover, stops when keyboard focus enters the carousel.                                                                                                                     | `boolean \| CarouselAutoplayOptions`   | No       | `false`        |
+| `autoScroll`      | Scroll the track continuously. Pauses on hover, stops when keyboard focus enters the carousel.                                                                                                                               | `boolean \| CarouselAutoScrollOptions` | No       | `false`        |
+| `containScroll`   | How the snaps at the ends of the track are handled. 'trimSnaps' merges the snaps that would leave empty space, 'keepSnaps' keeps one snap per group, false adds empty space so every snap can be aligned. Ignored with loop. | `false \| "trimSnaps" \| "keepSnaps"`  | No       | `"trimSnaps"`  |
+| `defaultPlaying`  | The rotation state when initially rendered. Rotation stops on mount when the user prefers reduced motion.                                                                                                                    | `boolean`                              | No       | `true`         |
+| `defaultValue`    | The index of the snap to show when initially rendered. Use when you do not need to control the index.                                                                                                                        | `number`                               | No       | -              |
+| `dir`             | The reading direction of the carousel. If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode.                                                                                        | `"ltr" \| "rtl"`                       | No       | -              |
+| `dragFree`        | When true, the track scrolls freely with momentum instead of resting on a snap.                                                                                                                                              | `boolean`                              | No       | -              |
+| `draggable`       | When false, the track can't be dragged, swiped or scrolled by the user; the controls still navigate.                                                                                                                         | `boolean`                              | No       | `true`         |
+| `fade`            | When true, slides are stacked and cross-fade instead of sliding. Set the transition on the items yourself.                                                                                                                   | `boolean`                              | No       | -              |
+| `inViewThreshold` | The fraction (0 to 1) of an item that has to be visible for it to count as in view.                                                                                                                                          | `number`                               | No       | `0`            |
+| `itemCount`       | The number of slides. Only needed on the server, to render snapCount, the indicators, the enabled Previous/Next and the slide labels before hydration: the slides register once mounted, and their count wins from then on.  | `number`                               | No       | -              |
+| `loop`            | When true, the last slide is followed by the first one, and vice versa. When the slides are too few to wrap, Next on the last snap scrolls back to the first instead.                                                        | `boolean`                              | No       | -              |
+| `modelValue`      | The controlled index of the current snap. Can be bound as v-model.                                                                                                                                                           | `number`                               | No       | -              |
+| `orientation`     | The axis the slides are laid out and scroll along.                                                                                                                                                                           | `"vertical" \| "horizontal"`           | No       | `"horizontal"` |
+| `playing`         | The controlled rotation state of autoplay or autoScroll. Can be bound as v-model:playing.                                                                                                                                    | `boolean`                              | No       | -              |
+| `skipSnaps`       | When true, a fast gesture can move past several snaps. When false, one gesture moves one snap.                                                                                                                               | `boolean`                              | No       | -              |
+| `slidesToScroll`  | How many slides one navigation step moves. 'auto' moves as many as fit in the viewport.                                                                                                                                      | `number \| "auto"`                     | No       | `1`            |
+| `wheel`           | When true, a mouse wheel pages through the snaps, and in fade mode the wheel and trackpad do too.                                                                                                                            | `boolean`                              | No       | -              |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `settle` | Event handler called once the slides rest on the current snap after a change: after the scroll, drag or fade that moved them. | `[value: number]` |
-| `update:modelValue` | Event handler called when the current snap changes. | `[value: number]` |
-| `update:playing` | Event handler called when rotation starts or stops. | `[value: boolean]` |
+| Name                | Description                                                                                                                   | Type               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `settle`            | Event handler called once the slides rest on the current snap after a change: after the scroll, drag or fade that moved them. | `[value: number]`  |
+| `update:modelValue` | Event handler called when the current snap changes.                                                                           | `[value: number]`  |
+| `update:playing`    | Event handler called when rotation starts or stops.                                                                           | `[value: boolean]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `modelValue` | The current snap index | `number` |
-| `snapCount` | The number of snaps | `number` |
-| `canScrollPrev` | Whether there is a snap before the current one | `boolean` |
-| `canScrollNext` | Whether there is a snap after the current one | `boolean` |
-| `scrollPrev` | Go to the previous snap | `(): boolean` |
-| `scrollNext` | Go to the next snap | `(): boolean` |
-| `scrollTo` | Go to the snap at index | `(index: number): boolean` |
-| `playing` | Whether autoplay or autoScroll is rotating | `boolean` |
-| `paused` | Whether rotation is held for now: hover, a hidden page, the carousel out of view, a finger down | `boolean` |
-| `play` | Start rotation | `(): boolean` |
-| `stop` | Stop rotation | `(): boolean` |
+| Name            | Description                                                                                     | Type                       |
+| --------------- | ----------------------------------------------------------------------------------------------- | -------------------------- |
+| `modelValue`    | The current snap index                                                                          | `number`                   |
+| `snapCount`     | The number of snaps                                                                             | `number`                   |
+| `canScrollPrev` | Whether there is a snap before the current one                                                  | `boolean`                  |
+| `canScrollNext` | Whether there is a snap after the current one                                                   | `boolean`                  |
+| `scrollPrev`    | Go to the previous snap                                                                         | `(): boolean`              |
+| `scrollNext`    | Go to the next snap                                                                             | `(): boolean`              |
+| `scrollTo`      | Go to the snap at index                                                                         | `(index: number): boolean` |
+| `playing`       | Whether autoplay or autoScroll is rotating                                                      | `boolean`                  |
+| `paused`        | Whether rotation is held for now: hover, a hidden page, the carousel out of view, a finger down | `boolean`                  |
+| `play`          | Start rotation                                                                                  | `(): boolean`              |
+| `stop`          | Stop rotation                                                                                   | `(): boolean`              |
 
 ### Viewport
 
@@ -141,10 +134,10 @@ The scroll container. It is focusable and handles the arrow keys, `Home` and `En
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Content
 
@@ -152,31 +145,28 @@ The track that holds the slides. It is a polite live region, turned off while th
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Item
 
 A slide. Renders a `group` with `aria-roledescription="slide"`, or a `tabpanel` next to a `CarouselIndicatorGroup`, labelled with its position ("2 of 5") unless you pass `aria-label` or `aria-labelledby`. It gets a generated `id` for the tabs to point at. Once measured, slides out of view are `inert` and hidden from assistive technologies.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name     | Description                                          | Type      |
+| -------- | ---------------------------------------------------- | --------- |
 | `active` | Whether the current snap brings this item into place | `boolean` |
-| `inView` | Whether the item is visible in the viewport | `boolean` |
+| `inView` | Whether the item is visible in the viewport          | `boolean` |
 
 ### Previous
 
@@ -184,10 +174,10 @@ Goes to the previous snap. On the first one, unless `loop` is set, it is `aria-d
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Next
 
@@ -195,10 +185,10 @@ Goes to the next snap. On the last one, unless `loop` is set, it is `aria-disabl
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### IndicatorGroup
 
@@ -206,50 +196,44 @@ Wraps the indicators in a `tablist`, labelled "Choose slide to display" unless y
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Indicator
 
 Goes to the snap at `index`. In a `CarouselIndicatorGroup` it is a `tab` with `aria-selected`. On its own it is a button, and the current one has `aria-disabled="true"`.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `index` | The index of the snap this indicator goes to. | `number` | Yes | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
+| `index`   | The index of the snap this indicator goes to.                                                                                                     | `number`             | Yes      | -          |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name     | Description                                      | Type      |
+| -------- | ------------------------------------------------ | --------- |
 | `active` | Whether this indicator's snap is the current one | `boolean` |
 
 ### AutoplayToggle
 
 Starts and stops `autoplay` or `autoScroll`. Its label names the action it takes next ("Stop slide rotation", "Start slide rotation"). Place it first in the carousel, so it is the first thing keyboard users reach.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name      | Description                                | Type      |
+| --------- | ------------------------------------------ | --------- |
 | `playing` | Whether autoplay or autoScroll is rotating | `boolean` |
 
 ## Examples
@@ -260,18 +244,10 @@ Size the items to fit several in the viewport. `align` places the current snap, 
 
 ```vue line=4,5
 <template>
-  <CarouselRoot
-    aria-label="Products"
-    align="start"
-    slides-to-scroll="auto"
-  >
+  <CarouselRoot aria-label="Products" align="start" slides-to-scroll="auto">
     <CarouselViewport>
       <CarouselContent class="-ml-4">
-        <CarouselItem
-          v-for="product in products"
-          :key="product.id"
-          class="basis-1/3 pl-4"
-        >
+        <CarouselItem v-for="product in products" :key="product.id" class="basis-1/3 pl-4">
           ...
         </CarouselItem>
       </CarouselContent>
@@ -292,12 +268,7 @@ const current = ref(0)
 </script>
 
 <template>
-  <CarouselRoot
-    v-model="current"
-    aria-label="Gallery"
-  >
-    ...
-  </CarouselRoot>
+  <CarouselRoot v-model="current" aria-label="Gallery"> ... </CarouselRoot>
   <p>Slide {{ current + 1 }}</p>
 </template>
 ```
@@ -308,30 +279,13 @@ Two carousels can share the same `v-model`: the thumbnails follow the main one, 
 
 ```vue
 <template>
-  <CarouselRoot
-    v-model="current"
-    aria-label="Photos"
-  >
-    ...
-  </CarouselRoot>
-  <CarouselRoot
-    v-model="current"
-    aria-label="Thumbnails"
-    align="center"
-    contain-scroll="keepSnaps"
-  >
+  <CarouselRoot v-model="current" aria-label="Photos"> ... </CarouselRoot>
+  <CarouselRoot v-model="current" aria-label="Thumbnails" align="center" contain-scroll="keepSnaps">
     <CarouselViewport>
       <CarouselContent>
-        <CarouselItem
-          v-for="(photo, index) in photos"
-          :key="photo.id"
-          class="basis-1/4"
-        >
-          <button
-            :aria-current="index === current"
-            @click="current = index"
-          >
-            <img :src="photo.thumbnail" :alt="photo.alt">
+        <CarouselItem v-for="(photo, index) in photos" :key="photo.id" class="basis-1/4">
+          <button :aria-current="index === current" @click="current = index">
+            <img :src="photo.thumbnail" :alt="photo.alt" />
           </button>
         </CarouselItem>
       </CarouselContent>
@@ -346,11 +300,7 @@ Two carousels can share the same `v-model`: the thumbnails follow the main one, 
 
 ```vue line=3,5
 <template>
-  <CarouselRoot
-    :autoplay="{ delay: 5000 }"
-    aria-label="Announcements"
-    loop
-  >
+  <CarouselRoot :autoplay="{ delay: 5000 }" aria-label="Announcements" loop>
     <CarouselAutoplayToggle v-slot="{ playing }">
       {{ playing ? 'Pause' : 'Play' }}
     </CarouselAutoplayToggle>
@@ -365,15 +315,10 @@ With `fade`, the slides are stacked and the current one has `opacity: 1`, the ot
 
 ```vue line=3,9
 <template>
-  <CarouselRoot
-    fade
-    aria-label="Testimonials"
-  >
+  <CarouselRoot fade aria-label="Testimonials">
     <CarouselViewport>
       <CarouselContent>
-        <CarouselItem class="transition-opacity duration-500">
-          ...
-        </CarouselItem>
+        <CarouselItem class="transition-opacity duration-500"> ... </CarouselItem>
       </CarouselContent>
     </CarouselViewport>
   </CarouselRoot>
@@ -386,13 +331,8 @@ With `autoHeight`, the viewport takes the height of the current slides. Animate 
 
 ```vue line=3,6
 <template>
-  <CarouselRoot
-    auto-height
-    aria-label="Reviews"
-  >
-    <CarouselViewport class="transition-[height] duration-300">
-      ...
-    </CarouselViewport>
+  <CarouselRoot auto-height aria-label="Reviews">
+    <CarouselViewport class="transition-[height] duration-300"> ... </CarouselViewport>
   </CarouselRoot>
 </template>
 ```

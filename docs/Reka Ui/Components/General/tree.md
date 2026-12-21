@@ -43,102 +43,93 @@ import { TreeItem, TreeRoot, TreeVirtualizer } from 'reka-ui'
 
 Contains all the parts of a tree.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"ul"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `bubbleSelect` | When true, selecting children will update the parent state. Requires multiple to be true. | `boolean` | No | - |
-| `defaultExpanded` | The value of the expanded tree when initially rendered. Use when you do not need to control the state of the expanded tree | `string[]` | No | - |
-| `defaultValue` | The value of the tree when initially rendered. Use when you do not need to control the state of the tree | `(M extends true ? U[] : U)` | No | - |
-| `dir` | The reading direction of the listbox when applicable.  If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"` | No | - |
-| `disabled` | When true, prevents the user from interacting with tree | `boolean` | No | - |
-| `expanded` | The controlled value of the expanded item. Can be binded with v-model. | `string[]` | No | - |
-| `getChildren` | This function is passed the index of each item and should return a list of children for that item | `((val: T) => T[])` | No | `val.children` |
-| `getKey` | This function is passed the index of each item and should return a unique key for that item | `(val: T): string` | Yes | - |
-| `items` | List of items | `T[]` | No | - |
-| `loop` | When true, keyboard navigation will loop from last item to first, and vice versa. | `boolean` | No | - |
-| `modelValue` | The controlled value of the tree. Can be binded with v-model. | `(M extends true ? U[] : U)` | No | - |
-| `multiple` | Whether multiple options can be selected or not. | `boolean \| M` | No | - |
-| `propagateSelect` | When true, selecting parent will select the descendants. Requires multiple to be true. | `boolean` | No | - |
-| `selectionBehavior` | How multiple selection should behave in the collection. | `"replace" \| "toggle"` | No | `"toggle"` |
+| Name                | Description                                                                                                                                          | Type                         | Required | Default        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------- | -------------- |
+| `as`                | The element or component this component should render as. Can be overwritten by asChild.                                                             | `AsTag \| Component`         | No       | `"ul"`         |
+| `asChild`           | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.    | `boolean`                    | No       | -              |
+| `bubbleSelect`      | When true, selecting children will update the parent state. Requires multiple to be true.                                                            | `boolean`                    | No       | -              |
+| `defaultExpanded`   | The value of the expanded tree when initially rendered. Use when you do not need to control the state of the expanded tree                           | `string[]`                   | No       | -              |
+| `defaultValue`      | The value of the tree when initially rendered. Use when you do not need to control the state of the tree                                             | `(M extends true ? U[] : U)` | No       | -              |
+| `dir`               | The reading direction of the listbox when applicable. If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"`             | No       | -              |
+| `disabled`          | When true, prevents the user from interacting with tree                                                                                              | `boolean`                    | No       | -              |
+| `expanded`          | The controlled value of the expanded item. Can be binded with v-model.                                                                               | `string[]`                   | No       | -              |
+| `getChildren`       | This function is passed the index of each item and should return a list of children for that item                                                    | `((val: T) => T[])`          | No       | `val.children` |
+| `getKey`            | This function is passed the index of each item and should return a unique key for that item                                                          | `(val: T): string`           | Yes      | -              |
+| `items`             | List of items                                                                                                                                        | `T[]`                        | No       | -              |
+| `loop`              | When true, keyboard navigation will loop from last item to first, and vice versa.                                                                    | `boolean`                    | No       | -              |
+| `modelValue`        | The controlled value of the tree. Can be binded with v-model.                                                                                        | `(M extends true ? U[] : U)` | No       | -              |
+| `multiple`          | Whether multiple options can be selected or not.                                                                                                     | `boolean \| M`               | No       | -              |
+| `propagateSelect`   | When true, selecting parent will select the descendants. Requires multiple to be true.                                                               | `boolean`                    | No       | -              |
+| `selectionBehavior` | How multiple selection should behave in the collection.                                                                                              | `"replace" \| "toggle"`      | No       | `"toggle"`     |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `update:expanded` |  | `[val: string[]]` |
+| Name                | Description                                                | Type                              |
+| ------------------- | ---------------------------------------------------------- | --------------------------------- |
+| `update:expanded`   |                                                            | `[val: string[]]`                 |
 | `update:modelValue` | Event handler called when the value of the toggle changes. | `[val: M extends true ? U[] : U]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `flattenItems` |  | `FlattenedItem<T>[]` |
-| `modelValue` |  | `M extends true ? U[] : U` |
-| `expanded` |  | `string[]` |
+| Name           | Description | Type                       |
+| -------------- | ----------- | -------------------------- |
+| `flattenItems` |             | `FlattenedItem<T>[]`       |
+| `modelValue`   |             | `M extends true ? U[] : U` |
+| `expanded`     |             | `string[]`                 |
 
 ### Item
 
 The item component.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"li"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disabled` | When true, prevents the user from interacting with the item. | `boolean` | No | - |
-| `level` | Level of depth | `number` | Yes | - |
-| `value` | Value given to this item | `T` | Yes | - |
+| Name       | Description                                                                                                                                       | Type                 | Required | Default |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`       | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"li"`  |
+| `asChild`  | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `disabled` | When true, prevents the user from interacting with the item.                                                                                      | `boolean`            | No       | -       |
+| `level`    | Level of depth                                                                                                                                    | `number`             | Yes      | -       |
+| `value`    | Value given to this item                                                                                                                          | `T`                  | Yes      | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `select` | Event handler called when the selecting item.  It can be prevented by calling event.preventDefault. | `[event: SelectEvent<T>]` |
-| `toggle` | Event handler called when the selecting item.  It can be prevented by calling event.preventDefault. | `[event: ToggleEvent<T>]` |
+| Name     | Description                                                                                        | Type                      |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------------------- |
+| `select` | Event handler called when the selecting item. It can be prevented by calling event.preventDefault. | `[event: SelectEvent<T>]` |
+| `toggle` | Event handler called when the selecting item. It can be prevented by calling event.preventDefault. | `[event: ToggleEvent<T>]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `isExpanded` | Whether the item is currently expanded | `boolean` |
-| `isSelected` | Whether the item is currently selected | `boolean` |
+| Name              | Description                                                                                                                                                                                                                   | Type                   |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `isExpanded`      | Whether the item is currently expanded                                                                                                                                                                                        | `boolean`              |
+| `isSelected`      | Whether the item is currently selected                                                                                                                                                                                        | `boolean`              |
 | `isIndeterminate` | Whether the item is partially selected. With bubbleSelect: some, but not all, of its descendants are selected. With propagateSelect: the item is selected but not all of its descendants are. undefined when neither applies. | `boolean \| undefined` |
-| `isDisabled` | Whether the item is disabled, either by its own disabled prop or by the root | `boolean` |
-| `handleToggle` | Toggle the expanded state of the item | `(): void` |
-| `handleSelect` | Select the item, following the root's selectionBehavior | `(): void` |
+| `isDisabled`      | Whether the item is disabled, either by its own disabled prop or by the root                                                                                                                                                  | `boolean`              |
+| `handleToggle`    | Toggle the expanded state of the item                                                                                                                                                                                         | `(): void`             |
+| `handleSelect`    | Select the item, following the root's selectionBehavior                                                                                                                                                                       | `(): void`             |
 
 ### Virtualizer
 
 Virtual container to achieve list virtualization.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `estimateSize` | Estimated size (in px) of each item | `number \| ((index: number) => number)` | No | - |
-| `overscan` | Number of items rendered outside the visible area | `number` | No | - |
-| `textContent` | Text content for each item to achieve type-ahead feature | `((item: Record<string, any>) => string)` | No | - |
+| Name           | Description                                              | Type                                      | Required | Default |
+| -------------- | -------------------------------------------------------- | ----------------------------------------- | -------- | ------- |
+| `estimateSize` | Estimated size (in px) of each item                      | `number \| ((index: number) => number)`   | No       | -       |
+| `overscan`     | Number of items rendered outside the visible area        | `number`                                  | No       | -       |
+| `textContent`  | Text content for each item to achieve type-ahead feature | `((item: Record<string, any>) => string)` | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `item` |  | `FlattenedItem<Record<string, any>>` |
-| `virtualizer` |  | `Virtualizer<Element \| Window, Element>` |
-| `virtualItem` |  | `VirtualItem` |
+| Name          | Description | Type                                      |
+| ------------- | ----------- | ----------------------------------------- |
+| `item`        |             | `FlattenedItem<Record<string, any>>`      |
+| `virtualizer` |             | `Virtualizer<Element \| Window, Element>` |
+| `virtualItem` |             | `VirtualItem`                             |
 
 ## Examples
 
@@ -162,12 +153,7 @@ const selectedPeople = ref([people[0], people[1]])
 </script>
 
 <template>
-  <TreeRoot
-    v-model="selectedPeople"
-    multiple
-  >
-    ...
-  </TreeRoot>
+  <TreeRoot v-model="selectedPeople" multiple> ... </TreeRoot>
 </template>
 ```
 
@@ -185,10 +171,7 @@ import { ref } from 'vue'
 
 <template>
   <TreeRoot :items>
-    <TreeVirtualizer
-      v-slot="{ item }"
-      :text-content="(opt) => opt.name"
-    >
+    <TreeVirtualizer v-slot="{ item }" :text-content="(opt) => opt.name">
       <TreeItem v-bind="item.bind">
         {{ person.name }}
       </TreeItem>
@@ -210,48 +193,29 @@ import { ref } from 'vue'
 </script>
 
 <template>
-  <TreeRoot
-    v-slot="{ flattenItems }"
-    :items
-    multiple
-    propagate-select
-  >
+  <TreeRoot v-slot="{ flattenItems }" :items multiple propagate-select>
     <TreeItem
       v-for="item in flattenItems"
       :key="item._id"
       v-bind="item.bind"
       v-slot="{ handleSelect, isSelected, isIndeterminate }"
-      @select="(event) => {
-        if (event.detail.originalEvent.type === 'click')
-          event.preventDefault()
-      }"
-      @toggle="(event) => {
-        if (event.detail.originalEvent.type === 'keydown')
-          event.preventDefault()
-      }"
+      @select="
+        (event) => {
+          if (event.detail.originalEvent.type === 'click') event.preventDefault()
+        }
+      "
+      @toggle="
+        (event) => {
+          if (event.detail.originalEvent.type === 'keydown') event.preventDefault()
+        }
+      "
     >
-      <Icon
-        v-if="item.hasChildren"
-        icon="radix-icons:chevron-down"
-      />
+      <Icon v-if="item.hasChildren" icon="radix-icons:chevron-down" />
 
-      <button
-        tabindex="-1"
-        @click.stop
-        @change="handleSelect"
-      >
-        <Icon
-          v-if="isSelected"
-          icon="radix-icons:check"
-        />
-        <Icon
-          v-else-if="isIndeterminate"
-          icon="radix-icons:dash"
-        />
-        <Icon
-          v-else
-          icon="radix-icons:box"
-        />
+      <button tabindex="-1" @click.stop @change="handleSelect">
+        <Icon v-if="isSelected" icon="radix-icons:check" />
+        <Icon v-else-if="isIndeterminate" icon="radix-icons:dash" />
+        <Icon v-else icon="radix-icons:box" />
       </button>
 
       <div class="pl-2">
@@ -278,30 +242,22 @@ interface TreeNode {
   children?: TreeNode[]
 }
 
-withDefaults(defineProps<{
-  treeItems: TreeNode[]
-  level?: number
-}>(), { level: 0 })
+withDefaults(
+  defineProps<{
+    treeItems: TreeNode[]
+    level?: number
+  }>(),
+  { level: 0 },
+)
 </script>
 
 <template>
-  <li
-    v-for=" tree in treeItems"
-    :key="tree.title"
-  >
-    <TreeItem
-      v-slot="{ isExpanded }"
-      as-child
-      :level="level"
-      :value="tree"
-    >
+  <li v-for="tree in treeItems" :key="tree.title">
+    <TreeItem v-slot="{ isExpanded }" as-child :level="level" :value="tree">
       <button>…</button>
 
       <ul v-if="isExpanded && tree.children">
-        <Tree
-          :tree-items="tree.children"
-          :level="level + 1"
-        />
+        <Tree :tree-items="tree.children" :level="level + 1" />
       </ul>
     </TreeItem>
   </li>
@@ -312,10 +268,7 @@ In `CustomTree.vue`
 
 ```vue
 <template>
-  <TreeRoot
-    :items="items"
-    :get-key="(item) => item.title"
-  >
+  <TreeRoot :items="items" :get-key="(item) => item.title">
     <Tree :tree-items="items" />
   </TreeRoot>
 </template>
@@ -349,7 +302,14 @@ interface DirectoryNode {
   <TreeRoot
     :items="items"
     :get-key="(item) => item.title"
-    :get-children="(item) => (!item.files) ? item.directories : (!item.directories) ? item.files : [...item.directories, ...item.files]"
+    :get-children="
+      (item) =>
+        !item.files
+          ? item.directories
+          : !item.directories
+            ? item.files
+            : [...item.directories, ...item.files]
+    "
   >
     ...
   </TreeRoot>

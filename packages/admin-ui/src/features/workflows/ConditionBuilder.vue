@@ -93,7 +93,11 @@ function removeRule(id: string) {
       <div class="flex items-center gap-2 text-sm">
         <span class="text-muted-foreground">Match</span>
         <div class="w-28">
-          <Select :model-value="modelValue.logic" :disabled="disabled" @update:model-value="setLogic">
+          <Select
+            :model-value="modelValue.logic"
+            :disabled="disabled"
+            @update:model-value="setLogic"
+          >
             <SelectTrigger aria-label="Condition logic">
               <SelectValue />
             </SelectTrigger>

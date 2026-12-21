@@ -19,7 +19,14 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import { FieldControl, FieldDescription, FieldError, FieldLabel, FieldRoot, FieldValidity } from 'reka-ui'
+import {
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldRoot,
+  FieldValidity,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -41,34 +48,30 @@ Contains all the parts of a field, provides shared ids, and runs validation. Ren
 
 Exposes a `validate()` method through a template ref, which validates the field regardless of `validationMode` and returns whether it's valid. A disabled field skips validation.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `dirty` | Whether the field's value has changed from its initial value. Useful when the field state is controlled by an external library. | `boolean` | No | - |
-| `disabled` | When true, prevents the user from interacting with the field's control. Takes precedence over the disabled of the control. | `boolean` | No | - |
-| `invalid` | When true, marks the field invalid regardless of its own validation. Useful when the field state is controlled by an external library. | `boolean` | No | - |
-| `name` | The name of the field. Submitted with its owning form as part of a name/value pair, and used to match server errors on a FormRoot. Takes precedence over the name of the control. | `string` | No | - |
-| `required` | When true, indicates that the user must set the value before the owning form can be submitted. | `boolean` | No | - |
-| `touched` | Whether the field has been touched (its control blurred). Useful when the field state is controlled by an external library. | `boolean` | No | - |
-| `validate` | Custom validation function. Return an error message (or array of messages) when invalid, or null/undefined when valid. Receives the control's value and the values of every named field in the owning form. Can be async, but an async validate does not prevent form submission when validationMode is onSubmit. | `FieldValidateFn` | No | - |
-| `validationDebounceTime` | How long to wait (in ms) between validate calls when validating on change. | `number` | No | - |
-| `validationMode` | When the field (re-)runs validation. Takes precedence over the validationMode of an ancestor FormRoot.  onSubmit: when the form is submitted, then on every change after that. onBlur: when the control loses focus. onChange: on every change to the control's value. | `"onBlur" \| "onChange" \| "onSubmit"` | No | - |
+| Name                     | Description                                                                                                                                                                                                                                                                                                       | Type                                   | Required | Default |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | -------- | ------- |
+| `as`                     | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                                                                          | `AsTag \| Component`                   | No       | `"div"` |
+| `asChild`                | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                                                                                 | `boolean`                              | No       | -       |
+| `dirty`                  | Whether the field's value has changed from its initial value. Useful when the field state is controlled by an external library.                                                                                                                                                                                   | `boolean`                              | No       | -       |
+| `disabled`               | When true, prevents the user from interacting with the field's control. Takes precedence over the disabled of the control.                                                                                                                                                                                        | `boolean`                              | No       | -       |
+| `invalid`                | When true, marks the field invalid regardless of its own validation. Useful when the field state is controlled by an external library.                                                                                                                                                                            | `boolean`                              | No       | -       |
+| `name`                   | The name of the field. Submitted with its owning form as part of a name/value pair, and used to match server errors on a FormRoot. Takes precedence over the name of the control.                                                                                                                                 | `string`                               | No       | -       |
+| `required`               | When true, indicates that the user must set the value before the owning form can be submitted.                                                                                                                                                                                                                    | `boolean`                              | No       | -       |
+| `touched`                | Whether the field has been touched (its control blurred). Useful when the field state is controlled by an external library.                                                                                                                                                                                       | `boolean`                              | No       | -       |
+| `validate`               | Custom validation function. Return an error message (or array of messages) when invalid, or null/undefined when valid. Receives the control's value and the values of every named field in the owning form. Can be async, but an async validate does not prevent form submission when validationMode is onSubmit. | `FieldValidateFn`                      | No       | -       |
+| `validationDebounceTime` | How long to wait (in ms) between validate calls when validating on change.                                                                                                                                                                                                                                        | `number`                               | No       | -       |
+| `validationMode`         | When the field (re-)runs validation. Takes precedence over the validationMode of an ancestor FormRoot. onSubmit: when the form is submitted, then on every change after that. onBlur: when the control loses focus. onChange: on every change to the control's value.                                             | `"onBlur" \| "onChange" \| "onSubmit"` | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `invalid` | Whether the field is currently invalid. | `boolean` |
-| `errors` | All current error messages. | `string[]` |
+| Name      | Description                             | Type       |
+| --------- | --------------------------------------- | ---------- |
+| `invalid` | Whether the field is currently invalid. | `boolean`  |
+| `errors`  | All current error messages.             | `string[]` |
 
 Every part (and a participating reka control) renders the same data attributes, so any of them can be styled by the field's state.
-
 
 ### Label
 
@@ -84,12 +87,12 @@ For a button control like `SelectTrigger`, a native `label` forwards clicks and 
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `for` | The id of the element the label is associated with. | `string` | No | - |
-| `nativeLabel` | Whether the label renders a native label element. Set to false when rendering another element (e.g. as="div"): it then drops for, focuses the control on click, and relies on the control's aria-labelledby. Useful for button controls like SelectTrigger, where a native label would forward clicks and :hover to the button. | `boolean` | No | `true` |
+| Name          | Description                                                                                                                                                                                                                                                                                                                     | Type                 | Required | Default |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`          | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                                                                                        | `AsTag \| Component` | No       | `"div"` |
+| `asChild`     | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                                                                                               | `boolean`            | No       | -       |
+| `for`         | The id of the element the label is associated with.                                                                                                                                                                                                                                                                             | `string`             | No       | -       |
+| `nativeLabel` | Whether the label renders a native label element. Set to false when rendering another element (e.g. as="div"): it then drops for, focuses the control on click, and relies on the control's aria-labelledby. Useful for button controls like SelectTrigger, where a native label would forward clicks and :hover to the button. | `boolean`            | No       | `true`  |
 
 ### Control
 
@@ -99,23 +102,20 @@ Bind its value with `v-model`, or set a starting value with `default-value`. A c
 
 Existing reka controls (`CheckboxRoot`, `SelectRoot`/`SelectTrigger`, `DateFieldRoot`, ...) can be used directly inside a `FieldRoot` instead of `FieldControl` — they pick up the same wiring automatically by optionally reading the Field's context, and behave exactly as before when used outside a Field.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"input"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultValue` | The value of the control when it is initially rendered. Use when you do not need to control its value. | `string \| number` | No | - |
-| `id` | Id of the element. Falls back to the id generated by the ancestor FieldRoot. | `string` | No | - |
-| `modelValue` | The controlled value of the control. Can be bound with v-model. | `string \| number` | No | - |
+| Name           | Description                                                                                                                                       | Type                 | Required | Default   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | --------- |
+| `as`           | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"input"` |
+| `asChild`      | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -         |
+| `defaultValue` | The value of the control when it is initially rendered. Use when you do not need to control its value.                                            | `string \| number`   | No       | -         |
+| `id`           | Id of the element. Falls back to the id generated by the ancestor FieldRoot.                                                                      | `string`             | No       | -         |
+| `modelValue`   | The controlled value of the control. Can be bound with v-model.                                                                                   | `string \| number`   | No       | -         |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name                | Description                                                 | Type              |
+| ------------------- | ----------------------------------------------------------- | ----------------- |
 | `update:modelValue` | Event handler called when the value of the control changes. | `[value: string]` |
 
 ### Description
@@ -124,39 +124,36 @@ A description for the field, automatically added to the control's `aria-describe
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"p"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `id` | Id of the element. Auto-generated when not provided. | `string` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"p"`   |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `id`      | Id of the element. Auto-generated when not provided.                                                                                              | `string`             | No       | -       |
 
 ### Error
 
 An error message for the field, added to the control's `aria-describedby` while shown. Renders a `div` by default.
 
-* Without `match`, it shows whenever the field is invalid. Its default content is the current message: a server error, a custom `validate` message, or the browser's validation message. Several messages render as a list.
-* With a `ValidityState` key like `match="valueMissing"`, it shows only for that constraint, typically with your own message.
-* With `match` set to `true`, it always shows, letting an external library control it.
+- Without `match`, it shows whenever the field is invalid. Its default content is the current message: a server error, a custom `validate` message, or the browser's validation message. Several messages render as a list.
+- With a `ValidityState` key like `match="valueMissing"`, it shows only for that constraint, typically with your own message.
+- With `match` set to `true`, it always shows, letting an external library control it.
 
 It never shows while the field is disabled. Its `data-state` is `open` or `closed`, and it waits for a closing animation before unmounting, keeping its last message meanwhile.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
-| `id` | Id of the element. Auto-generated when not provided. | `string` | No | - |
-| `match` | Restricts when this error renders:  a ValidityState key (e.g. "valueMissing") — renders when that constraint fails. true — always renders, letting an external library control visibility. omitted — renders whenever the field is invalid. | `boolean \| keyof ValidityState` | No | - |
+| Name         | Description                                                                                                                                                                                                                                | Type                             | Required | Default |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | -------- | ------- |
+| `as`         | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                   | `AsTag \| Component`             | No       | `"div"` |
+| `asChild`    | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                          | `boolean`                        | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                                                                                                                        | `boolean`                        | No       | -       |
+| `id`         | Id of the element. Auto-generated when not provided.                                                                                                                                                                                       | `string`                         | No       | -       |
+| `match`      | Restricts when this error renders: a ValidityState key (e.g. "valueMissing") — renders when that constraint fails. true — always renders, letting an external library control visibility. omitted — renders whenever the field is invalid. | `boolean \| keyof ValidityState` | No       | -       |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name     | Description                            | Type       |
+| -------- | -------------------------------------- | ---------- |
 | `errors` | The error messages this part displays. | `string[]` |
 
 ### Validity
@@ -171,18 +168,15 @@ Renders no element. Passes the field's `validity`, `errors`, `error`, `value` an
 </FieldValidity>
 ```
 
-
-
-
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `validity` | The field's validity. valid is null until the field has a validity to report. | `FieldValidityState` |
-| `errors` | All current error messages. | `string[]` |
-| `error` | The first error message, or an empty string. | `string` |
-| `value` | The value validity was last computed for. | `unknown` |
-| `initialValue` | The control's initial value. | `unknown` |
+| Name           | Description                                                                   | Type                 |
+| -------------- | ----------------------------------------------------------------------------- | -------------------- |
+| `validity`     | The field's validity. valid is null until the field has a validity to report. | `FieldValidityState` |
+| `errors`       | All current error messages.                                                   | `string[]`           |
+| `error`        | The first error message, or an empty string.                                  | `string`             |
+| `value`        | The value validity was last computed for.                                     | `unknown`            |
+| `initialValue` | The control's initial value.                                                  | `unknown`            |
 
 ## Examples
 
@@ -215,19 +209,15 @@ async function checkUsername(value) {
 
 Use `validation-mode` to control when validation (native constraint checks and the custom `validate` function) runs. Whatever the mode, an empty `required` field isn't reported until the user has changed its value, or the form is submitted:
 
-* `onSubmit` (default): when the owning `FormRoot` submits, then on every change after that.
-* `onBlur`: when the control loses focus.
-* `onChange`: on every change to the control's value. Use `validation-debounce-time` to wait between `validate` calls.
+- `onSubmit` (default): when the owning `FormRoot` submits, then on every change after that.
+- `onBlur`: when the control loses focus.
+- `onChange`: on every change to the control's value. Use `validation-debounce-time` to wait between `validate` calls.
 
 A `FieldRoot` without its own `validation-mode` uses the `FormRoot`'s.
 
 ```vue line=4-5
 <template>
-  <FieldRoot
-    name="email"
-    validation-mode="onChange"
-    :validation-debounce-time="300"
-  >
+  <FieldRoot name="email" validation-mode="onChange" :validation-debounce-time="300">
     <!-- ... -->
   </FieldRoot>
 </template>
@@ -239,7 +229,18 @@ Place any reka form control inside a `FieldRoot` instead of `FieldControl` — i
 
 ```vue line=5-8
 <script setup>
-import { FieldDescription, FieldLabel, FieldRoot, SelectContent, SelectItem, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui'
+import {
+  FieldDescription,
+  FieldLabel,
+  FieldRoot,
+  SelectContent,
+  SelectItem,
+  SelectPortal,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+  SelectViewport,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -252,9 +253,7 @@ import { FieldDescription, FieldLabel, FieldRoot, SelectContent, SelectItem, Sel
       <SelectPortal>
         <SelectContent>
           <SelectViewport>
-            <SelectItem value="apple">
-              Apple
-            </SelectItem>
+            <SelectItem value="apple"> Apple </SelectItem>
           </SelectViewport>
         </SelectContent>
       </SelectPortal>

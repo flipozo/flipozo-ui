@@ -119,7 +119,10 @@ export function useLayoutBuilder(config: BuilderConfig) {
   function setAsDefault(id: string) {
     layouts.value = layouts.value.map((l) => ({ ...l, isDefault: l.id === id }))
     persist()
-    toast.success(`Default ${config.singularLabel} updated`, 'This layout is now active by default.')
+    toast.success(
+      `Default ${config.singularLabel} updated`,
+      'This layout is now active by default.',
+    )
   }
 
   function duplicateLayout(layout: BuilderLayout) {

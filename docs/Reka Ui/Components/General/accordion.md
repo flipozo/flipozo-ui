@@ -19,7 +19,13 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
+import {
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from 'reka-ui'
 </script>
 
 <template>
@@ -40,63 +46,57 @@ import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, Accord
 
 Contains all the parts of an Accordion
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `collapsible` | When type is "single", allows closing content when clicking trigger for an open item. When type is "multiple", this prop has no effect. | `boolean` | No | `false` |
-| `defaultValue` | The default active value of the item(s). Use when you do not need to control the state of the item(s). | `T` | No | - |
-| `dir` | The reading direction of the accordion when applicable. If omitted, assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"` | No | - |
-| `disabled` | When true, prevents the user from interacting with the accordion and all its items | `boolean` | No | `false` |
-| `modelValue` | The controlled value of the active item(s). Use this when you need to control the state of the items. Can be binded with v-model | `T` | No | - |
-| `orientation` | The orientation of the accordion. | `"vertical" \| "horizontal"` | No | `"vertical"` |
-| `type` | Determines whether a "single" or "multiple" items can be selected at a time. This prop will overwrite the inferred type from modelValue and defaultValue. | `"single" \| "multiple"` | No | - |
-| `unmountOnHide` | When true, the element will be unmounted on closed state. | `boolean` | No | `true` |
+| Name            | Description                                                                                                                                               | Type                         | Required | Default      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------- | ------------ |
+| `as`            | The element or component this component should render as. Can be overwritten by asChild.                                                                  | `AsTag \| Component`         | No       | `"div"`      |
+| `asChild`       | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.         | `boolean`                    | No       | -            |
+| `collapsible`   | When type is "single", allows closing content when clicking trigger for an open item. When type is "multiple", this prop has no effect.                   | `boolean`                    | No       | `false`      |
+| `defaultValue`  | The default active value of the item(s). Use when you do not need to control the state of the item(s).                                                    | `T`                          | No       | -            |
+| `dir`           | The reading direction of the accordion when applicable. If omitted, assumes LTR (left-to-right) reading mode.                                             | `"ltr" \| "rtl"`             | No       | -            |
+| `disabled`      | When true, prevents the user from interacting with the accordion and all its items                                                                        | `boolean`                    | No       | `false`      |
+| `modelValue`    | The controlled value of the active item(s). Use this when you need to control the state of the items. Can be binded with v-model                          | `T`                          | No       | -            |
+| `orientation`   | The orientation of the accordion.                                                                                                                         | `"vertical" \| "horizontal"` | No       | `"vertical"` |
+| `type`          | Determines whether a "single" or "multiple" items can be selected at a time. This prop will overwrite the inferred type from modelValue and defaultValue. | `"single" \| "multiple"`     | No       | -            |
+| `unmountOnHide` | When true, the element will be unmounted on closed state.                                                                                                 | `boolean`                    | No       | `true`       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name                | Description                                                     | Type                                                           |
+| ------------------- | --------------------------------------------------------------- | -------------------------------------------------------------- |
 | `update:modelValue` | Event handler called when the expanded state of an item changes | `[value: (ExplicitType extends "single" ? string : string[])]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name         | Description          | Type                                                |
+| ------------ | -------------------- | --------------------------------------------------- |
 | `modelValue` | Current active value | `AcceptableValue \| AcceptableValue[] \| undefined` |
 
 ### Item
 
 Contains all the parts of a collapsible section.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disabled` | Whether or not an accordion item is disabled from user interaction. When true, prevents the user from interacting with the item. | `boolean` | No | - |
-| `unmountOnHide` | When true, the element will be unmounted on closed state. | `boolean` | No | - |
-| `value` | A string value for the accordion item. All items within an accordion should use a unique value. | `string` | Yes | - |
+| Name            | Description                                                                                                                                       | Type                 | Required | Default |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`            | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`       | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `disabled`      | Whether or not an accordion item is disabled from user interaction. When true, prevents the user from interacting with the item.                  | `boolean`            | No       | -       |
+| `unmountOnHide` | When true, the element will be unmounted on closed state.                                                                                         | `boolean`            | No       | -       |
+| `value`         | A string value for the accordion item. All items within an accordion should use a unique value.                                                   | `string`             | Yes      | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name          | Description                                                          | Type               |
+| ------------- | -------------------------------------------------------------------- | ------------------ |
 | `update:open` | Event handler called when the open state of the collapsible changes. | `[value: boolean]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name   | Description        | Type      |
+| ------ | ------------------ | --------- |
 | `open` | Current open state | `boolean` |
 
 ### Header
@@ -105,10 +105,10 @@ Wraps an `AccordionTrigger`. Use the `asChild` prop to update it to the appropri
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"h3"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"h3"`  |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Trigger
 
@@ -116,10 +116,10 @@ Toggles the collapsed state of its associated item. It should be nested inside o
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Content
 
@@ -127,11 +127,11 @@ Contains the collapsible content for an item.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
+| Name         | Description                                                                                                                                       | Type                 | Required | Default |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`         | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`    | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.                               | `boolean`            | No       | -       |
 
 ## Examples
 
@@ -141,16 +141,9 @@ Use the `defaultValue` prop to define the open item by default.
 
 ```vue line=4
 <template>
-  <AccordionRoot
-    type="single"
-    default-value="item-2"
-  >
-    <AccordionItem value="item-1">
-      …
-    </AccordionItem>
-    <AccordionItem value="item-2">
-      …
-    </AccordionItem>
+  <AccordionRoot type="single" default-value="item-2">
+    <AccordionItem value="item-1"> … </AccordionItem>
+    <AccordionItem value="item-2"> … </AccordionItem>
   </AccordionRoot>
 </template>
 ```
@@ -161,16 +154,9 @@ Use the `collapsible` prop to allow all items to close.
 
 ```vue line=4
 <template>
-  <AccordionRoot
-    type="single"
-    collapsible
-  >
-    <AccordionItem value="item-1">
-      …
-    </AccordionItem>
-    <AccordionItem value="item-2">
-      …
-    </AccordionItem>
+  <AccordionRoot type="single" collapsible>
+    <AccordionItem value="item-1"> … </AccordionItem>
+    <AccordionItem value="item-2"> … </AccordionItem>
   </AccordionRoot>
 </template>
 ```
@@ -182,12 +168,8 @@ Set the `type` prop to `multiple` to enable opening multiple items at once.
 ```vue line=2
 <template>
   <AccordionRoot type="multiple">
-    <AccordionItem value="item-1">
-      …
-    </AccordionItem>
-    <AccordionItem value="item-2">
-      …
-    </AccordionItem>
+    <AccordionItem value="item-1"> … </AccordionItem>
+    <AccordionItem value="item-2"> … </AccordionItem>
   </AccordionRoot>
 </template>
 ```
@@ -200,7 +182,13 @@ You can add extra decorative elements, such as chevrons, and rotate it when the 
 // index.vue
 <script setup>
 import { Icon } from '@iconify/vue'
-import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
+import {
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from 'reka-ui'
 import './styles.css'
 </script>
 
@@ -210,10 +198,7 @@ import './styles.css'
       <AccordionHeader>
         <AccordionTrigger class="AccordionTrigger">
           <span>Trigger text</span>
-          <Icon
-            icon="radix-icons:chevron-down"
-            class="AccordionChevron"
-          />
+          <Icon icon="radix-icons:chevron-down" class="AccordionChevron" />
         </AccordionTrigger>
       </AccordionHeader>
       <AccordionContent>…</AccordionContent>
@@ -227,7 +212,7 @@ import './styles.css'
 .AccordionChevron {
   transition: transform 300ms;
 }
-.AccordionTrigger[data-state="open"] > .AccordionChevron {
+.AccordionTrigger[data-state='open'] > .AccordionChevron {
   transform: rotate(180deg);
 }
 ```
@@ -239,12 +224,8 @@ Use the `orientation` prop to create a horizontal Accordion
 ```vue line=2
 <template>
   <AccordionRoot orientation="horizontal">
-    <AccordionItem value="item-1">
-      …
-    </AccordionItem>
-    <AccordionItem value="item-2">
-      …
-    </AccordionItem>
+    <AccordionItem value="item-1"> … </AccordionItem>
+    <AccordionItem value="item-2"> … </AccordionItem>
   </AccordionRoot>
 </template>
 ```
@@ -256,7 +237,13 @@ Use the `--reka-accordion-content-width` and/or `--reka-accordion-content-height
 ```vue line=11
 // index.vue
 <script setup>
-import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot, AccordionTrigger } from 'reka-ui'
+import {
+  AccordionContent,
+  AccordionHeader,
+  AccordionItem,
+  AccordionRoot,
+  AccordionTrigger,
+} from 'reka-ui'
 import './styles.css'
 </script>
 
@@ -264,9 +251,7 @@ import './styles.css'
   <AccordionRoot type="single">
     <AccordionItem value="item-1">
       <AccordionHeader>…</AccordionHeader>
-      <AccordionContent class="AccordionContent">
-        …
-      </AccordionContent>
+      <AccordionContent class="AccordionContent"> … </AccordionContent>
     </AccordionItem>
   </AccordionRoot>
 </template>
@@ -277,10 +262,10 @@ import './styles.css'
 .AccordionContent {
   overflow: hidden;
 }
-.AccordionContent[data-state="open"] {
+.AccordionContent[data-state='open'] {
   animation: slideDown 300ms ease-out;
 }
-.AccordionContent[data-state="closed"] {
+.AccordionContent[data-state='closed'] {
   animation: slideUp 300ms ease-out;
 }
 
@@ -312,12 +297,8 @@ This will also allow browser to search the hidden text, and open the accordion.
 ```vue line=2
 <template>
   <AccordionRoot :unmount-on-hide="false">
-    <AccordionItem value="item-1">
-      …
-    </AccordionItem>
-    <AccordionItem value="item-2">
-      …
-    </AccordionItem>
+    <AccordionItem value="item-1"> … </AccordionItem>
+    <AccordionItem value="item-2"> … </AccordionItem>
   </AccordionRoot>
 </template>
 ```

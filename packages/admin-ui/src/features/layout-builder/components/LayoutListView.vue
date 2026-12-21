@@ -2,9 +2,7 @@
 import { Pencil, Plus, Search, Star, Upload } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  ActionMenu,
-} from '@/components/ui/dropdown'
+import { ActionMenu } from '@/components/ui/dropdown'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/admin'
 import type { BuilderLayout } from '../types'

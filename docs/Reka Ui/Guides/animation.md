@@ -34,13 +34,13 @@ You can use CSS animation to animate both mount and unmount phases. The latter i
   }
 }
 
-.DialogOverlay[data-state="open"],
-.DialogContent[data-state="open"] {
+.DialogOverlay[data-state='open'],
+.DialogContent[data-state='open'] {
   animation: fadeIn 300ms ease-out;
 }
 
-.DialogOverlay[data-state="closed"],
-.DialogContent[data-state="closed"] {
+.DialogOverlay[data-state='closed'],
+.DialogContent[data-state='closed'] {
   animation: fadeOut 300ms ease-in;
 }
 ```
@@ -51,14 +51,21 @@ Other than using CSS animation, you might prefer to use the native Vue `<Transit
 
 ```vue line=11,13,14,19,25-33
 <script setup lang="ts">
-import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger, } from 'reka-ui'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+} from 'reka-ui'
 </script>
 
 <template>
   <DialogRoot v-model:open="open">
-    <DialogTrigger>
-      Edit profile
-    </DialogTrigger>
+    <DialogTrigger> Edit profile </DialogTrigger>
     <DialogPortal>
       <Transition name="fade">
         <DialogOverlay />
@@ -93,14 +100,21 @@ import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPor
 ```vue line=3,12,14-18,22-26,29,31
 <script setup lang="ts">
 import { AnimatePresence, Motion } from 'motion-v'
-import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger, } from 'reka-ui'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+} from 'reka-ui'
 </script>
 
 <template>
   <DialogRoot>
-    <DialogTrigger>
-      Edit profile
-    </DialogTrigger>
+    <DialogTrigger> Edit profile </DialogTrigger>
     <DialogPortal>
       <AnimatePresence multiple>
         <DialogOverlay as-child>
@@ -138,13 +152,22 @@ For example, if you want to use [@vueuse/motion](https://motion.vueuse.org/) to 
 ```vue line=32,34,41
 <script setup lang="ts">
 import { useSpring } from '@vueuse/motion'
-import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, DialogTrigger, } from 'reka-ui'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  DialogTrigger,
+} from 'reka-ui'
 import { reactive, ref, watch } from 'vue'
 
 const stages = {
-  initial: { opacity: 0, scale: 0, top: 0, },
-  enter: { opacity: 1, scale: 1, top: 50, },
-  leave: { opacity: 0, scale: 0.6, top: 30, },
+  initial: { opacity: 0, scale: 0, top: 0 },
+  enter: { opacity: 1, scale: 1, top: 50 },
+  leave: { opacity: 0, scale: 0.6, top: 30 },
 }
 
 const styles = reactive(stages.initial)
@@ -155,18 +178,14 @@ const { set } = useSpring(styles, {
 
 const open = ref(false)
 watch(open, () => {
-  if (open.value)
-    set(stages.enter)
-  else
-    set(stages.leave)
+  if (open.value) set(stages.enter)
+  else set(stages.leave)
 })
 </script>
 
 <template>
   <DialogRoot v-model:open="open">
-    <DialogTrigger>
-      Edit profile
-    </DialogTrigger>
+    <DialogTrigger> Edit profile </DialogTrigger>
     <DialogPortal v-if="styles.opacity !== 0">
       <DialogOverlay
         force-mount

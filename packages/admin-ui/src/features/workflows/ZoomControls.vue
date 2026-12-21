@@ -45,10 +45,7 @@ function resetZoom() {
     role="group"
     aria-label="Zoom controls"
     :class="
-      cn(
-        'inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1',
-        props.class,
-      )
+      cn('inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1', props.class)
     "
   >
     <Button

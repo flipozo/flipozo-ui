@@ -52,7 +52,10 @@ withDefaults(
         </slot>
       </div>
       <slot name="subtitle">
-        <p v-if="variant === 'product' && (meta || subtitle)" class="truncate text-xs text-muted-foreground">
+        <p
+          v-if="variant === 'product' && (meta || subtitle)"
+          class="truncate text-xs text-muted-foreground"
+        >
           {{ meta ?? subtitle }}
         </p>
         <p v-else-if="subtitle" class="truncate text-xs text-muted-foreground">{{ subtitle }}</p>

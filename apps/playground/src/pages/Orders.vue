@@ -125,7 +125,9 @@ onMounted(() => fetchOrders(lastQuery))
                 <p class="text-xs text-muted-foreground">1 Order · India</p>
               </div>
               <Separator />
-              <p class="truncate text-sm text-foreground">{{ row.email || 'customer@example.com' }}</p>
+              <p class="truncate text-sm text-foreground">
+                {{ row.email || 'customer@example.com' }}
+              </p>
               <Button variant="outline" size="sm" class="w-full" @click="openDetails(row)">
                 View Customer
               </Button>

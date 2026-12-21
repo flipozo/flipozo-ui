@@ -44,11 +44,17 @@ const query = ref('')
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
   return props.items.filter((item) => {
-    if (props.activeFilter && props.activeFilter !== 'all' && item.status && item.status !== props.activeFilter) {
+    if (
+      props.activeFilter &&
+      props.activeFilter !== 'all' &&
+      item.status &&
+      item.status !== props.activeFilter
+    ) {
       return false
     }
     if (!q) return true
-    const hay = `${item.name} ${item.handle ?? ''} ${item.lastMessage} ${item.channel ?? ''}`.toLowerCase()
+    const hay =
+      `${item.name} ${item.handle ?? ''} ${item.lastMessage} ${item.channel ?? ''}`.toLowerCase()
     return hay.includes(q)
   })
 })
@@ -76,7 +82,12 @@ function onSearchInput(val: string) {
         />
       </div>
 
-      <div v-if="filters.length > 0" class="flex flex-wrap items-center gap-1" role="tablist" aria-label="Filter conversations">
+      <div
+        v-if="filters.length > 0"
+        class="flex flex-wrap items-center gap-1"
+        role="tablist"
+        aria-label="Filter conversations"
+      >
         <button
           v-for="tab in filters"
           :key="tab.id"
@@ -143,11 +154,7 @@ function onSearchInput(val: string) {
                   class="h-3 w-3 text-muted-foreground"
                   aria-label="Automated"
                 />
-                <Badge
-                  v-if="item.channel"
-                  variant="outline"
-                  class="px-1.5 py-0 text-[10px]"
-                >
+                <Badge v-if="item.channel" variant="outline" class="px-1.5 py-0 text-[10px]">
                   {{ item.channel }}
                 </Badge>
                 <Badge

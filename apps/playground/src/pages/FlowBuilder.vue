@@ -98,7 +98,10 @@ function loadLargeGraph() {
       actionValue: kind === 'action' ? `tier-${i % 5}` : undefined,
       conditionGroup:
         kind === 'condition'
-          ? { logic: 'and', rules: [{ id: `r-${i}`, field: 'is_follower', operator: 'equals', value: 'true' }] }
+          ? {
+              logic: 'and',
+              rules: [{ id: `r-${i}`, field: 'is_follower', operator: 'equals', value: 'true' }],
+            }
           : undefined,
     })
     const branch = parent.kind === 'condition' ? (i % 2 === 1 ? 'true' : 'false') : 'default'
@@ -144,11 +147,6 @@ function handleTestRun(updated: FlowDefinition) {
         <Button variant="outline" @click="loadLargeGraph">Load 60-Node Graph</Button>
       </template>
     </PageHeader>
-    <FlowBuilderView
-      v-model="flow"
-      :saving="saving"
-      @save="handleSave"
-      @test-run="handleTestRun"
-    />
+    <FlowBuilderView v-model="flow" :saving="saving" @save="handleSave" @test-run="handleTestRun" />
   </div>
 </template>

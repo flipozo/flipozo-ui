@@ -179,9 +179,7 @@ function removeRow(id: string) {
               />
             </FormField>
 
-            <Button type="submit" class="w-full">
-              Add {{ singular }}
-            </Button>
+            <Button type="submit" class="w-full"> Add {{ singular }} </Button>
           </form>
         </CardContent>
       </Card>

@@ -7,7 +7,7 @@ description: How to work with controlled vs. uncontrolled state in Reka UI.
 
 Reka UI provides flexible state management for components, allowing developers to use either **controlled** or **uncontrolled** state. Understanding when to use each approach ensures better integration with Vue's reactivity system.
 
-***
+---
 
 ## Controlled vs. Uncontrolled State
 
@@ -38,12 +38,12 @@ function handleUpdate(value) {
 
 **How it works:**
 
-* The `SwitchRoot` component’s state is managed by the `isActive` ref.
-* The `@update:modelValue` event ensures updates propagate correctly.
+- The `SwitchRoot` component’s state is managed by the `isActive` ref.
+- The `@update:modelValue` event ensures updates propagate correctly.
 
-- You need to sync state with Vuex, Pinia, or an API.
-- Multiple components rely on the same state.
-- You want fine-grained control over updates.
+* You need to sync state with Vuex, Pinia, or an API.
+* Multiple components rely on the same state.
+* You want fine-grained control over updates.
 
 #### Using v-model with Controlled Components
 
@@ -82,12 +82,12 @@ An **uncontrolled** component manages its own state internally, without requirin
 
 **How it works:**
 
-* The `SwitchRoot` initializes its state with `defaultValue`.
-* State changes occur internally without external control.
+- The `SwitchRoot` initializes its state with `defaultValue`.
+- State changes occur internally without external control.
 
-- The component does not need to sync with external logic.
-- You want a simpler setup without explicit state management.
-- The state is local and does not impact other components.
+* The component does not need to sync with external logic.
+* You want a simpler setup without explicit state management.
+* The state is local and does not impact other components.
 
 ## Common Mistakes & Fixes
 
@@ -98,7 +98,7 @@ An **uncontrolled** component manages its own state internally, without requirin
 <SwitchRoot :modelValue="isActive" />
 
 <!-- ✅ Correct: -->
-<SwitchRoot :modelValue="isActive" @update:modelValue="(val) => isActive = val" />
+<SwitchRoot :modelValue="isActive" @update:modelValue="(val) => (isActive = val)" />
 ```
 
 ### 2. Using `modelValue` Instead of `defaultValue`
@@ -120,6 +120,6 @@ const isActive = computed(() => store.state.toggleState)
 // ✅ Correct:
 const isActive = computed({
   get: () => store.state.toggleState,
-  set: val => store.commit('setToggleState', val)
+  set: (val) => store.commit('setToggleState', val),
 })
 ```

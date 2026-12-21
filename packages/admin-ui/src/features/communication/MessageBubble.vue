@@ -53,9 +53,7 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
 
 <template>
   <div
-    :class="
-      cn('flex items-end gap-2.5', isOutgoing ? 'flex-row-reverse' : 'flex-row', props.class)
-    "
+    :class="cn('flex items-end gap-2.5', isOutgoing ? 'flex-row-reverse' : 'flex-row', props.class)"
   >
     <Avatar :src="avatarUrl" :name="avatarName" size="sm" class="shrink-0" />
 
@@ -93,7 +91,10 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
       >
         <p v-if="displayText" class="whitespace-pre-wrap break-words">{{ displayText }}</p>
 
-        <div v-if="attachments.length > 0" :class="cn('flex flex-wrap gap-1.5', displayText && 'mt-2')">
+        <div
+          v-if="attachments.length > 0"
+          :class="cn('flex flex-wrap gap-1.5', displayText && 'mt-2')"
+        >
           <template v-for="att in attachments" :key="att.id">
             <a
               v-if="att.kind === 'image' && att.url && !failedImageIds.has(att.id)"
@@ -115,7 +116,9 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
       </div>
 
       <!-- Metadata, Automated Badge & Delivery Status -->
-      <div class="flex flex-wrap items-center gap-1.5 px-0.5 text-[11px] text-muted-foreground tabular-nums">
+      <div
+        class="flex flex-wrap items-center gap-1.5 px-0.5 text-[11px] text-muted-foreground tabular-nums"
+      >
         <span v-if="sender">{{ sender }}</span>
         <span v-if="sender && displayTime">·</span>
         <time v-if="displayTime">{{ displayTime }}</time>
@@ -141,7 +144,10 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
             :class="cn('h-3 w-3', status === 'read' && 'text-primary')"
             :aria-label="status === 'read' ? 'Read' : 'Delivered'"
           />
-          <span v-else-if="status === 'failed'" class="inline-flex items-center gap-1 text-destructive">
+          <span
+            v-else-if="status === 'failed'"
+            class="inline-flex items-center gap-1 text-destructive"
+          >
             <AlertCircle class="h-3 w-3" aria-label="Failed" />
             <span>Failed</span>
             <button

@@ -114,7 +114,10 @@ function cleanNode(node: Node): void {
       ) {
         styles.push(`text-align: ${alignment}`)
       }
-      if (textColor && /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/.test(textColor.trim())) {
+      if (
+        textColor &&
+        /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/.test(textColor.trim())
+      ) {
         styles.push(`color: ${textColor.trim()}`)
       }
       if (styles.length > 0) {

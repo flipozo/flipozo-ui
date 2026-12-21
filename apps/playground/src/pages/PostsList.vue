@@ -98,9 +98,7 @@ function removePost(id: string) {
   <div class="space-y-5">
     <PageHeader title="Posts">
       <template #actions>
-        <Button @click="router.push('/posts/create')">
-          Add Post
-        </Button>
+        <Button @click="router.push('/posts/create')"> Add Post </Button>
       </template>
     </PageHeader>
 
@@ -145,7 +143,12 @@ function removePost(id: string) {
           aria-label="Post actions"
           :items="[
             { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/posts/${row.id}/edit`) },
-            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => removePost(row.id) },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => removePost(row.id),
+            },
           ]"
         />
       </template>

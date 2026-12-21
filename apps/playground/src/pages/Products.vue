@@ -43,6 +43,14 @@ function promptDelete(product: DemoProductRecord) {
   deleteDialogOpen.value = true
 }
 
+function productRating(row: DemoProductRecord): number {
+  return Number((row as unknown as Record<string, unknown>).rating ?? 4)
+}
+
+function productReviewCount(row: DemoProductRecord): number {
+  return Number((row as unknown as Record<string, unknown>).reviewCount ?? 0)
+}
+
 function confirmDelete() {
   if (!deletingProduct.value) return
   const target = deletingProduct.value
@@ -184,14 +192,8 @@ onMounted(loadProducts)
       </template>
       <template #cell-rating="{ row }">
         <div class="flex items-center gap-2">
-          <Rating
-            :model-value="Number((row as Record<string, unknown>).rating ?? 4)"
-            empty-style="filled"
-            readonly
-          />
-          <span class="text-xs text-muted-foreground">
-            ({{ Number((row as Record<string, unknown>).reviewCount ?? 0) }})
-          </span>
+          <Rating :model-value="productRating(row)" empty-style="filled" readonly />
+          <span class="text-xs text-muted-foreground">({{ productReviewCount(row) }})</span>
         </div>
       </template>
       <template #cell-status="{ row }">

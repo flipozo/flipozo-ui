@@ -27,10 +27,7 @@ Import all parts and piece them together.
 
 ```vue
 <script setup>
-import {
-  TimeRangeFieldInput,
-  TimeRangeFieldRoot,
-} from 'reka-ui'
+import { TimeRangeFieldInput, TimeRangeFieldRoot } from 'reka-ui'
 </script>
 
 <template>
@@ -49,54 +46,51 @@ import {
 
 Contains all the parts of a time range field.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `allowWrap` | Whether a range whose end is earlier than its start is allowed, for a daily window that wraps past midnight such as 22:00 to 06:00. Wrapping only applies when both values fall on the same calendar day, which is always the case for Time values. When the values carry a date and the end is on an earlier day than the start, the range stays invalid. minValue and maxValue still bound the start and the end separately, so they cannot describe a window that crosses midnight. | `boolean` | No | `false` |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `defaultPlaceholder` | The default placeholder time | `TimeValue` | No | - |
-| `defaultValue` | The default value for the field | `TimeRange` | No | - |
-| `dir` | The reading direction of the time field when applicable.  If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode. | `"ltr" \| "rtl"` | No | - |
-| `disabled` | Whether or not the time field is disabled | `boolean` | No | `false` |
-| `granularity` | The granularity to use for formatting times. Defaults to minute. The field will render segments for each part of the time up to and including the specified granularity | `"hour" \| "minute" \| "second"` | No | - |
-| `hideTimeZone` | Whether or not to hide the time zone segment of the field | `boolean` | No | - |
-| `hourCycle` | The hour cycle used for formatting times. Defaults to the local preference | `12 \| 24` | No | - |
-| `id` | Id of the element | `string` | No | - |
-| `isTimeUnavailable` | A function that returns whether or not a time is unavailable | `Matcher` | No | - |
-| `locale` | The locale to use for formatting times | `string` | No | - |
-| `maxValue` | The maximum time that can be selected | `TimeValue` | No | - |
-| `minValue` | The minimum time that can be selected | `TimeValue` | No | - |
-| `modelValue` | The controlled checked state of the field. Can be bound as v-model. | `TimeRange \| null` | No | - |
-| `name` | The name of the field. Submitted with its owning form as part of a name/value pair. | `string` | No | - |
-| `placeholder` | The placeholder time, which is used to determine what time to display when no time is selected. This updates as the user navigates the field | `TimeValue` | No | - |
-| `readonly` | Whether or not the time field is readonly | `boolean` | No | `false` |
-| `required` | When true, indicates that the user must set the value before the owning form can be submitted. | `boolean` | No | - |
-| `step` | The stepping interval for the time fields. Defaults to 1. | `DateStep` | No | - |
+| Name                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Type                             | Required | Default |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------- | ------- |
+| `allowWrap`          | Whether a range whose end is earlier than its start is allowed, for a daily window that wraps past midnight such as 22:00 to 06:00. Wrapping only applies when both values fall on the same calendar day, which is always the case for Time values. When the values carry a date and the end is on an earlier day than the start, the range stays invalid. minValue and maxValue still bound the start and the end separately, so they cannot describe a window that crosses midnight. | `boolean`                        | No       | `false` |
+| `as`                 | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                                                                                                                                                                                                                                                               | `AsTag \| Component`             | No       | `"div"` |
+| `asChild`            | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                                                                                                                                                                                                                                                      | `boolean`                        | No       | -       |
+| `defaultPlaceholder` | The default placeholder time                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `TimeValue`                      | No       | -       |
+| `defaultValue`       | The default value for the field                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `TimeRange`                      | No       | -       |
+| `dir`                | The reading direction of the time field when applicable. If omitted, inherits globally from ConfigProvider or assumes LTR (left-to-right) reading mode.                                                                                                                                                                                                                                                                                                                                | `"ltr" \| "rtl"`                 | No       | -       |
+| `disabled`           | Whether or not the time field is disabled                                                                                                                                                                                                                                                                                                                                                                                                                                              | `boolean`                        | No       | `false` |
+| `granularity`        | The granularity to use for formatting times. Defaults to minute. The field will render segments for each part of the time up to and including the specified granularity                                                                                                                                                                                                                                                                                                                | `"hour" \| "minute" \| "second"` | No       | -       |
+| `hideTimeZone`       | Whether or not to hide the time zone segment of the field                                                                                                                                                                                                                                                                                                                                                                                                                              | `boolean`                        | No       | -       |
+| `hourCycle`          | The hour cycle used for formatting times. Defaults to the local preference                                                                                                                                                                                                                                                                                                                                                                                                             | `12 \| 24`                       | No       | -       |
+| `id`                 | Id of the element                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `string`                         | No       | -       |
+| `isTimeUnavailable`  | A function that returns whether or not a time is unavailable                                                                                                                                                                                                                                                                                                                                                                                                                           | `Matcher`                        | No       | -       |
+| `locale`             | The locale to use for formatting times                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `string`                         | No       | -       |
+| `maxValue`           | The maximum time that can be selected                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `TimeValue`                      | No       | -       |
+| `minValue`           | The minimum time that can be selected                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `TimeValue`                      | No       | -       |
+| `modelValue`         | The controlled checked state of the field. Can be bound as v-model.                                                                                                                                                                                                                                                                                                                                                                                                                    | `TimeRange \| null`              | No       | -       |
+| `name`               | The name of the field. Submitted with its owning form as part of a name/value pair.                                                                                                                                                                                                                                                                                                                                                                                                    | `string`                         | No       | -       |
+| `placeholder`        | The placeholder time, which is used to determine what time to display when no time is selected. This updates as the user navigates the field                                                                                                                                                                                                                                                                                                                                           | `TimeValue`                      | No       | -       |
+| `readonly`           | Whether or not the time field is readonly                                                                                                                                                                                                                                                                                                                                                                                                                                              | `boolean`                        | No       | `false` |
+| `required`           | When true, indicates that the user must set the value before the owning form can be submitted.                                                                                                                                                                                                                                                                                                                                                                                         | `boolean`                        | No       | -       |
+| `step`               | The stepping interval for the time fields. Defaults to 1.                                                                                                                                                                                                                                                                                                                                                                                                                              | `DateStep`                       | No       | -       |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `update:modelValue` | Event handler called whenever the model value changes | `[date: TimeRange]` |
+| Name                 | Description                                                 | Type                |
+| -------------------- | ----------------------------------------------------------- | ------------------- |
+| `update:modelValue`  | Event handler called whenever the model value changes       | `[date: TimeRange]` |
 | `update:placeholder` | Event handler called whenever the placeholder value changes | `[date: TimeValue]` |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `modelValue` | The current time of the field | `TimeRange \| undefined` |
-| `segments` | The time field segment contents | `{ start: { part: SegmentPart; value: string; }[]; end: { part: SegmentPart; value: string; }[]; }` |
-| `isInvalid` | Value if the input is invalid | `boolean` |
+| Name         | Description                     | Type                                                                                                |
+| ------------ | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `modelValue` | The current time of the field   | `TimeRange \| undefined`                                                                            |
+| `segments`   | The time field segment contents | `{ start: { part: SegmentPart; value: string; }[]; end: { part: SegmentPart; value: string; }[]; }` |
+| `isInvalid`  | Value if the input is invalid   | `boolean`                                                                                           |
 
 **Methods**
 
-| Name | Description | Type |
-| --- | --- | --- |
+| Name                | Description                                                 | Type                        |
+| ------------------- | ----------------------------------------------------------- | --------------------------- |
 | `setFocusedElement` | Helper to set the focused element inside the TimeRangeField | `(el: HTMLElement) => void` |
 
 ### Input
@@ -105,12 +99,12 @@ Contains the time field segments.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `part` | The part of the date to render | `"day" \| "month" \| "year" \| "hour" \| "minute" \| "second" \| "dayPeriod" \| "literal" \| "timeZoneName"` | Yes | - |
-| `type` | The type of field to render (start or end) | `"start" \| "end"` | Yes | - |
+| Name      | Description                                                                                                                                       | Type                                                                                                         | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                                                                                         | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                                                                                                    | No       | -       |
+| `part`    | The part of the date to render                                                                                                                    | `"day" \| "month" \| "year" \| "hour" \| "minute" \| "second" \| "dayPeriod" \| "literal" \| "timeZoneName"` | Yes      | -       |
+| `type`    | The type of field to render (start or end)                                                                                                        | `"start" \| "end"`                                                                                           | Yes      | -       |
 
 ## Accessibility
 
@@ -128,7 +122,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 </script>
 
@@ -156,7 +150,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: undefined,
-  end: undefined
+  end: undefined,
 })
 
 function handleTimeRangeChange(newRange) {
@@ -166,10 +160,7 @@ function handleTimeRangeChange(newRange) {
 </script>
 
 <template>
-  <TimeRangeFieldRoot
-    :model-value="timeRange"
-    @update:model-value="handleTimeRangeChange"
-  >
+  <TimeRangeFieldRoot :model-value="timeRange" @update:model-value="handleTimeRangeChange">
     <div class="flex items-center gap-2">
       <TimeRangeFieldInput part="hour" type="start" />
       <span>:</span>
@@ -193,7 +184,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 // Disable times before 8 AM and after 6 PM
@@ -204,10 +195,7 @@ function isTimeUnavailable(time) {
 </script>
 
 <template>
-  <TimeRangeFieldRoot
-    v-model="timeRange"
-    :is-time-unavailable="isTimeUnavailable"
-  >
+  <TimeRangeFieldRoot v-model="timeRange" :is-time-unavailable="isTimeUnavailable">
     <div class="flex items-center gap-2">
       <TimeRangeFieldInput part="hour" type="start" />
       <span>:</span>
@@ -217,7 +205,10 @@ function isTimeUnavailable(time) {
       <span>:</span>
       <TimeRangeFieldInput part="minute" type="end" />
     </div>
-    <p v-if="timeRange.start && isTimeUnavailable(timeRange.start)" class="text-red-500 text-sm mt-1">
+    <p
+      v-if="timeRange.start && isTimeUnavailable(timeRange.start)"
+      class="text-red-500 text-sm mt-1"
+    >
       Start time is unavailable
     </p>
     <p v-if="timeRange.end && isTimeUnavailable(timeRange.end)" class="text-red-500 text-sm mt-1">
@@ -237,7 +228,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0, 30),
-  end: new Time(17, 30, 0)
+  end: new Time(17, 30, 0),
 })
 </script>
 
@@ -304,7 +295,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 </script>
 
@@ -373,7 +364,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 // Restrict times between 8 AM and 6 PM
@@ -382,11 +373,7 @@ const maxTime = new Time(18, 0)
 </script>
 
 <template>
-  <TimeRangeFieldRoot
-    v-model="timeRange"
-    :min-value="minTime"
-    :max-value="maxTime"
-  >
+  <TimeRangeFieldRoot v-model="timeRange" :min-value="minTime" :max-value="maxTime">
     <div class="flex items-center gap-2">
       <TimeRangeFieldInput part="hour" type="start" />
       <span>:</span>
@@ -396,9 +383,7 @@ const maxTime = new Time(18, 0)
       <span>:</span>
       <TimeRangeFieldInput part="minute" type="end" />
     </div>
-    <p class="text-gray-500 text-sm mt-1">
-      Business hours: 8:00 AM - 6:00 PM
-    </p>
+    <p class="text-gray-500 text-sm mt-1">Business hours: 8:00 AM - 6:00 PM</p>
   </TimeRangeFieldRoot>
 </template>
 ```
@@ -418,7 +403,7 @@ import { ref } from 'vue'
 // Overnight shift: 22:00 to 06:00 the next morning
 const shift = ref({
   start: new Time(22, 0),
-  end: new Time(6, 0)
+  end: new Time(6, 0),
 })
 </script>
 
@@ -461,7 +446,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 // Increment minutes by 15
@@ -469,10 +454,7 @@ const step = { minute: 15 }
 </script>
 
 <template>
-  <TimeRangeFieldRoot
-    v-model="timeRange"
-    :step="step"
-  >
+  <TimeRangeFieldRoot v-model="timeRange" :step="step">
     <div class="flex items-center gap-2">
       <TimeRangeFieldInput part="hour" type="start" />
       <span>:</span>
@@ -482,9 +464,7 @@ const step = { minute: 15 }
       <span>:</span>
       <TimeRangeFieldInput part="minute" type="end" />
     </div>
-    <p class="text-gray-500 text-sm mt-1">
-      Minutes increment by 15
-    </p>
+    <p class="text-gray-500 text-sm mt-1">Minutes increment by 15</p>
   </TimeRangeFieldRoot>
 </template>
 ```
@@ -499,7 +479,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 const isDisabled = ref(true)
@@ -508,14 +488,11 @@ const isDisabled = ref(true)
 <template>
   <div class="space-y-4">
     <div class="flex items-center gap-2">
-      <input id="disable" v-model="isDisabled" type="checkbox">
+      <input id="disable" v-model="isDisabled" type="checkbox" />
       <label for="disable">Disable time range field</label>
     </div>
 
-    <TimeRangeFieldRoot
-      v-model="timeRange"
-      :disabled="isDisabled"
-    >
+    <TimeRangeFieldRoot v-model="timeRange" :disabled="isDisabled">
       <div class="flex items-center gap-2">
         <TimeRangeFieldInput part="hour" type="start" />
         <span>:</span>
@@ -540,7 +517,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 const isReadonly = ref(true)
@@ -549,14 +526,11 @@ const isReadonly = ref(true)
 <template>
   <div class="space-y-4">
     <div class="flex items-center gap-2">
-      <input id="readonly" v-model="isReadonly" type="checkbox">
+      <input id="readonly" v-model="isReadonly" type="checkbox" />
       <label for="readonly">Make time range field read-only</label>
     </div>
 
-    <TimeRangeFieldRoot
-      v-model="timeRange"
-      :readonly="isReadonly"
-    >
+    <TimeRangeFieldRoot v-model="timeRange" :readonly="isReadonly">
       <div class="flex items-center gap-2">
         <TimeRangeFieldInput part="hour" type="start" />
         <span>:</span>
@@ -583,14 +557,15 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 </script>
 
 <template>
   <div class="space-y-4">
     <p class="text-sm text-gray-600">
-      Try navigating with Tab, Arrow keys, and typing numbers. Focus moves automatically between segments.
+      Try navigating with Tab, Arrow keys, and typing numbers. Focus moves automatically between
+      segments.
     </p>
     <TimeRangeFieldRoot v-model="timeRange">
       <div class="flex items-center gap-2">
@@ -604,7 +579,8 @@ const timeRange = ref({
       </div>
     </TimeRangeFieldRoot>
     <div class="text-xs text-gray-500">
-      <strong>Keyboard shortcuts:</strong> Tab to navigate, Arrow Up/Down to change values, type numbers to input.
+      <strong>Keyboard shortcuts:</strong> Tab to navigate, Arrow Up/Down to change values, type
+      numbers to input.
     </div>
   </div>
 </template>
@@ -622,7 +598,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 function handleSubmit() {
@@ -647,9 +623,7 @@ function handleSubmit() {
         </div>
       </TimeRangeFieldRoot>
     </div>
-    <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">
-      Submit
-    </button>
+    <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded">Submit</button>
   </form>
 </template>
 ```
@@ -666,7 +640,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 </script>
 
@@ -713,25 +687,29 @@ import { ref, watch } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 
 const errors = ref([])
 
-watch(timeRange, (newRange) => {
-  errors.value = []
-  if (newRange.start && newRange.end) {
-    if (newRange.start.compare(newRange.end) >= 0) {
-      errors.value.push('End time must be after start time')
+watch(
+  timeRange,
+  (newRange) => {
+    errors.value = []
+    if (newRange.start && newRange.end) {
+      if (newRange.start.compare(newRange.end) >= 0) {
+        errors.value.push('End time must be after start time')
+      }
+      if (newRange.start.hour < 8 || newRange.start.hour > 18) {
+        errors.value.push('Start time must be between 8 AM and 6 PM')
+      }
+      if (newRange.end.hour < 8 || newRange.end.hour > 18) {
+        errors.value.push('End time must be between 8 AM and 6 PM')
+      }
     }
-    if (newRange.start.hour < 8 || newRange.start.hour > 18) {
-      errors.value.push('Start time must be between 8 AM and 6 PM')
-    }
-    if (newRange.end.hour < 8 || newRange.end.hour > 18) {
-      errors.value.push('End time must be between 8 AM and 6 PM')
-    }
-  }
-}, { deep: true })
+  },
+  { deep: true },
+)
 </script>
 
 <template>
@@ -766,7 +744,7 @@ import { ref } from 'vue'
 
 const timeRange = ref({
   start: new Time(9, 0),
-  end: new Time(17, 0)
+  end: new Time(17, 0),
 })
 </script>
 
@@ -775,29 +753,13 @@ const timeRange = ref({
     <label for="time-range" class="block text-sm font-medium mb-2">Meeting Time Range</label>
     <TimeRangeFieldRoot id="time-range" v-model="timeRange" aria-describedby="time-range-help">
       <div class="flex items-center gap-2">
-        <TimeRangeFieldInput
-          part="hour"
-          type="start"
-          aria-label="Start hour"
-        />
+        <TimeRangeFieldInput part="hour" type="start" aria-label="Start hour" />
         <span aria-hidden="true">:</span>
-        <TimeRangeFieldInput
-          part="minute"
-          type="start"
-          aria-label="Start minute"
-        />
+        <TimeRangeFieldInput part="minute" type="start" aria-label="Start minute" />
         <span class="mx-2" aria-hidden="true">to</span>
-        <TimeRangeFieldInput
-          part="hour"
-          type="end"
-          aria-label="End hour"
-        />
+        <TimeRangeFieldInput part="hour" type="end" aria-label="End hour" />
         <span aria-hidden="true">:</span>
-        <TimeRangeFieldInput
-          part="minute"
-          type="end"
-          aria-label="End minute"
-        />
+        <TimeRangeFieldInput part="minute" type="end" aria-label="End minute" />
       </div>
     </TimeRangeFieldRoot>
     <p id="time-range-help" class="text-xs text-gray-500 mt-1">
@@ -821,9 +783,9 @@ const appointment = ref({
   date: new Date(),
   timeRange: {
     start: new Time(10, 0),
-    end: new Time(11, 0)
+    end: new Time(11, 0),
   },
-  title: ''
+  title: '',
 })
 
 function bookAppointment() {
@@ -834,33 +796,60 @@ function bookAppointment() {
 
 <template>
   <div class="max-w-md mx-auto p-6 bg-white rounded-lg shadow-lg">
-    <h2 class="text-xl font-bold mb-4">
-      Book an Appointment
-    </h2>
+    <h2 class="text-xl font-bold mb-4">Book an Appointment</h2>
     <form class="space-y-4" @submit.prevent="bookAppointment">
       <div>
         <label class="block text-sm font-medium mb-2">Appointment Title</label>
-        <input v-model="appointment.title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded" required>
+        <input
+          v-model="appointment.title"
+          type="text"
+          class="w-full px-3 py-2 border border-gray-300 rounded"
+          required
+        />
       </div>
       <div>
         <label class="block text-sm font-medium mb-2">Date</label>
-        <input v-model="appointment.date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded" required>
+        <input
+          v-model="appointment.date"
+          type="date"
+          class="w-full px-3 py-2 border border-gray-300 rounded"
+          required
+        />
       </div>
       <div>
         <label class="block text-sm font-medium mb-2">Time Range</label>
         <TimeRangeFieldRoot v-model="appointment.timeRange">
           <div class="flex items-center gap-2">
-            <TimeRangeFieldInput part="hour" type="start" class="w-12 text-center border border-gray-300 rounded px-2 py-1" />
+            <TimeRangeFieldInput
+              part="hour"
+              type="start"
+              class="w-12 text-center border border-gray-300 rounded px-2 py-1"
+            />
             <span>:</span>
-            <TimeRangeFieldInput part="minute" type="start" class="w-12 text-center border border-gray-300 rounded px-2 py-1" />
+            <TimeRangeFieldInput
+              part="minute"
+              type="start"
+              class="w-12 text-center border border-gray-300 rounded px-2 py-1"
+            />
             <span class="mx-2">to</span>
-            <TimeRangeFieldInput part="hour" type="end" class="w-12 text-center border border-gray-300 rounded px-2 py-1" />
+            <TimeRangeFieldInput
+              part="hour"
+              type="end"
+              class="w-12 text-center border border-gray-300 rounded px-2 py-1"
+            />
             <span>:</span>
-            <TimeRangeFieldInput part="minute" type="end" class="w-12 text-center border border-gray-300 rounded px-2 py-1" />
+            <TimeRangeFieldInput
+              part="minute"
+              type="end"
+              class="w-12 text-center border border-gray-300 rounded px-2 py-1"
+            />
           </div>
         </TimeRangeFieldRoot>
       </div>
-      <button type="submit" class="w-full px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
+      <button
+        type="submit"
+        class="w-full px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+      >
         Book Appointment
       </button>
     </form>

@@ -56,10 +56,10 @@ The Drawer is unstyled, so the enter/exit transitions and the swipe gesture are
 driven entirely by your CSS. `DrawerContent` exposes the drag offset through CSS
 custom properties so you can wire up the live transform:
 
-* `--drawer-swipe-movement-y` — vertical drag offset (for top/bottom drawers)
-* `--drawer-swipe-movement-x` — horizontal drag offset (for left/right drawers)
-* `--drawer-snap-point-offset` — offset of the active snap point, when snap points are used
-* `--drawer-swipe-progress` — `0` at rest, approaching `1` as the drawer is swiped away
+- `--drawer-swipe-movement-y` — vertical drag offset (for top/bottom drawers)
+- `--drawer-swipe-movement-x` — horizontal drag offset (for left/right drawers)
+- `--drawer-snap-point-offset` — offset of the active snap point, when snap points are used
+- `--drawer-swipe-progress` — `0` at rest, approaching `1` as the drawer is swiped away
 
 ```css
 .DrawerContent {
@@ -82,13 +82,21 @@ custom properties so you can wire up the live transform:
   transition-duration: 0ms;
 }
 
-@keyframes slideIn { from { translate: 0 100%; } }
-@keyframes slideOut { to { translate: 0 100%; } }
+@keyframes slideIn {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes slideOut {
+  to {
+    translate: 0 100%;
+  }
+}
 ```
 
 ### Bleeding past the edge
 
-Dragging a drawer *away* from the edge it is anchored to doesn't dismiss it —
+Dragging a drawer _away_ from the edge it is anchored to doesn't dismiss it —
 the gesture is damped and the drawer rubber-bands back on release. Without extra
 room the drawer lifts clean off the edge during that pull and the overlay shows
 through the gap.
@@ -107,8 +115,16 @@ detachment.
 
 /* The bleed already sits below the viewport edge, so the drawer only has to
    travel `height - bleed` to clear it. */
-@keyframes slideIn { from { translate: 0 calc(100% - var(--bleed)); } }
-@keyframes slideOut { to { translate: 0 calc(100% - var(--bleed)); } }
+@keyframes slideIn {
+  from {
+    translate: 0 calc(100% - var(--bleed));
+  }
+}
+@keyframes slideOut {
+  to {
+    translate: 0 calc(100% - var(--bleed));
+  }
+}
 ```
 
 For a side drawer, swap the axis and point the bleed at the edge the drawer is
@@ -121,14 +137,22 @@ left:
   padding-inline-end: calc(24px + var(--bleed));
   margin-inline-end: calc(-1 * var(--bleed));
 }
-@keyframes slideIn { from { translate: calc(100% - var(--bleed)) 0; } }
+@keyframes slideIn {
+  from {
+    translate: calc(100% - var(--bleed)) 0;
+  }
+}
 
 /* Anchored left */
 .DrawerContent {
   padding-inline-start: calc(24px + var(--bleed));
   margin-inline-start: calc(-1 * var(--bleed));
 }
-@keyframes slideIn { from { translate: calc(-100% + var(--bleed)) 0; } }
+@keyframes slideIn {
+  from {
+    translate: calc(-100% + var(--bleed)) 0;
+  }
+}
 ```
 
 ## Soft keyboard
@@ -151,7 +175,7 @@ it.
         <DrawerOverlay />
         <DrawerViewport>
           <DrawerContent>
-            <input>
+            <input />
           </DrawerContent>
         </DrawerViewport>
       </DrawerPortal>
@@ -164,11 +188,11 @@ While a field inside the drawer is focused, the provider scrolls it into the ban
 left visible above the keyboard and publishes the keyboard's height as
 `--drawer-keyboard-inset` on the viewport.
 
-* **Keep the popup frame stable** — put header and footer content outside a plain
+- **Keep the popup frame stable** — put header and footer content outside a plain
   scrollable body so only the body moves.
-* **Lift a pinned footer** — offset it by `var(--drawer-keyboard-inset, 0px)`,
+- **Lift a pinned footer** — offset it by `var(--drawer-keyboard-inset, 0px)`,
   either as padding or as part of its height.
-* **Always include the `0px` fallback** — the variable is only set while the
+- **Always include the `0px` fallback** — the variable is only set while the
   keyboard is aligned, so a bare `var(--drawer-keyboard-inset)` is invalid before
   the first alignment and after cleanup.
 
@@ -198,36 +222,33 @@ under 60px are treated as browser chrome rather than the keyboard.
 Contains all the parts of a drawer. Manages open state, modality, swipe direction
 and snap points, and provides the context consumed by every other part.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `defaultOpen` | The open state of the drawer when it is initially rendered. Use when you do not need to control its open state. | `boolean` | No | `false` |
-| `defaultSnapPoint` | The snap point that is active when the drawer is initially rendered. Use when you do not need to control the active snap point. | `null \| string \| number` | No | - |
-| `modal` | Modality of the drawer.  true (default): modal with focus trap, scroll lock, and outside-press dismiss 'trap-focus': traps focus but allows outside pointer events (non-modal side panels) false: non-modal | `false \| true \| "trap-focus"` | No | `true` |
-| `open` | The controlled open state of the drawer. Can be bound as v-model:open. | `boolean` | No | - |
-| `snapPoint` | The controlled active snap point. Can be bound as v-model:snapPoint. | `null \| string \| number` | No | - |
-| `snapPoints` | Preset snap positions (fractions 0-1, pixels >1, or '148px'/'30rem' strings) | `DrawerSnapPoint[]` | No | - |
-| `snapToSequentialPoints` | When true, snaps to the next sequential snap point (one step at a time). When false, snaps to the nearest snap point by distance. | `boolean` | No | `false` |
-| `swipeDirection` | Direction to swipe to dismiss. | `"right" \| "left" \| "down" \| "up"` | No | `"down"` |
+| Name                     | Description                                                                                                                                                                                                | Type                                  | Required | Default  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- | -------- |
+| `defaultOpen`            | The open state of the drawer when it is initially rendered. Use when you do not need to control its open state.                                                                                            | `boolean`                             | No       | `false`  |
+| `defaultSnapPoint`       | The snap point that is active when the drawer is initially rendered. Use when you do not need to control the active snap point.                                                                            | `null \| string \| number`            | No       | -        |
+| `modal`                  | Modality of the drawer. true (default): modal with focus trap, scroll lock, and outside-press dismiss 'trap-focus': traps focus but allows outside pointer events (non-modal side panels) false: non-modal | `false \| true \| "trap-focus"`       | No       | `true`   |
+| `open`                   | The controlled open state of the drawer. Can be bound as v-model:open.                                                                                                                                     | `boolean`                             | No       | -        |
+| `snapPoint`              | The controlled active snap point. Can be bound as v-model:snapPoint.                                                                                                                                       | `null \| string \| number`            | No       | -        |
+| `snapPoints`             | Preset snap positions (fractions 0-1, pixels >1, or '148px'/'30rem' strings)                                                                                                                               | `DrawerSnapPoint[]`                   | No       | -        |
+| `snapToSequentialPoints` | When true, snaps to the next sequential snap point (one step at a time). When false, snaps to the nearest snap point by distance.                                                                          | `boolean`                             | No       | `false`  |
+| `swipeDirection`         | Direction to swipe to dismiss.                                                                                                                                                                             | `"right" \| "left" \| "down" \| "up"` | No       | `"down"` |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `update:open` | Event handler called when the open state of the dialog changes. | `[value: boolean, details: DrawerOpenChangeDetails]` |
-| `update:openComplete` | Emitted with true once the drawer has finished opening and false once it has finished closing: when the animations and transitions running on the popup have ended, or when its content unmounts. Animations that never end are not waited for. | `[value: boolean]` |
-| `update:snapPoint` | Event handler called when the active snap point changes. | `[value: DrawerSnapPoint \| null]` |
+| Name                  | Description                                                                                                                                                                                                                                     | Type                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `update:open`         | Event handler called when the open state of the dialog changes.                                                                                                                                                                                 | `[value: boolean, details: DrawerOpenChangeDetails]` |
+| `update:openComplete` | Emitted with true once the drawer has finished opening and false once it has finished closing: when the animations and transitions running on the popup have ended, or when its content unmounts. Animations that never end are not waited for. | `[value: boolean]`                                   |
+| `update:snapPoint`    | Event handler called when the active snap point changes.                                                                                                                                                                                        | `[value: DrawerSnapPoint \| null]`                   |
 
 **Slots**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `open` | Current open state | `boolean` |
-| `close` | Close the drawer | `(): void` |
+| Name    | Description        | Type       |
+| ------- | ------------------ | ---------- |
+| `open`  | Current open state | `boolean`  |
+| `close` | Close the drawer   | `(): void` |
 
 ### Trigger
 
@@ -235,10 +256,10 @@ The button that opens the drawer.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Portal
 
@@ -246,12 +267,12 @@ When used, portals your overlay and content parts into the `body`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `defer` | Defer the resolving of a Teleport target until other parts of the application have mounted (requires Vue 3.5.0+) reference | `boolean` | No | - |
-| `disabled` | Disable teleport and render the component inline reference | `boolean` | No | - |
-| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries. | `boolean` | No | - |
-| `to` | Vue native teleport component prop :to reference | `string \| HTMLElement` | No | - |
+| Name         | Description                                                                                                                | Type                    | Required | Default |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- | ----------------------- | -------- | ------- |
+| `defer`      | Defer the resolving of a Teleport target until other parts of the application have mounted (requires Vue 3.5.0+) reference | `boolean`               | No       | -       |
+| `disabled`   | Disable teleport and render the component inline reference                                                                 | `boolean`               | No       | -       |
+| `forceMount` | Used to force mounting when more control is needed. Useful when controlling animation with Vue animation libraries.        | `boolean`               | No       | -       |
+| `to`         | Vue native teleport component prop :to reference                                                                           | `string \| HTMLElement` | No       | -       |
 
 ### Overlay
 
@@ -260,12 +281,12 @@ rendered when the drawer is `modal`. Also exported as `DrawerBackdrop`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `forceMount` | Keep mounted for animation control. | `boolean` | No | `false` |
-| `forceRender` | Render even when inside a nested drawer. | `boolean` | No | `false` |
+| Name          | Description                                                                                                                                       | Type                 | Required | Default |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`          | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild`     | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
+| `forceMount`  | Keep mounted for animation control.                                                                                                               | `boolean`            | No       | `false` |
+| `forceRender` | Render even when inside a nested drawer.                                                                                                          | `boolean`            | No       | `false` |
 
 ### Content
 
@@ -273,30 +294,27 @@ Contains the content to be rendered in the open drawer. Owns the swipe gesture
 and exposes the drag offset through CSS custom properties (see [Animating the
 drawer](#animating-the-drawer)). Also exported as `DrawerPopup`.
 
-
-
-
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disableOutsidePointerEvents` | When true, hover/focus/click interactions will be disabled on elements outside the DismissableLayer. Users will need to click twice on outside elements to interact with them: once to close the DismissableLayer, and again to trigger the element. | `boolean` | No | - |
-| `finalFocus` | Final focus target when the drawer closes.  true / default: focus the trigger false: do not restore focus element ref: focus that specific element | `boolean \| HTMLElement \| null` | No | `true` |
-| `forceMount` |  | `boolean` | No | - |
-| `initialFocus` | Initial focus target when the drawer opens.  true / default: focus the first focusable element inside false: do not focus anything element ref: focus that specific element | `boolean \| HTMLElement \| null` | No | `true` |
+| Name                          | Description                                                                                                                                                                                                                                          | Type                             | Required | Default |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------- | ------- |
+| `as`                          | The element or component this component should render as. Can be overwritten by asChild.                                                                                                                                                             | `AsTag \| Component`             | No       | `"div"` |
+| `asChild`                     | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details.                                                                                                    | `boolean`                        | No       | -       |
+| `disableOutsidePointerEvents` | When true, hover/focus/click interactions will be disabled on elements outside the DismissableLayer. Users will need to click twice on outside elements to interact with them: once to close the DismissableLayer, and again to trigger the element. | `boolean`                        | No       | -       |
+| `finalFocus`                  | Final focus target when the drawer closes. true / default: focus the trigger false: do not restore focus element ref: focus that specific element                                                                                                    | `boolean \| HTMLElement \| null` | No       | `true`  |
+| `forceMount`                  |                                                                                                                                                                                                                                                      | `boolean`                        | No       | -       |
+| `initialFocus`                | Initial focus target when the drawer opens. true / default: focus the first focusable element inside false: do not focus anything element ref: focus that specific element                                                                           | `boolean \| HTMLElement \| null` | No       | `true`  |
 
 **Events**
 
-| Name | Description | Type |
-| --- | --- | --- |
-| `closeAutoFocus` | Event handler called when auto-focusing on close. Can be prevented. | `[event: Event]` |
-| `escapeKeyDown` | Event handler called when the escape key is down. Can be prevented. | `[event: KeyboardEvent]` |
-| `focusOutside` | Event handler called when the focus moves outside of the DismissableLayer. Can be prevented. | `[event: FocusOutsideEvent]` |
-| `interactOutside` | Event handler called when an interaction happens outside the DismissableLayer. Specifically, when a pointerdown event happens outside or focus moves outside of it. Can be prevented. | `[event: PointerDownOutsideEvent \| FocusOutsideEvent]` |
-| `openAutoFocus` | Event handler called when auto-focusing on open. Can be prevented. | `[event: Event]` |
-| `pointerDownOutside` | Event handler called when a pointerdown event happens outside of the DismissableLayer. Can be prevented. | `[event: PointerDownOutsideEvent]` |
+| Name                 | Description                                                                                                                                                                           | Type                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `closeAutoFocus`     | Event handler called when auto-focusing on close. Can be prevented.                                                                                                                   | `[event: Event]`                                        |
+| `escapeKeyDown`      | Event handler called when the escape key is down. Can be prevented.                                                                                                                   | `[event: KeyboardEvent]`                                |
+| `focusOutside`       | Event handler called when the focus moves outside of the DismissableLayer. Can be prevented.                                                                                          | `[event: FocusOutsideEvent]`                            |
+| `interactOutside`    | Event handler called when an interaction happens outside the DismissableLayer. Specifically, when a pointerdown event happens outside or focus moves outside of it. Can be prevented. | `[event: PointerDownOutsideEvent \| FocusOutsideEvent]` |
+| `openAutoFocus`      | Event handler called when auto-focusing on open. Can be prevented.                                                                                                                    | `[event: Event]`                                        |
+| `pointerDownOutside` | Event handler called when a pointerdown event happens outside of the DismissableLayer. Can be prevented.                                                                              | `[event: PointerDownOutsideEvent]`                      |
 
 ### Close
 
@@ -304,10 +322,10 @@ The button that closes the drawer.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"button"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ---------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"button"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -          |
 
 ### Title
 
@@ -317,10 +335,10 @@ If you want to hide the title, wrap it inside our Visually Hidden utility like t
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"h2"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"h2"`  |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Description
 
@@ -330,10 +348,10 @@ If you want to hide the description, wrap it inside our Visually Hidden utility 
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"p"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"p"`   |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### Handle
 
@@ -342,10 +360,10 @@ decorative (`aria-hidden`) — the whole content is draggable regardless.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### SwipeArea
 
@@ -354,12 +372,12 @@ listens on the opposite side of the Root's `swipeDirection`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
-| `disabled` | Disable swipe-to-open. | `boolean` | No | `false` |
-| `swipeDirection` | Override the open swipe direction (defaults to opposite of Root's swipeDirection). | `"right" \| "left" \| "down" \| "up"` | No | - |
+| Name             | Description                                                                                                                                       | Type                                  | Required | Default |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- | ------- |
+| `as`             | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component`                  | No       | `"div"` |
+| `asChild`        | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`                             | No       | -       |
+| `disabled`       | Disable swipe-to-open.                                                                                                                            | `boolean`                             | No       | `false` |
+| `swipeDirection` | Override the open swipe direction (defaults to opposite of Root's swipeDirection).                                                                | `"right" \| "left" \| "down" \| "up"` | No       | -       |
 
 ### Viewport
 
@@ -369,10 +387,10 @@ against it.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### VirtualKeyboardProvider
 
@@ -397,10 +415,10 @@ from a parent `DrawerProvider` and syncs the `--drawer-swipe-progress` and
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ### IndentBackground
 
@@ -409,10 +427,10 @@ that peeks out as the page scales down). Companion to `Indent`.
 
 **Props**
 
-| Name | Description | Type | Required | Default |
-| --- | --- | --- | --- | --- |
-| `as` | The element or component this component should render as. Can be overwritten by asChild. | `AsTag \| Component` | No | `"div"` |
-| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean` | No | - |
+| Name      | Description                                                                                                                                       | Type                 | Required | Default |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------- | ------- |
+| `as`      | The element or component this component should render as. Can be overwritten by asChild.                                                          | `AsTag \| Component` | No       | `"div"` |
+| `asChild` | Change the default rendered element for the one passed as a child, merging their props and behavior. Read our Composition guide for more details. | `boolean`            | No       | -       |
 
 ## Examples
 
@@ -443,12 +461,26 @@ the edge the drawer attaches to and the direction users swipe to dismiss it.
   transform: translateX(var(--drawer-swipe-movement-x, 0px));
   transition: transform 450ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.DrawerContent[data-state='open'] { animation: slideInRight 450ms cubic-bezier(0.32, 0.72, 0, 1); }
-.DrawerContent[data-state='closed'] { animation: slideOutRight 450ms cubic-bezier(0.32, 0.72, 0, 1); }
-.DrawerContent[data-swiping] { transition-duration: 0ms; }
+.DrawerContent[data-state='open'] {
+  animation: slideInRight 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.DrawerContent[data-state='closed'] {
+  animation: slideOutRight 450ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.DrawerContent[data-swiping] {
+  transition-duration: 0ms;
+}
 
-@keyframes slideInRight { from { translate: 100% 0; } }
-@keyframes slideOutRight { to { translate: 100% 0; } }
+@keyframes slideInRight {
+  from {
+    translate: 100% 0;
+  }
+}
+@keyframes slideOutRight {
+  to {
+    translate: 100% 0;
+  }
+}
 ```
 
 ### Where a swipe can start
@@ -488,10 +520,7 @@ const activeSnapPoint = ref(0.4)
 </script>
 
 <template>
-  <DrawerRoot
-    v-model:snap-point="activeSnapPoint"
-    :snap-points="snapPoints"
-  >
+  <DrawerRoot v-model:snap-point="activeSnapPoint" :snap-points="snapPoints">
     <DrawerTrigger>Open</DrawerTrigger>
     <DrawerPortal>
       <DrawerOverlay />
@@ -599,9 +628,7 @@ function onOpenChange(value, details) {
 </script>
 
 <template>
-  <DrawerRoot :open="open" @update:open="onOpenChange">
-    ...
-  </DrawerRoot>
+  <DrawerRoot :open="open" @update:open="onOpenChange"> ... </DrawerRoot>
 </template>
 ```
 
@@ -622,9 +649,7 @@ drawer programmatically from anywhere inside it.
       <DrawerContent>
         <form @submit.prevent="close">
           <!-- some inputs -->
-          <button type="submit">
-            Save
-          </button>
+          <button type="submit">Save</button>
         </form>
       </DrawerContent>
     </DrawerPortal>
@@ -673,7 +698,13 @@ export { DrawerRoot as Drawer, DrawerTrigger } from 'reka-ui'
 <!-- DrawerContent.vue -->
 <script setup lang="ts">
 import type { DrawerContentEmits, DrawerContentProps } from 'reka-ui'
-import { DrawerContent, DrawerHandle, DrawerOverlay, DrawerPortal, useForwardPropsEmits } from 'reka-ui'
+import {
+  DrawerContent,
+  DrawerHandle,
+  DrawerOverlay,
+  DrawerPortal,
+  useForwardPropsEmits,
+} from 'reka-ui'
 
 const props = defineProps<DrawerContentProps>()
 const emits = defineEmits<DrawerContentEmits>()

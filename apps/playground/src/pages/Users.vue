@@ -146,11 +146,7 @@ onMounted(loadUsers)
       @retry="loadUsers"
     >
       <template #cell-name="{ row }">
-        <EntityCell
-          :title="row.name"
-          :meta="`#${row.id}`"
-          :subtitle="row.email"
-        />
+        <EntityCell :title="row.name" :meta="`#${row.id}`" :subtitle="row.email" />
       </template>
 
       <template #cell-role="{ value }">
@@ -167,7 +163,12 @@ onMounted(loadUsers)
           :aria-label="`Actions for ${row.name}`"
           :items="[
             { label: 'Edit', icon: Pencil, onSelect: () => router.push(`/users/${row.id}/edit`) },
-            { label: 'Delete', icon: Trash2, destructive: true, onSelect: () => promptDelete(row.id) },
+            {
+              label: 'Delete',
+              icon: Trash2,
+              destructive: true,
+              onSelect: () => promptDelete(row.id),
+            },
           ]"
         />
       </template>

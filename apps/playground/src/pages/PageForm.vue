@@ -104,7 +104,9 @@ function handleSave() {
           </CardHeader>
           <CardContent class="space-y-4 pt-5">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground">
+              <span
+                class="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground"
+              >
                 Status
                 <Info class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               </span>
@@ -120,19 +122,27 @@ function handleSave() {
                 </PopoverTrigger>
                 <PopoverContent align="end" class="w-64 p-4">
                   <RadioGroup v-model="form.status" class="flex flex-col gap-3">
-                    <label class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer">
+                    <label
+                      class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer"
+                    >
                       <RadioGroupItem value="draft" />
                       Draft
                     </label>
-                    <label class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer">
+                    <label
+                      class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer"
+                    >
                       <RadioGroupItem value="scheduled" />
                       Scheduled
                     </label>
-                    <label class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer">
+                    <label
+                      class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer"
+                    >
                       <RadioGroupItem value="private" />
                       Private
                     </label>
-                    <label class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer">
+                    <label
+                      class="flex items-center gap-2.5 text-sm font-medium text-foreground cursor-pointer"
+                    >
                       <RadioGroupItem value="published" />
                       Publish
                     </label>
@@ -166,7 +176,9 @@ function handleSave() {
                   <div class="space-y-3">
                     <p class="text-sm font-semibold text-foreground">URL</p>
                     <div class="space-y-1.5">
-                      <label class="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                      <label
+                        class="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
+                      >
                         Permalink
                         <Info class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                       </label>

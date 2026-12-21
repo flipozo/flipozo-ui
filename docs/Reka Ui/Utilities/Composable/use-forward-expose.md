@@ -1,6 +1,6 @@
 ---
 url: /docs/utilities/use-forward-expose.md
-description: 'Forward component''s exposed value, props and $el.'
+description: "Forward component's exposed value, props and $el."
 ---
 
 # useForwardExpose
@@ -22,9 +22,7 @@ const { forwardRef } = useForwardExpose()
 <template>
   <span>
     <!-- We want to expose div as the template ref's element -->
-    <div :ref="forwardRef">
-      ...
-    </div>
+    <div :ref="forwardRef">...</div>
   </span>
 </template>
 ```

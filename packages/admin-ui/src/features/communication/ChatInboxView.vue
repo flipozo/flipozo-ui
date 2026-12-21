@@ -57,7 +57,9 @@ const activeConversation = computed(
   () => props.conversations.find((c) => c.id === props.activeConversationId) ?? null,
 )
 
-const hasContactPanel = computed(() => Boolean(slots['contact-panel']) && Boolean(activeConversation.value))
+const hasContactPanel = computed(
+  () => Boolean(slots['contact-panel']) && Boolean(activeConversation.value),
+)
 
 function scrollToBottom() {
   nextTick(() => {
@@ -106,9 +108,7 @@ function handleSend(payload: { text: string; files: File[] }) {
     :class="
       cn(
         'grid h-[640px] min-h-[480px] grid-cols-1 overflow-hidden rounded-lg border border-border bg-card',
-        hasContactPanel
-          ? 'lg:grid-cols-[300px_1fr_280px]'
-          : 'lg:grid-cols-[300px_1fr]',
+        hasContactPanel ? 'lg:grid-cols-[300px_1fr_280px]' : 'lg:grid-cols-[300px_1fr]',
         props.class,
       )
     "
@@ -141,7 +141,9 @@ function handleSend(payload: { text: string; files: File[] }) {
     >
       <template v-if="activeConversation">
         <!-- Pinned Thread Header -->
-        <div class="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+        <div
+          class="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4 py-3"
+        >
           <div class="flex min-w-0 items-center gap-2.5">
             <Button
               variant="ghost"
@@ -208,7 +210,12 @@ function handleSend(payload: { text: string; files: File[] }) {
               v-for="msg in messages"
               :id="msg.id"
               :key="msg.id"
-              :sender="msg.sender ?? (msg.direction === 'out' || msg.direction === 'outgoing' ? 'You' : activeConversation.name)"
+              :sender="
+                msg.sender ??
+                (msg.direction === 'out' || msg.direction === 'outgoing'
+                  ? 'You'
+                  : activeConversation.name)
+              "
               :text="msg.text ?? msg.content"
               :created-at="msg.createdAt ?? msg.timestamp"
               :direction="msg.direction"
