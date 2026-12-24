@@ -40,19 +40,59 @@ test.describe('Playground E2E', () => {
     await page.getByRole('button', { name: 'Create User' }).click()
 
     await expect(page).toHaveURL(/\/users$/)
-    await expect(page.getByText('Playwright Tester')).toBeVisible()
-    await page.getByRole('button', { name: 'Delete Playwright Tester' }).click()
+    const createdUser = page.getByRole('row').filter({ hasText: 'Playwright Tester' })
+    await expect(createdUser).toBeVisible()
+    await createdUser.getByRole('button', { name: 'Actions for Playwright Tester' }).click()
+    await page.getByRole('menuitem', { name: 'Delete' }).click()
     const dialog = page.getByRole('alertdialog', { name: 'Delete user(s)' })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
     await expect(dialog).toBeHidden()
-    await expect(page.getByText('Playwright Tester')).toHaveCount(0)
+    await expect(createdUser).toHaveCount(0)
+  })
+
+  test('sorts from the toolbar and restores the original order', async ({ page }) => {
+    await page.goto('/users')
+    const rows = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('button', { name: /^Actions for / }) })
+    await expect(rows.first()).toBeVisible()
+    const original = await rows.allTextContents()
+    const header = page.getByRole('columnheader', { name: 'User', exact: true })
+    await page.getByRole('button', { name: 'Sort rows' }).click()
+    const user = page.getByRole('radio', { name: 'User', exact: true })
+    await user.click()
+    await expect(header).toHaveAttribute('aria-sort', 'ascending')
+    const first = await rows.first().textContent()
+    await page.getByRole('button', { name: 'Descending' }).click()
+    await expect(header).toHaveAttribute('aria-sort', 'descending')
+    await expect(rows.first()).not.toHaveText(first!)
+    await page.getByRole('button', { name: 'Clear sort' }).click()
+    await expect(user).not.toBeChecked()
+    await expect(header).toHaveAttribute('aria-sort', 'none')
+    await expect(rows).toHaveText(original)
+  })
+
+  test('opens the command palette with slash and leaves typed slashes alone', async ({ page }) => {
+    await page.goto('/orders')
+    await page.getByRole('button', { name: 'Toggle search' }).click()
+    const search = page.getByLabel('Search table')
+    await search.press('/')
+    await expect(search).toHaveValue('/')
+    await search.press('Escape')
+    await page.keyboard.press('/')
+    const commands = page.getByRole('combobox', { name: 'Search commands' })
+    await expect(commands).toBeFocused()
+    await commands.press('/')
+    await expect(commands).toHaveValue('/')
+    await commands.press('Escape')
+    await expect(commands).toBeHidden()
   })
 
   test('supports server-mode orders table and order details page', async ({ page }) => {
     await page.goto('/orders')
     await expect(page.getByRole('heading', { name: 'Orders' })).toBeVisible()
-    await expect(page.getByLabel('Rows per page')).toHaveText('8 / page')
+    await expect(page.getByLabel('Rows per page')).toHaveText('10 / page')
     await page.getByRole('button', { name: 'Toggle search' }).click()
     await expect(page.getByLabel('Search table')).toBeFocused()
     await page.keyboard.press('Escape')
@@ -60,22 +100,23 @@ test.describe('Playground E2E', () => {
 
     const row = page
       .getByRole('row')
-      .filter({ has: page.getByRole('button', { name: 'Inspect' }) })
+      .filter({ has: page.getByRole('button', { name: /^Actions for / }) })
       .first()
     const orderNumber = (await row.getByRole('cell').first().innerText()).trim()
     expect(orderNumber).toBeTruthy()
-    await row.getByRole('button', { name: 'Inspect' }).click()
+    await row.getByRole('button', { name: 'Actions for ' + orderNumber }).click()
+    await page.getByRole('menuitem', { name: 'Inspect' }).click()
     await expect(page).toHaveURL(/\/orders\/[^/]+$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Order ' + orderNumber)
   })
 
-  test('opens and dismisses the offcanvas sheet', async ({ page }) => {
+  test('opens and dismisses the offcanvas drawer', async ({ page }) => {
     await page.goto('/ui/offcanvas')
-    await page.getByRole('button', { name: 'Open Offcanvas Sheet' }).click()
-    const sheet = page.getByRole('dialog', { name: 'Offcanvas Panel' })
-    await expect(sheet).toBeVisible()
+    await page.getByRole('button', { name: /Open right/i }).click()
+    const drawer = page.getByRole('dialog', { name: 'Offcanvas Panel' })
+    await expect(drawer).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(sheet).toBeHidden()
+    await expect(drawer).toBeHidden()
   })
 
   test('passes automated axe-core scan on dashboard', async ({ page }) => {
@@ -140,6 +181,7 @@ test.describe('Playground E2E', () => {
 
   for (const path of [
     '/components',
+    '/extended-ui/ratings',
     '/orders',
     '/ui/buttons',
     '/ui/badges',
@@ -160,11 +202,11 @@ test.describe('Playground E2E', () => {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
       if (path === '/orders' || path === '/users')
-        await expect(page.getByLabel('Rows per page')).toContainText('8 / page')
+        await expect(page.getByLabel('Rows per page')).toContainText('10 / page')
       if (path === '/ui/buttons')
         await expect(page.getByRole('button', { name: 'Loading', exact: true })).toBeDisabled()
-      if (path === '/components')
-        await expect(page.getByRole('radio', { name: /^\d of 5$/ })).toHaveCount(5)
+      if (path === '/extended-ui/ratings')
+        await expect(page.getByRole('radio', { name: /^\d of 5$/ })).toHaveCount(10)
       const report = await new AxeBuilder({ page }).analyze()
       expect(
         report.violations.map(({ id, nodes }) => ({

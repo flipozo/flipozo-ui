@@ -285,23 +285,6 @@ function toggleSelectRow(row: TData, checked: boolean | 'indeterminate') {
   selectedIds.value = next
 }
 
-function toggleSort(col: DataTableColumn<TData>) {
-  if (!col.sortable) return
-  if (sortBy.value !== col.id) {
-    sortBy.value = col.id
-    sortDir.value = 'asc'
-  } else if (sortDir.value === 'asc') {
-    sortDir.value = 'desc'
-  } else {
-    sortBy.value = undefined
-    sortDir.value = undefined
-  }
-  internalPage.value = 1
-  clearSelectionOnServerQuery()
-  emit('update:page', 1)
-  emitQuery()
-}
-
 function onSearchChange(value: string) {
   search.value = value
   internalPage.value = 1
@@ -359,11 +342,13 @@ function onPageSizeChange(nextSize: number) {
 }
 
 function sortColumnById(columnId: string) {
-  const col = props.columns.find((c) => c.id === columnId)
-  if (col) toggleSort(col)
+  if (sortBy.value !== columnId) setSort(columnId, 'asc')
+  else if (sortDir.value === 'asc') setSort(columnId, 'desc')
+  else setSort()
 }
 
-function setSort(columnId: string, dir: 'asc' | 'desc') {
+function setSort(columnId?: string, dir?: SortDirection) {
+  if (columnId && !props.columns.some((col) => col.id === columnId && col.sortable)) return
   sortBy.value = columnId
   sortDir.value = dir
   internalPage.value = 1
@@ -406,6 +391,7 @@ function clearSelection() {
       @toggle-column="toggleColumn"
       @sort-column="sortColumnById"
       @set-sort="setSort"
+      @clear-sort="setSort()"
     >
       <template v-if="$slots['toolbar-actions']" #actions>
         <slot name="toolbar-actions" />

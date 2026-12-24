@@ -352,12 +352,10 @@ const slides = [
             <Button variant="outline" class="capitalize">Open {{ dir }}</Button>
           </DrawerTrigger>
           <DrawerContent>
-            <DrawerHeader>
-              <h2 class="text-base font-semibold text-title">Offcanvas Panel</h2>
-              <p class="text-sm text-muted-foreground">
-                Slide-over panel opened from the {{ dir }}.
-              </p>
-            </DrawerHeader>
+            <DrawerHeader
+              title="Offcanvas Panel"
+              :description="`Slide-over panel opened from the ${dir}.`"
+            />
             <p class="text-sm text-foreground">Place secondary filters, forms, or details here.</p>
             <div class="mt-auto flex justify-end pt-4">
               <Button variant="outline" @click="drawerOpen[dir] = false">Close</Button>

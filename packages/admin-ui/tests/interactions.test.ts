@@ -6,6 +6,7 @@ import {
   Button,
   FileUpload,
   ConfirmDialog,
+  CouponFormView,
   DataTable,
   DataTableToolbar,
   FormField,
@@ -98,6 +99,31 @@ describe('interaction regressions', () => {
     expect(wrapper.text()).not.toContain('Other event')
   })
 
+  it('loads coupon dates at local minute precision and respects an explicit end-date toggle', async () => {
+    const form = mount(CouponFormView, {
+      props: {
+        initialValue: {
+          startDate: '2026-12-01',
+          endDate: '2026-12-31 17:30:00',
+        },
+      },
+    })
+    const dates = () =>
+      form
+        .findAll<HTMLInputElement>('input[type="datetime-local"]')
+        .map((field) => field.element.value)
+    expect(dates()).toEqual(['2026-12-01T00:00', '2026-12-31T17:30'])
+
+    await form.setProps({
+      initialValue: {
+        startDate: new Date(2026, 11, 2, 8, 5).toISOString(),
+        endDate: '2026-12-31T17:30',
+        hasEndDate: false,
+      },
+    })
+    expect(dates()).toEqual(['2026-12-02T08:05'])
+  })
+
   it('issues a single server query for a search followed immediately by sorting', async () => {
     vi.useFakeTimers()
     try {
@@ -116,11 +142,15 @@ describe('interaction regressions', () => {
       await nextTick()
       expect(table.get('tbody td').text()).toBe('1')
       await toolbar.get('[aria-label="Search table"]').setValue('abc')
-      toolbar.vm.$emit('sortColumn', 'id')
+      toolbar.vm.$emit('setSort', 'id', 'asc')
       await nextTick()
       vi.advanceTimersByTime(500)
       expect(table.emitted('query-change')).toEqual([
-        [expect.objectContaining({ search: 'abc', sortBy: 'id' })],
+        [expect.objectContaining({ search: 'abc', sortBy: 'id', sortDir: 'asc' })],
+      ])
+      toolbar.vm.$emit('clearSort')
+      expect(table.emitted('query-change')?.[1]).toEqual([
+        expect.objectContaining({ search: 'abc', sortBy: undefined, sortDir: undefined }),
       ])
     } finally {
       vi.useRealTimers()

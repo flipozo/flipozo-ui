@@ -49,6 +49,7 @@ const emit = defineEmits<{
   toggleColumn: [columnId: string]
   sortColumn: [columnId: string]
   setSort: [columnId: string, dir: 'asc' | 'desc']
+  clearSort: []
 }>()
 
 function onSelectSortColumn(columnId: string) {
@@ -273,9 +274,20 @@ watch(
                 <TooltipContent>Sort</TooltipContent>
               </Tooltip>
               <PopoverContent align="end" class="w-56 p-4">
-                <p class="text-sm font-semibold text-title">Sort By</p>
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-semibold text-title">Sort By</p>
+                  <button
+                    v-if="sortBy"
+                    type="button"
+                    class="cursor-pointer text-xs font-medium text-muted-foreground hover:text-foreground"
+                    @click="emit('clearSort')"
+                  >
+                    Clear sort
+                  </button>
+                </div>
                 <RadioGroup
-                  :model-value="sortBy"
+                  :model-value="sortBy ?? ''"
+                  aria-label="Sort by"
                   class="mt-3 gap-2.5"
                   @update:model-value="onSelectSortColumn"
                 >
@@ -305,6 +317,7 @@ watch(
                           : 'bg-card text-foreground hover:bg-muted',
                       )
                     "
+                    :aria-pressed="(sortDir ?? 'asc') === 'asc'"
                     @click="onSelectSortDir('asc')"
                   >
                     Ascending
@@ -319,6 +332,7 @@ watch(
                           : 'bg-card text-foreground hover:bg-muted',
                       )
                     "
+                    :aria-pressed="sortDir === 'desc'"
                     @click="onSelectSortDir('desc')"
                   >
                     Descending

@@ -439,11 +439,12 @@ const recentActivities: RecentActivityItem[] = [
           <Grid :cols="2" gap="md">
             <Stack gap="sm">
               <div class="flex items-center gap-2">
-                <Input model-value="sk_live_demo_9942a" readonly />
+                <Input aria-label="Demo API key" model-value="sk_live_demo_9942a" readonly />
                 <CopyButton value="sk_live_demo_9942a" label="Copy" />
               </div>
-              <FormField label="Multi-Select Combobox">
+              <FormField v-slot="{ id }" label="Multi-Select Combobox">
                 <Combobox
+                  :id="id"
                   v-model="multiComboVal"
                   multiple
                   placeholder="Select frameworks..."
@@ -455,8 +456,9 @@ const recentActivities: RecentActivityItem[] = [
                 />
               </FormField>
             </Stack>
-            <FormField label="Notes with Character Counter">
+            <FormField v-slot="{ id }" label="Notes with Character Counter">
               <Textarea
+                :id="id"
                 v-model="notesVal"
                 :maxlength="120"
                 show-count
