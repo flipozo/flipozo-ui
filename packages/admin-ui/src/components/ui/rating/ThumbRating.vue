@@ -49,8 +49,9 @@ function select(value: 'up' | 'down') {
         :aria-pressed="modelValue === 'up'"
         :class="
           cn(
-            modelValue === 'up' &&
-              'border-success/50 bg-success-subtle text-success hover:bg-success-subtle hover:text-success',
+            modelValue === 'up'
+              ? 'border-success bg-success text-success-foreground hover:bg-success/90 hover:text-success-foreground'
+              : 'border-success/40 bg-success-subtle/60 text-success hover:bg-success-subtle hover:text-success',
           )
         "
         @click="select('up')"
@@ -66,8 +67,9 @@ function select(value: 'up' | 'down') {
         :aria-pressed="modelValue === 'down'"
         :class="
           cn(
-            modelValue === 'down' &&
-              'border-destructive/50 bg-destructive-subtle text-destructive hover:bg-destructive-subtle hover:text-destructive',
+            modelValue === 'down'
+              ? 'border-destructive bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground'
+              : 'border-destructive/40 bg-destructive-subtle/60 text-destructive hover:bg-destructive-subtle hover:text-destructive',
           )
         "
         @click="select('down')"

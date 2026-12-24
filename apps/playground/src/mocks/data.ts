@@ -79,7 +79,7 @@ export const INITIAL_COUPONS: DemoCouponRecord[] = [
     stackable: false,
     status: 'disabled',
     notes: '',
-    startDate: '',
+    startDate: '2026-05-30T15:02',
     hasEndDate: false,
     endDate: '',
     updatedAt: 'July 15, 2026 2:56 am',

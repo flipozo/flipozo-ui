@@ -6,13 +6,12 @@ import {
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
-  ComboboxItemIndicator,
   ComboboxPortal,
   ComboboxRoot,
   ComboboxTrigger,
   ComboboxViewport,
 } from 'reka-ui'
-import { Check, ChevronsUpDown, X } from '@lucide/vue'
+import { ChevronsUpDown, X } from '@lucide/vue'
 import { cn } from '@/lib/cn'
 
 export interface ComboboxOption {
@@ -153,13 +152,8 @@ function handleBackspace(event: KeyboardEvent) {
             :key="option.value"
             :value="option.value"
             :disabled="option.disabled"
-            class="relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-8 pr-2 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted"
+            class="relative flex cursor-pointer select-none items-center rounded-sm px-3 py-1.5 text-sm outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted data-[highlighted]:text-foreground data-[state=checked]:bg-muted data-[state=checked]:font-medium data-[state=checked]:text-foreground"
           >
-            <ComboboxItemIndicator
-              class="absolute left-2 flex h-3.5 w-3.5 items-center justify-center"
-            >
-              <Check class="h-4 w-4 text-primary" aria-hidden="true" />
-            </ComboboxItemIndicator>
             <span>{{ option.label }}</span>
           </ComboboxItem>
         </ComboboxViewport>

@@ -198,12 +198,6 @@ export const router = createRouter({
       meta: { title: 'User interface' },
     },
     {
-      path: '/extended-ui/timeline/:variant',
-      name: 'extended-ui-timeline',
-      component: () => import('@/pages/AdvancedComponentsShowcase.vue'),
-      meta: { title: 'Timeline' },
-    },
-    {
       path: '/extended-ui/:section',
       name: 'extended-ui',
       component: () => import('@/pages/AdvancedComponentsShowcase.vue'),
@@ -234,13 +228,13 @@ export const router = createRouter({
       meta: { title: 'Billing' },
     },
     {
-      path: '/authentication/:variant/reset-password/:step',
+      path: '/authentication/reset-password/:step',
       name: 'auth-reset',
       component: () => import('@/pages/AuthShowcase.vue'),
       meta: { title: 'Authentication', public: true },
     },
     {
-      path: '/authentication/:variant/:page',
+      path: '/authentication/:page',
       name: 'auth',
       component: () => import('@/pages/AuthShowcase.vue'),
       meta: { title: 'Authentication', public: true },

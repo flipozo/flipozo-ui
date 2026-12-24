@@ -76,13 +76,6 @@ function handleDropdownSelect(child: NavItem, event: Event) {
   emit('navigate', child.href, event as unknown as MouseEvent)
 }
 
-const shortcutLabel = computed(() =>
-  typeof navigator !== 'undefined' &&
-  /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent)
-    ? '⌘K'
-    : 'Ctrl K',
-)
-
 const openDropdownId = ref<string | null>(null)
 const dropdownOpenedByHover = ref(false)
 let dropdownCloseTimer: ReturnType<typeof setTimeout> | null = null
@@ -245,12 +238,14 @@ onBeforeUnmount(() => {
       <button
         v-if="showCommandTrigger"
         type="button"
-        class="hidden h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex cursor-pointer"
+        class="hidden h-8 items-center gap-2 rounded-lg bg-muted/70 px-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex cursor-pointer"
         @click="emit('openCommandPalette')"
       >
-        <Search class="h-3.5 w-3.5" aria-hidden="true" />
-        <kbd class="rounded border border-border bg-muted px-1 py-0.5 text-[10px] font-medium">
-          {{ shortcutLabel }}
+        <Search class="h-4 w-4" aria-hidden="true" />
+        <kbd
+          class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-border/70 text-xs font-medium text-muted-foreground"
+        >
+          /
         </kbd>
         <span class="sr-only">Open command palette</span>
       </button>

@@ -116,7 +116,8 @@ describe('interaction regressions', () => {
       await nextTick()
       expect(table.get('tbody td').text()).toBe('1')
       await toolbar.get('[aria-label="Search table"]').setValue('abc')
-      await table.get('th button').trigger('click')
+      toolbar.vm.$emit('sortColumn', 'id')
+      await nextTick()
       vi.advanceTimersByTime(500)
       expect(table.emitted('query-change')).toEqual([
         [expect.objectContaining({ search: 'abc', sortBy: 'id' })],

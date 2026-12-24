@@ -7,7 +7,6 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 
-const variant = computed(() => String(route.params.variant || 'classic'))
 const page = computed(() =>
   route.params.step ? `reset-${String(route.params.step)}` : String(route.params.page || 'sign-in'),
 )
@@ -19,32 +18,31 @@ const code = ref<string[]>([])
 const submitting = ref(false)
 
 const meta = computed(() => {
-  const prefix = variant.value === 'branded' ? 'Branded · ' : ''
   const map: Record<string, { title: string; description: string }> = {
-    'sign-in': { title: `${prefix}Sign In`, description: 'Enter your credentials to continue.' },
-    'sign-up': { title: `${prefix}Sign Up`, description: 'Create your workspace account.' },
+    'sign-in': { title: 'Sign In', description: 'Enter your credentials to continue.' },
+    'sign-up': { title: 'Sign Up', description: 'Create your workspace account.' },
     '2fa': {
-      title: `${prefix}Two-Factor Verification`,
+      title: 'Two-Factor Verification',
       description: 'Enter the 6-digit code from your authenticator app.',
     },
     'check-email': {
-      title: `${prefix}Check Your Email`,
+      title: 'Check Your Email',
       description: 'We sent a verification link to your inbox.',
     },
     'reset-enter-email': {
-      title: `${prefix}Reset Password`,
+      title: 'Reset Password',
       description: 'Enter your email to receive a reset link.',
     },
     'reset-check-email': {
-      title: `${prefix}Check Your Email`,
+      title: 'Check Your Email',
       description: 'Follow the instructions sent to your email.',
     },
     'reset-change-password': {
-      title: `${prefix}Change Password`,
+      title: 'Change Password',
       description: 'Choose a new password for your account.',
     },
     'reset-password-changed': {
-      title: `${prefix}Password Changed`,
+      title: 'Password Changed',
       description: 'Your password has been updated successfully.',
     },
   }

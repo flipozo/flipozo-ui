@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.8 (2026-12-25)
+
+- **Navigation & Command Palette**:
+  - Restyled the `AppHeader` command palette trigger to a borderless muted pill with a `/` keycap and switched the `CommandPalette` global shortcut from `Ctrl+K` / `⌘K` to `/` (ignoring modifier keys and editable inputs).
+- **UI & Admin Components**:
+  - `ThumbRating`: Styled Yes (`up`) with green/success and No (`down`) with red/destructive colors in both default and selected states.
+  - `ConfirmDialog`: Updated the `AlertCircle` icon badge to use `bg-destructive-subtle text-destructive` for `destructive` confirmations.
+  - `Combobox`: Removed the `<Check>` tick indicator and highlighted selected items with `data-[state=checked]:bg-muted` and medium font weight.
+  - `DataTable`: Removed column-header sort buttons/icons so sorting works exclusively via the toolbar sorting button across all tables.
+- **Feature Views (`MediaLibraryView` & `CouponFormView`)**:
+  - `MediaLibraryView`: Fixed grid-card checkbox wrapper alignment (`inline-flex items-center justify-center rounded-md bg-card/90 p-1 shadow-xs`).
+  - `CouponFormView`: Added `toDateTimeLocal()` normalization for `startDate` and `endDate` so ISO timestamps and datetime strings render properly in `<Input type="datetime-local" />`.
+- **Playground & Dependencies**:
+  - Synced playground header version dynamically from `packages/admin-ui/package.json`.
+  - Fixed double-nested cards in `CardsShowcase` (`analytics`) and `Perfect Scrollbar`, merged `Progress` & `Spinners`, flattened `Authentication` routes, and removed redundant showcase pages (`Tour`, `Timeline Basic/Fullscreen`, `SweetAlert2`, `BlockUI`, `Media Player`, `Tabs & Pills`, `List Groups`, `Dropdowns`, `Navbar`, and `Rating` on `ComponentShowcase`).
+  - Updated workspace dependencies within semver (`@lucide/vue` `1.96.0`, `tailwind-variants` `4.2.0`, `vue` `3.5.48`, `vue-router` `5.7.6`, `vite` `8.4.5`, `vue-tsc` `3.4.4`, `storybook` `11.1.0`, `eslint` `10.17.0`, `prettier` `3.10.3`).
+
 ## 0.1.7 (2026-12-21)
 
 - **Charts (`@flipozo/admin-ui/charts` & Unovis 1.9.0)**:

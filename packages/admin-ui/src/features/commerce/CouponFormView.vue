@@ -48,6 +48,21 @@ const emit = defineEmits<{
   validationError: [message: string]
 }>()
 
+function toDateTimeLocal(value?: string): string {
+  if (!value) return ''
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  // Already in YYYY-MM-DDTHH:mm (or YYYY-MM-DD HH:mm[:ss]) without timezone
+  const localMatch = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2})?$/.exec(trimmed)
+  if (localMatch) return `${localMatch[1]}T${localMatch[2]}`
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return `${trimmed}T00:00`
+
+  const parsed = new Date(trimmed)
+  if (Number.isNaN(parsed.getTime())) return ''
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${parsed.getFullYear()}-${pad(parsed.getMonth() + 1)}-${pad(parsed.getDate())}T${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`
+}
+
 function createState(initial?: Partial<CouponFormData>) {
   return {
     title: initial?.title ?? '',
@@ -70,9 +85,9 @@ function createState(initial?: Partial<CouponFormData>) {
     status: initial?.status ?? ('active' as 'active' | 'disabled' | 'expired'),
     notes: initial?.notes ?? '',
     stackable: initial?.stackable ? 'yes' : 'no',
-    startDate: initial?.startDate ?? '',
-    hasEndDate: initial?.hasEndDate ?? false,
-    endDate: initial?.endDate ?? '',
+    startDate: toDateTimeLocal(initial?.startDate),
+    hasEndDate: initial?.hasEndDate ?? Boolean(initial?.endDate),
+    endDate: toDateTimeLocal(initial?.endDate),
   }
 }
 

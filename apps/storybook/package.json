@@ -10,16 +10,16 @@
   },
   "dependencies": {
     "@flipozo/admin-ui": "workspace:*",
-    "@lucide/vue": "^1.94.0",
-    "vue": "^3.5.47"
+    "@lucide/vue": "^1.96.0",
+    "vue": "^3.5.48"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^11.0.3",
-    "@storybook/vue3-vite": "^11.0.3",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/vue3-vite": "^11.1.0",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.1.2",
-    "storybook": "^11.0.3",
+    "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.2"
+    "vite": "^8.4.5"
   }
 }

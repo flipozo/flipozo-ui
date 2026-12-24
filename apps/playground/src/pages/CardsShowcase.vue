@@ -204,25 +204,16 @@ const channelOrders = [
 
     <!-- Analytics Cards -->
     <div v-else-if="variant === 'analytics'" class="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Monthly Revenue</CardTitle>
-          <CardDescription>Recurring revenue trend for the last 6 months.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <LineChart :data="monthlyRevenue" />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Orders by Channel</CardTitle>
-          <CardDescription>Distribution across checkout surfaces.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <BarChart :data="channelOrders" />
-        </CardContent>
-      </Card>
+      <LineChart
+        title="Monthly Revenue"
+        description="Recurring revenue trend for the last 6 months."
+        :data="monthlyRevenue"
+      />
+      <BarChart
+        title="Orders by Channel"
+        description="Distribution across checkout surfaces."
+        :data="channelOrders"
+      />
     </div>
 
     <!-- Actions Cards -->

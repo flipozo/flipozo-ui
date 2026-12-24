@@ -533,7 +533,10 @@ function clearFilters() {
             aria-hidden="true"
           />
 
-          <div class="absolute top-2.5 left-2.5 rounded bg-card/90 p-0.5 shadow-xs" @click.stop>
+          <div
+            class="absolute top-2.5 left-2.5 inline-flex items-center justify-center rounded-md bg-card/90 p-1 shadow-xs"
+            @click.stop
+          >
             <Checkbox
               :model-value="isSelected(asset.id)"
               :aria-label="`Select ${asset.name}`"

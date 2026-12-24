@@ -41,7 +41,6 @@ import {
   RecentActivities,
   RadioGroup,
   RadioGroupItem,
-  Rating,
   Select,
   SelectContent,
   SelectItem,
@@ -84,7 +83,6 @@ const dateVal = ref('2026-12-08')
 const numVal = ref(5)
 const pinVal = ref<string[]>([])
 const tagsVal = ref(['vue', 'laravel-go'])
-const ratingVal = ref(4)
 const progressVal = ref(68)
 const toggleVal = ref(false)
 const toggleGroupVal = ref('list')
@@ -314,7 +312,7 @@ const recentActivities: RecentActivityItem[] = [
 
     <div class="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>Inputs, Rating, Tags &amp; Colors</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Inputs, Tags &amp; Colors</CardTitle></CardHeader>
         <CardContent class="space-y-4">
           <FormField label="Number Field">
             <template #default="{ id }">
@@ -339,9 +337,6 @@ const recentActivities: RecentActivityItem[] = [
             <PinInput v-model="pinVal" :length="4" />
           </FormField>
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <FormField label="Rating">
-              <Rating v-model="ratingVal" aria-label="Rating" />
-            </FormField>
             <FormField label="Toggle &amp; Group">
               <div class="flex items-center gap-2">
                 <Toggle v-model="toggleVal">Pin</Toggle>

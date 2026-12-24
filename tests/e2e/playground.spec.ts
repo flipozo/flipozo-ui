@@ -153,7 +153,6 @@ test.describe('Playground E2E', () => {
     '/users',
     '/charts',
     '/ui/progress',
-    '/ui/tabs-pills',
     '/products',
     '/ui/modals',
   ]) {

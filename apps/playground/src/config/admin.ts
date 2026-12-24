@@ -23,10 +23,11 @@ import {
   Workflow,
 } from '@lucide/vue'
 import type { AdminUiConfig, AdminUser } from '@flipozo/admin-ui'
+import adminUiPkg from '../../../../packages/admin-ui/package.json'
 
 export const adminConfig: AdminUiConfig = {
   appName: 'Acme Admin',
-  version: 'v0.1.3',
+  version: `v${adminUiPkg.version}`,
   storageKey: 'acme-playground-admin',
   locale: 'en-US',
   headerNavigation: [
@@ -139,19 +140,14 @@ export const adminConfig: AdminUiConfig = {
         { id: 'ui-buttons', label: 'Buttons', href: '/ui/buttons' },
         { id: 'ui-carousel', label: 'Carousel', href: '/ui/carousel' },
         { id: 'ui-collapse', label: 'Collapse', href: '/ui/collapse' },
-        { id: 'ui-dropdowns', label: 'Dropdowns', href: '/ui/dropdowns' },
-        { id: 'ui-list-groups', label: 'List Groups', href: '/ui/list-groups' },
         { id: 'ui-modals', label: 'Modals', href: '/ui/modals' },
-        { id: 'ui-navbar', label: 'Navbar', href: '/ui/navbar' },
         { id: 'ui-offcanvas', label: 'Offcanvas', href: '/ui/offcanvas' },
         {
           id: 'ui-pagination-breadcrumbs',
           label: 'Pagination & Breadcrumbs',
           href: '/ui/pagination-breadcrumbs',
         },
-        { id: 'ui-progress', label: 'Progress', href: '/ui/progress' },
-        { id: 'ui-spinners', label: 'Spinners', href: '/ui/spinners' },
-        { id: 'ui-tabs-pills', label: 'Tabs & Pills', href: '/ui/tabs-pills' },
+        { id: 'ui-progress', label: 'Progress & Spinners', href: '/ui/progress' },
         { id: 'ui-toasts', label: 'Toasts', href: '/ui/toasts' },
         { id: 'ui-tooltips-popovers', label: 'Tooltips & Popovers', href: '/ui/tooltips-popovers' },
         { id: 'ui-typography', label: 'Typography', href: '/ui/typography' },
@@ -160,30 +156,14 @@ export const adminConfig: AdminUiConfig = {
           label: 'Extended UI',
           children: [
             { id: 'ext-avatar', label: 'Avatar', href: '/extended-ui/avatar' },
-            { id: 'ext-block-ui', label: 'BlockUI', href: '/extended-ui/block-ui' },
             { id: 'ext-drag-drop', label: 'Drag & Drop', href: '/extended-ui/drag-and-drop' },
-            { id: 'ext-media-player', label: 'Media Player', href: '/extended-ui/media-player' },
             {
               id: 'ext-perfect-scrollbar',
               label: 'Perfect Scrollbar',
               href: '/extended-ui/perfect-scrollbar',
             },
             { id: 'ext-ratings', label: 'Ratings', href: '/extended-ui/ratings' },
-            { id: 'ext-sweetalert2', label: 'SweetAlert2', href: '/extended-ui/sweetalert2' },
             { id: 'ext-text-divider', label: 'Text Divider', href: '/extended-ui/text-divider' },
-            {
-              id: 'ext-timeline',
-              label: 'Timeline',
-              children: [
-                { id: 'ext-timeline-basic', label: 'Basic', href: '/extended-ui/timeline/basic' },
-                {
-                  id: 'ext-timeline-fullscreen',
-                  label: 'Fullscreen',
-                  href: '/extended-ui/timeline/fullscreen',
-                },
-              ],
-            },
-            { id: 'ext-tour', label: 'Tour', href: '/extended-ui/tour' },
             { id: 'ext-treeview', label: 'Treeview', href: '/extended-ui/treeview' },
             { id: 'ext-miscellaneous', label: 'Miscellaneous', href: '/extended-ui/miscellaneous' },
           ],
@@ -274,98 +254,44 @@ export const adminConfig: AdminUiConfig = {
       section: 'System',
       children: [
         {
-          id: 'auth-classic',
-          label: 'Classic',
-          children: [
-            {
-              id: 'auth-classic-signin',
-              label: 'Sign In',
-              href: '/authentication/classic/sign-in',
-            },
-            {
-              id: 'auth-classic-signup',
-              label: 'Sign Up',
-              href: '/authentication/classic/sign-up',
-            },
-            { id: 'auth-classic-2fa', label: '2FA', href: '/authentication/classic/2fa' },
-            {
-              id: 'auth-classic-check-email',
-              label: 'Check Email',
-              href: '/authentication/classic/check-email',
-            },
-            {
-              id: 'auth-classic-reset-password',
-              label: 'Reset Password',
-              children: [
-                {
-                  id: 'auth-classic-reset-enter-email',
-                  label: 'Enter Email',
-                  href: '/authentication/classic/reset-password/enter-email',
-                },
-                {
-                  id: 'auth-classic-reset-check-email',
-                  label: 'Check Email',
-                  href: '/authentication/classic/reset-password/check-email',
-                },
-                {
-                  id: 'auth-classic-reset-change-password',
-                  label: 'Change Password',
-                  href: '/authentication/classic/reset-password/change-password',
-                },
-                {
-                  id: 'auth-classic-reset-password-changed',
-                  label: 'Password is Changed',
-                  href: '/authentication/classic/reset-password/password-changed',
-                },
-              ],
-            },
-          ],
+          id: 'auth-signin',
+          label: 'Sign In',
+          href: '/authentication/sign-in',
         },
         {
-          id: 'auth-branded',
-          label: 'Branded',
+          id: 'auth-signup',
+          label: 'Sign Up',
+          href: '/authentication/sign-up',
+        },
+        { id: 'auth-2fa', label: '2FA', href: '/authentication/2fa' },
+        {
+          id: 'auth-check-email',
+          label: 'Check Email',
+          href: '/authentication/check-email',
+        },
+        {
+          id: 'auth-reset-password',
+          label: 'Reset Password',
           children: [
             {
-              id: 'auth-branded-signin',
-              label: 'Sign In',
-              href: '/authentication/branded/sign-in',
+              id: 'auth-reset-enter-email',
+              label: 'Enter Email',
+              href: '/authentication/reset-password/enter-email',
             },
             {
-              id: 'auth-branded-signup',
-              label: 'Sign Up',
-              href: '/authentication/branded/sign-up',
-            },
-            { id: 'auth-branded-2fa', label: '2FA', href: '/authentication/branded/2fa' },
-            {
-              id: 'auth-branded-check-email',
+              id: 'auth-reset-check-email',
               label: 'Check Email',
-              href: '/authentication/branded/check-email',
+              href: '/authentication/reset-password/check-email',
             },
             {
-              id: 'auth-branded-reset-password',
-              label: 'Reset Password',
-              children: [
-                {
-                  id: 'auth-branded-reset-enter-email',
-                  label: 'Enter Email',
-                  href: '/authentication/branded/reset-password/enter-email',
-                },
-                {
-                  id: 'auth-branded-reset-check-email',
-                  label: 'Check Email',
-                  href: '/authentication/branded/reset-password/check-email',
-                },
-                {
-                  id: 'auth-branded-reset-change-password',
-                  label: 'Change Password',
-                  href: '/authentication/branded/reset-password/change-password',
-                },
-                {
-                  id: 'auth-branded-reset-password-changed',
-                  label: 'Password is Changed',
-                  href: '/authentication/branded/reset-password/password-changed',
-                },
-              ],
+              id: 'auth-reset-change-password',
+              label: 'Change Password',
+              href: '/authentication/reset-password/change-password',
+            },
+            {
+              id: 'auth-reset-password-changed',
+              label: 'Password is Changed',
+              href: '/authentication/reset-password/password-changed',
             },
           ],
         },

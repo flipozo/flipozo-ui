@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="TData">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue'
 import type {
   BulkActionItem,
   DataTableColumn,
@@ -475,35 +474,7 @@ function clearSelection() {
                   )
                 "
               >
-                <button
-                  v-if="col.sortable"
-                  type="button"
-                  :class="
-                    cn(
-                      'inline-flex cursor-pointer items-center gap-1.5 rounded hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      col.align === 'right' && 'ml-auto',
-                    )
-                  "
-                  @click="toggleSort(col)"
-                >
-                  <span>{{ col.header }}</span>
-                  <ArrowUp
-                    v-if="sortBy === col.id && sortDir === 'asc'"
-                    class="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                  <ArrowDown
-                    v-else-if="sortBy === col.id && sortDir === 'desc'"
-                    class="h-3.5 w-3.5"
-                    aria-hidden="true"
-                  />
-                  <ArrowUpDown
-                    v-else
-                    class="h-3.5 w-3.5 text-muted-foreground/60"
-                    aria-hidden="true"
-                  />
-                </button>
-                <span v-else>{{ col.header }}</span>
+                <span>{{ col.header }}</span>
               </th>
               <th v-if="$slots.actions" scope="col" class="px-4 py-2.5 text-right">Actions</th>
             </tr>

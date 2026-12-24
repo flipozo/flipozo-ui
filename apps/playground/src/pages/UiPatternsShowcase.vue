@@ -33,10 +33,6 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerTrigger,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
   PageHeader,
   Pagination,
   Popover,
@@ -44,10 +40,6 @@ import {
   PopoverTrigger,
   Progress,
   Skeleton,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -66,15 +58,10 @@ const titleMap: Record<string, string> = {
   buttons: 'Buttons',
   carousel: 'Carousel',
   collapse: 'Collapse',
-  dropdowns: 'Dropdowns',
-  'list-groups': 'List Groups',
   modals: 'Modals',
-  navbar: 'Navbar',
   offcanvas: 'Offcanvas',
   'pagination-breadcrumbs': 'Pagination & Breadcrumbs',
-  progress: 'Progress',
-  spinners: 'Spinners',
-  'tabs-pills': 'Tabs & Pills',
+  progress: 'Progress & Spinners',
   toasts: 'Toasts',
   'tooltips-popovers': 'Tooltips & Popovers',
   typography: 'Typography',
@@ -318,44 +305,6 @@ const slides = [
       </CardContent>
     </Card>
 
-    <!-- Dropdowns -->
-    <Card v-else-if="section === 'dropdowns'">
-      <CardContent class="pt-6">
-        <DropdownMenu>
-          <DropdownMenuTrigger as-child>
-            <Button variant="outline">Open Menu</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuItem @select="toast.info('Edit selected')">Edit</DropdownMenuItem>
-            <DropdownMenuItem @select="toast.info('Duplicate selected')"
-              >Duplicate</DropdownMenuItem
-            >
-            <DropdownMenuItem @select="toast.info('Archive selected')">Archive</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </CardContent>
-    </Card>
-
-    <!-- List Groups -->
-    <Card v-else-if="section === 'list-groups'" class="max-w-lg">
-      <CardContent class="pt-6">
-        <ul class="divide-y divide-border rounded-lg border border-border">
-          <li class="flex items-center justify-between px-4 py-3 text-sm">
-            <span class="font-medium text-foreground">API Webhooks</span>
-            <Badge variant="success">Active</Badge>
-          </li>
-          <li class="flex items-center justify-between px-4 py-3 text-sm">
-            <span class="font-medium text-foreground">Audit Exports</span>
-            <Badge variant="info">Scheduled</Badge>
-          </li>
-          <li class="flex items-center justify-between px-4 py-3 text-sm">
-            <span class="font-medium text-foreground">Legacy Sync</span>
-            <Badge variant="outline">Paused</Badge>
-          </li>
-        </ul>
-      </CardContent>
-    </Card>
-
     <!-- Modals -->
     <Card v-else-if="section === 'modals'">
       <CardContent class="flex flex-wrap items-center gap-3 pt-6">
@@ -383,23 +332,6 @@ const slides = [
           confirm-label="Yes, Delete!"
           @confirm="toast.success('Deleted')"
         />
-      </CardContent>
-    </Card>
-
-    <!-- Navbar -->
-    <Card v-else-if="section === 'navbar'">
-      <CardContent class="pt-6">
-        <nav
-          class="flex items-center justify-between rounded-lg border border-border bg-background px-4 py-2.5"
-        >
-          <span class="text-sm font-semibold text-title">Acme Brand</span>
-          <div class="flex items-center gap-4 text-sm">
-            <a href="#" class="font-medium text-foreground">Overview</a>
-            <a href="#" class="text-muted-foreground hover:text-foreground">Reports</a>
-            <a href="#" class="text-muted-foreground hover:text-foreground">Settings</a>
-          </div>
-          <Button size="sm">Action</Button>
-        </nav>
       </CardContent>
     </Card>
 
@@ -449,48 +381,29 @@ const slides = [
       </CardContent>
     </Card>
 
-    <!-- Progress -->
-    <Card v-else-if="section === 'progress'" class="max-w-xl">
-      <CardContent class="space-y-4 pt-6">
-        <Progress :model-value="25" />
-        <Progress :model-value="60" />
-        <Progress :model-value="90" />
-      </CardContent>
-    </Card>
+    <!-- Progress & Spinners -->
+    <div v-else-if="section === 'progress'" class="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader><CardTitle>Progress</CardTitle></CardHeader>
+        <CardContent class="space-y-4">
+          <Progress :model-value="25" />
+          <Progress :model-value="60" />
+          <Progress :model-value="90" />
+        </CardContent>
+      </Card>
 
-    <!-- Spinners -->
-    <Card v-else-if="section === 'spinners'">
-      <CardContent class="flex flex-wrap items-center gap-6 pt-6">
-        <Loader2 class="h-5 w-5 animate-spin text-foreground" aria-label="Loading" />
-        <Loader2 class="h-7 w-7 animate-spin text-primary" aria-label="Loading" />
-        <div class="w-48 space-y-2">
-          <Skeleton class="h-4 w-3/4" />
-          <Skeleton class="h-4 w-1/2" />
-        </div>
-      </CardContent>
-    </Card>
-
-    <!-- Tabs & Pills -->
-    <Card v-else-if="section === 'tabs-pills'" class="max-w-xl">
-      <CardContent class="pt-6">
-        <Tabs default-value="overview">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="activity">Activity</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
-          <TabsContent value="overview" class="pt-3 text-sm text-foreground"
-            >Overview tab content.</TabsContent
-          >
-          <TabsContent value="activity" class="pt-3 text-sm text-foreground"
-            >Activity tab content.</TabsContent
-          >
-          <TabsContent value="settings" class="pt-3 text-sm text-foreground"
-            >Settings tab content.</TabsContent
-          >
-        </Tabs>
-      </CardContent>
-    </Card>
+      <Card>
+        <CardHeader><CardTitle>Spinners &amp; Skeleton</CardTitle></CardHeader>
+        <CardContent class="flex flex-wrap items-center gap-6">
+          <Loader2 class="h-5 w-5 animate-spin text-foreground" aria-label="Loading" />
+          <Loader2 class="h-7 w-7 animate-spin text-primary" aria-label="Loading" />
+          <div class="w-48 space-y-2">
+            <Skeleton class="h-4 w-3/4" />
+            <Skeleton class="h-4 w-1/2" />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
     <!-- Toasts -->
     <Card v-else-if="section === 'toasts'">
