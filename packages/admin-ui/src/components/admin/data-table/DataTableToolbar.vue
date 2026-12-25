@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpDown, Columns3, Search, X } from '@lucide/vue'
 import type { DataTableFilter } from '@/types/table'
 import { Button } from '@/components/ui/button'
@@ -93,46 +93,86 @@ const hasActiveFilters = computed(
     Object.values(props.filterValues || {}).some((v) => Boolean(v)),
 )
 
+const ACTIVE_PILL_CLASS =
+  'bg-card shadow-[0_1px_3px_0_rgb(0_0_0/0.08),0_1px_2px_-1px_rgb(0_0_0/0.06)]'
+
 const filterTabsRef = ref<HTMLElement | null>(null)
+const indicatorReady = ref(false)
 const pillStyle = ref<{
-  left: string
-  top: string
+  transform: string
   width: string
   height: string
   opacity: string
 }>({
-  left: '0px',
-  top: '0px',
+  transform: 'translate3d(0px, 0px, 0)',
   width: '0px',
   height: '0px',
   opacity: '0',
 })
 
-function updatePill() {
+let rafId: number | null = null
+let resizeObserver: ResizeObserver | null = null
+
+function cancelPendingReadyFrame() {
+  if (rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+}
+
+function updateIndicator() {
   const container = filterTabsRef.value
-  if (!container) return
-  const active = container.querySelector<HTMLElement>('[aria-pressed="true"]')
+  const active =
+    primaryFilter.value && container
+      ? container.querySelector<HTMLElement>('[aria-pressed="true"]')
+      : null
+
   if (!active) {
+    cancelPendingReadyFrame()
+    indicatorReady.value = false
     pillStyle.value = { ...pillStyle.value, opacity: '0' }
     return
   }
+
   pillStyle.value = {
-    left: `${active.offsetLeft}px`,
-    top: `${active.offsetTop}px`,
+    transform: `translate3d(${active.offsetLeft}px, ${active.offsetTop}px, 0)`,
     width: `${active.offsetWidth}px`,
     height: `${active.offsetHeight}px`,
     opacity: '1',
   }
+
+  if (!indicatorReady.value && rafId === null) {
+    if (typeof requestAnimationFrame !== 'undefined') {
+      rafId = requestAnimationFrame(() => {
+        rafId = null
+        indicatorReady.value = true
+      })
+    } else {
+      indicatorReady.value = true
+    }
+  }
 }
 
 onMounted(() => {
-  void nextTick(updatePill)
+  updateIndicator()
+  if (typeof ResizeObserver !== 'undefined' && filterTabsRef.value) {
+    resizeObserver = new ResizeObserver(() => {
+      updateIndicator()
+    })
+    resizeObserver.observe(filterTabsRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  cancelPendingReadyFrame()
+  resizeObserver?.disconnect()
+  resizeObserver = null
 })
 
 watch(
   () => [primaryFilter.value, props.filterValues],
   () => {
-    void nextTick(updatePill)
+    void nextTick(updateIndicator)
   },
   { deep: true, flush: 'post' },
 )
@@ -152,8 +192,16 @@ watch(
       >
         <template v-if="primaryFilter">
           <span
+            v-show="indicatorReady"
             aria-hidden="true"
-            class="pointer-events-none absolute rounded-md bg-card shadow-[0_1px_3px_0_rgb(0_0_0/0.08),0_1px_2px_-1px_rgb(0_0_0/0.06)] transition-all duration-200 ease-out"
+            :class="
+              cn(
+                'pointer-events-none absolute left-0 top-0 rounded-md',
+                ACTIVE_PILL_CLASS,
+                indicatorReady &&
+                  'transition-[transform,width,height,opacity] duration-200 ease-out motion-reduce:transition-none',
+              )
+            "
             :style="pillStyle"
           />
           <button
@@ -162,7 +210,7 @@ watch(
               cn(
                 'relative z-10 h-6 rounded-md px-2.5 text-xs font-medium leading-none transition-colors cursor-pointer',
                 !(filterValues[primaryFilter.key] || '')
-                  ? 'text-foreground'
+                  ? cn('text-foreground', !indicatorReady && ACTIVE_PILL_CLASS)
                   : 'text-muted-foreground hover:text-foreground',
               )
             "
@@ -179,7 +227,7 @@ watch(
               cn(
                 'relative z-10 h-6 rounded-md px-2.5 text-xs font-medium leading-none transition-colors cursor-pointer',
                 filterValues[primaryFilter.key] === opt.value
-                  ? 'text-foreground'
+                  ? cn('text-foreground', !indicatorReady && ACTIVE_PILL_CLASS)
                   : 'text-muted-foreground hover:text-foreground',
               )
             "
