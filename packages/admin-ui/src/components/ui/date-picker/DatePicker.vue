@@ -88,7 +88,7 @@ function onUpdate(val: DateValue | undefined) {
         aria-label="Open calendar"
         class="ml-2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
       >
-        <Calendar class="h-4 w-4" aria-hidden="true" />
+        <Calendar class="size-4" aria-hidden="true" />
       </DatePickerTrigger>
     </DatePickerField>
 
@@ -100,16 +100,16 @@ function onUpdate(val: DateValue | undefined) {
         <DatePickerHeader class="mb-2 flex items-center justify-between">
           <DatePickerPrev
             aria-label="Previous month"
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
+            class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
           >
-            <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+            <ChevronLeft class="size-4" aria-hidden="true" />
           </DatePickerPrev>
           <DatePickerHeading class="text-sm font-medium" />
           <DatePickerNext
             aria-label="Next month"
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
+            class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
           >
-            <ChevronRight class="h-4 w-4" aria-hidden="true" />
+            <ChevronRight class="size-4" aria-hidden="true" />
           </DatePickerNext>
         </DatePickerHeader>
 
@@ -144,7 +144,7 @@ function onUpdate(val: DateValue | undefined) {
                 <DatePickerCellTrigger
                   :value="weekDate"
                   :month="month.value"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[today]:border data-[today]:border-primary data-[outside-view]:text-muted-foreground/40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 cursor-pointer"
+                  class="inline-flex size-8 items-center justify-center rounded-md text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[today]:border data-[today]:border-primary data-[outside-view]:text-muted-foreground/40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 cursor-pointer"
                 />
               </DatePickerCell>
             </DatePickerGridRow>

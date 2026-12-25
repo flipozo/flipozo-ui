@@ -411,7 +411,7 @@ function clearFilters() {
           <div class="flex flex-wrap items-center gap-2.5">
             <div class="relative w-56">
               <Search
-                class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -440,7 +440,7 @@ function clearFilters() {
                 type="button"
                 aria-label="Grid view"
                 :aria-pressed="viewMode === 'grid'"
-                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
                 :class="
                   viewMode === 'grid'
                     ? 'bg-muted text-foreground'
@@ -448,13 +448,13 @@ function clearFilters() {
                 "
                 @click="viewMode = 'grid'"
               >
-                <LayoutGrid class="h-4 w-4" aria-hidden="true" />
+                <LayoutGrid class="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 aria-label="List view"
                 :aria-pressed="viewMode === 'list'"
-                class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
                 :class="
                   viewMode === 'list'
                     ? 'bg-muted text-foreground'
@@ -462,7 +462,7 @@ function clearFilters() {
                 "
                 @click="viewMode = 'list'"
               >
-                <List class="h-4 w-4" aria-hidden="true" />
+                <List class="size-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -523,13 +523,13 @@ function clearFilters() {
             v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
             :src="asset.url"
             :alt="asset.alt || asset.name"
-            class="h-full w-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
+            class="size-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
             @error="markImageFailed(asset.id)"
           />
           <component
             :is="kindIcon(asset.kind)"
             v-else
-            class="h-10 w-10 text-muted-foreground transition-transform duration-200 group-hover:scale-105"
+            class="size-10 text-muted-foreground transition-transform duration-200 group-hover:scale-105"
             aria-hidden="true"
           />
 
@@ -582,7 +582,7 @@ function clearFilters() {
               @update:model-value="(val) => toggleSelect(asset.id, Boolean(val))"
             />
             <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg"
+              class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg"
               :class="
                 asset.kind === 'image' && asset.url && !failedIds.has(asset.id)
                   ? 'border border-border bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:12px_12px] [background-position:0_0,0_6px,6px_-6px,-6px_0]'
@@ -593,13 +593,13 @@ function clearFilters() {
                 v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
                 :src="asset.url"
                 :alt="asset.alt || asset.name"
-                class="h-full w-full object-contain p-1"
+                class="size-full object-contain p-1"
                 @error="markImageFailed(asset.id)"
               />
               <component
                 :is="kindIcon(asset.kind)"
                 v-else
-                class="h-4 w-4 text-muted-foreground"
+                class="size-4 text-muted-foreground"
                 aria-hidden="true"
               />
             </div>
@@ -617,7 +617,7 @@ function clearFilters() {
 
           <div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             <Badge variant="outline" class="gap-1">
-              <Folder class="h-3 w-3" aria-hidden="true" />
+              <Folder class="size-3" aria-hidden="true" />
               {{ asset.folder }}
             </Badge>
             <span class="w-20 text-right tabular-nums">{{ formatFileSize(asset.size) }}</span>
@@ -629,7 +629,7 @@ function clearFilters() {
                 aria-label="Copy asset URL"
                 @click="copyAssetUrl(asset.url)"
               >
-                <Copy class="h-4 w-4" aria-hidden="true" />
+                <Copy class="size-4" aria-hidden="true" />
               </Button>
               <Button
                 variant="ghost"
@@ -637,7 +637,7 @@ function clearFilters() {
                 aria-label="Delete asset"
                 @click="requestDelete([asset.id])"
               >
-                <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
+                <Trash2 class="size-4 text-destructive" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -667,13 +667,13 @@ function clearFilters() {
               "
               :src="activeAsset.url"
               :alt="activeAsset.alt || activeAsset.name"
-              class="h-full w-full object-contain p-2"
+              class="size-full object-contain p-2"
               @error="markImageFailed(activeAsset.id)"
             />
             <component
               :is="kindIcon(activeAsset.kind)"
               v-else
-              class="h-12 w-12 text-muted-foreground"
+              class="size-12 text-muted-foreground"
               aria-hidden="true"
             />
           </div>
@@ -692,7 +692,7 @@ function clearFilters() {
               variant="outline"
               size="sm"
             >
-              <Download class="h-4 w-4" aria-hidden="true" />
+              <Download class="size-4" aria-hidden="true" />
               Download
             </Button>
             <slot name="asset-actions" :asset="activeAsset" />

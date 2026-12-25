@@ -152,7 +152,7 @@ function handleSend(payload: { text: string; files: File[] }) {
               class="lg:hidden"
               @click="mobileShowingThread = false"
             >
-              <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft class="size-4" aria-hidden="true" />
             </Button>
 
             <Avatar
@@ -175,7 +175,7 @@ function handleSend(payload: { text: string; files: File[] }) {
                   variant="outline"
                   class="gap-1 text-[10px]"
                 >
-                  <Bot class="h-2.5 w-2.5" aria-hidden="true" />
+                  <Bot class="size-2.5" aria-hidden="true" />
                   Automated
                 </Badge>
               </div>
@@ -252,7 +252,7 @@ function handleSend(payload: { text: string; files: File[] }) {
             description="Choose a conversation from the list to view messages and reply."
           >
             <template #icon>
-              <MessageSquare class="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+              <MessageSquare class="size-6 text-muted-foreground" aria-hidden="true" />
             </template>
           </EmptyState>
         </slot>

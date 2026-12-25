@@ -141,7 +141,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
         :class="{ 'justify-center': sidebar.collapsed.value }"
         @click="sidebar.toggleCollapsed"
       >
-        <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+        <PanelLeft class="size-5 shrink-0" aria-hidden="true" />
         <span v-if="!sidebar.collapsed.value" class="truncate"> Navigation </span>
       </button>
     </div>
@@ -191,12 +191,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     "
                     @click="expandGroup(item)"
                   >
-                    <component
-                      :is="item.icon"
-                      v-if="item.icon"
-                      class="h-4 w-4"
-                      aria-hidden="true"
-                    />
+                    <component :is="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
                     <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
                   </button>
                 </TooltipTrigger>
@@ -220,14 +215,14 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   <component
                     :is="item.icon"
                     v-if="item.icon"
-                    class="h-4 w-4 shrink-0"
+                    class="size-4 shrink-0"
                     aria-hidden="true"
                   />
                   <span class="flex-1 truncate text-left">{{ item.label }}</span>
                   <ChevronRight
                     :class="
                       cn(
-                        'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                        'size-3.5 shrink-0 transition-transform duration-200',
                         isGroupOpen(item) && 'rotate-90',
                       )
                     "
@@ -298,7 +293,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                       <component
                         :is="item.icon"
                         v-if="item.icon"
-                        class="h-4 w-4"
+                        class="size-4"
                         aria-hidden="true"
                       />
                       <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
@@ -337,7 +332,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                       <component
                         :is="item.icon"
                         v-if="item.icon"
-                        class="h-4 w-4 shrink-0"
+                        class="size-4 shrink-0"
                         aria-hidden="true"
                       />
                       <span class="truncate">{{ item.label }}</span>
@@ -407,14 +402,14 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                   <component
                     :is="item.icon"
                     v-if="item.icon"
-                    class="h-4 w-4 shrink-0"
+                    class="size-4 shrink-0"
                     aria-hidden="true"
                   />
                   <span class="flex-1 truncate text-left">{{ item.label }}</span>
                   <ChevronRight
                     :class="
                       cn(
-                        'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                        'size-3.5 shrink-0 transition-transform duration-200',
                         isGroupOpen(item) && 'rotate-90',
                       )
                     "
@@ -481,7 +476,7 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
                     <component
                       :is="item.icon"
                       v-if="item.icon"
-                      class="h-4 w-4 shrink-0"
+                      class="size-4 shrink-0"
                       aria-hidden="true"
                     />
                     <span class="truncate">{{ item.label }}</span>

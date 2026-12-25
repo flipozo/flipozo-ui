@@ -27,9 +27,9 @@ const props = withDefaults(
     "
   >
     <div
-      class="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      class="mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
     >
-      <component :is="icon || Inbox" class="h-5 w-5" aria-hidden="true" />
+      <component :is="icon || Inbox" class="size-5" aria-hidden="true" />
     </div>
     <h3 class="text-sm font-semibold text-foreground">{{ title }}</h3>
     <p v-if="description" class="mt-1 max-w-sm text-sm text-muted-foreground">

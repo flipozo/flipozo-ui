@@ -31,7 +31,7 @@ const emit = defineEmits<{
           {{ user.name }}
         </span>
         <ChevronDown
-          class="hidden h-4 w-4 shrink-0 text-muted-foreground sm:inline-block"
+          class="hidden size-4 shrink-0 text-muted-foreground sm:inline-block"
           aria-hidden="true"
         />
         <span class="sr-only">Open user menu</span>
@@ -50,12 +50,12 @@ const emit = defineEmits<{
     <DropdownMenuSeparator />
     <slot name="items" />
     <DropdownMenuItem @select="emit('profile')">
-      <User class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      <User class="size-4 text-muted-foreground" aria-hidden="true" />
       <span>Profile &amp; Settings</span>
     </DropdownMenuItem>
     <DropdownMenuSeparator />
     <DropdownMenuItem destructive @select="emit('logout')">
-      <LogOut class="h-4 w-4" aria-hidden="true" />
+      <LogOut class="size-4" aria-hidden="true" />
       <span>Sign out</span>
     </DropdownMenuItem>
   </ActionMenu>

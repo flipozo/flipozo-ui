@@ -41,7 +41,7 @@ const emit = defineEmits<{
         :aria-label="`Remove ${item.label}`"
         class="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
       >
-        <X class="h-3 w-3" aria-hidden="true" />
+        <X class="size-3" aria-hidden="true" />
       </TagGroupItemDelete>
     </TagGroupItem>
   </TagGroupRoot>

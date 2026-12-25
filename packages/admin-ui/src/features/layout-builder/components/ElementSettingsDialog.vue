@@ -80,7 +80,7 @@ function onLogoFileUpload(event: Event) {
                 <label
                   class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
                 >
-                  <Upload class="h-3.5 w-3.5" aria-hidden="true" />
+                  <Upload class="size-3.5" aria-hidden="true" />
                   Upload
                   <input type="file" accept="image/*" class="hidden" @change="onLogoFileUpload" />
                 </label>
@@ -246,7 +246,7 @@ function onLogoFileUpload(event: Event) {
 
       <DialogFooter class="pt-2">
         <Button @click="emit('update:open', false)">
-          <Save class="h-4 w-4" aria-hidden="true" />
+          <Save class="size-4" aria-hidden="true" />
           Save
         </Button>
       </DialogFooter>

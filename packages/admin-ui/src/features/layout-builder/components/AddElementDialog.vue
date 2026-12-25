@@ -41,7 +41,7 @@ const filtered = computed(() => {
       </DialogHeader>
       <div class="relative">
         <Search
-          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input v-model="query" placeholder="Start typing to find elements..." class="pl-9" />
@@ -56,7 +56,7 @@ const filtered = computed(() => {
         >
           <component
             :is="item.icon"
-            class="mt-0.5 h-5 w-5 shrink-0 text-primary"
+            class="mt-0.5 size-5 shrink-0 text-primary"
             aria-hidden="true"
           />
           <div class="min-w-0">

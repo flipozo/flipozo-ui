@@ -67,7 +67,7 @@ function onSlotDrop(rowId: string, colKey: string) {
                 :aria-label="`${row.name} settings`"
                 @click="emit('openRowSettings', row.id)"
               >
-                <Settings class="h-3.5 w-3.5" aria-hidden="true" />
+                <Settings class="size-3.5" aria-hidden="true" />
               </button>
             </TooltipTrigger>
             <TooltipContent>Row settings</TooltipContent>
@@ -75,7 +75,7 @@ function onSlotDrop(rowId: string, colKey: string) {
 
           <span
             v-if="row.background !== '#ffffff'"
-            class="h-2.5 w-2.5 rounded-full border border-border/50"
+            class="size-2.5 rounded-full border border-border/50"
             :style="{ backgroundColor: row.background }"
             aria-hidden="true"
           />
@@ -85,7 +85,7 @@ function onSlotDrop(rowId: string, colKey: string) {
             v-if="!row.visibleMobile"
             class="inline-flex items-center gap-1 text-[11px] text-muted-foreground"
           >
-            <EyeOff class="h-3 w-3" aria-hidden="true" />
+            <EyeOff class="size-3" aria-hidden="true" />
             Hidden on mobile
           </span>
         </div>
@@ -122,7 +122,7 @@ function onSlotDrop(rowId: string, colKey: string) {
                   aria-label="Edit element"
                   @click.stop="emit('editElement', row.id, colKey, el.id)"
                 >
-                  <Pencil class="h-3 w-3" aria-hidden="true" />
+                  <Pencil class="size-3" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -130,7 +130,7 @@ function onSlotDrop(rowId: string, colKey: string) {
                   aria-label="Duplicate element"
                   @click.stop="emit('duplicateElement', row.id, colKey, el.id)"
                 >
-                  <Copy class="h-3 w-3" aria-hidden="true" />
+                  <Copy class="size-3" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -138,7 +138,7 @@ function onSlotDrop(rowId: string, colKey: string) {
                   aria-label="Delete element"
                   @click.stop="emit('deleteElement', row.id, colKey, el.id)"
                 >
-                  <Trash2 class="h-3 w-3" aria-hidden="true" />
+                  <Trash2 class="size-3" aria-hidden="true" />
                 </button>
               </div>
 
@@ -150,7 +150,7 @@ function onSlotDrop(rowId: string, colKey: string) {
                 <component
                   :is="getDef(el.type)?.icon"
                   v-if="getDef(el.type)"
-                  class="h-3.5 w-3.5 shrink-0"
+                  class="size-3.5 shrink-0"
                   aria-hidden="true"
                 />
                 <span>{{ getDef(el.type)?.title ?? el.type }}</span>
@@ -161,11 +161,11 @@ function onSlotDrop(rowId: string, colKey: string) {
               <TooltipTrigger>
                 <button
                   type="button"
-                  class="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer"
+                  class="inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer"
                   aria-label="Add element"
                   @click="emit('openAddModal', row.id, colKey)"
                 >
-                  <Plus class="h-4 w-4" aria-hidden="true" />
+                  <Plus class="size-4" aria-hidden="true" />
                 </button>
               </TooltipTrigger>
               <TooltipContent>Add element</TooltipContent>

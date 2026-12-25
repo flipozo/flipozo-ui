@@ -53,7 +53,7 @@ function pick(variable: VariableOption) {
   <Popover :open="open" @update:open="open = Boolean($event)">
     <PopoverTrigger as-child>
       <Button variant="outline" size="sm" :disabled="disabled">
-        <Braces class="h-3.5 w-3.5" aria-hidden="true" />
+        <Braces class="size-3.5" aria-hidden="true" />
         {{ label }}
       </Button>
     </PopoverTrigger>
@@ -61,7 +61,7 @@ function pick(variable: VariableOption) {
       <div class="border-b border-border p-2">
         <div class="relative">
           <Search
-            class="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input

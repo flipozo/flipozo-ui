@@ -52,7 +52,7 @@ const emit = defineEmits<{
         class="relative z-10 flex flex-col items-center gap-1.5 rounded-md p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
         <StepperIndicator
-          class="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground group-data-[state=active]:border-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground group-data-[state=completed]:border-primary group-data-[state=completed]:bg-primary group-data-[state=completed]:text-primary-foreground"
+          class="flex size-8 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground group-data-[state=active]:border-primary group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground group-data-[state=completed]:border-primary group-data-[state=completed]:bg-primary group-data-[state=completed]:text-primary-foreground"
         >
           {{ item.step }}
         </StepperIndicator>

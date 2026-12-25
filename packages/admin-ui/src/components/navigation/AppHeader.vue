@@ -114,10 +114,10 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="Open navigation menu"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden cursor-pointer"
+        class="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden cursor-pointer"
         @click="sidebar.setMobileOpen(true)"
       >
-        <Menu class="h-4 w-4" aria-hidden="true" />
+        <Menu class="size-4" aria-hidden="true" />
       </button>
 
       <slot name="logo">
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
               <ChevronDown
                 :class="
                   cn(
-                    'h-4 w-4 shrink-0 transition-transform duration-200',
+                    'size-4 shrink-0 transition-transform duration-200',
                     openDropdownId === item.id && 'rotate-180',
                   )
                 "
@@ -241,9 +241,9 @@ onBeforeUnmount(() => {
         class="hidden h-8 items-center gap-2 rounded-lg bg-muted/70 px-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex cursor-pointer"
         @click="emit('openCommandPalette')"
       >
-        <Search class="h-4 w-4" aria-hidden="true" />
+        <Search class="size-4" aria-hidden="true" />
         <kbd
-          class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-border/70 text-xs font-medium text-muted-foreground"
+          class="inline-flex size-5 items-center justify-center rounded-md bg-border/70 text-xs font-medium text-muted-foreground"
         >
           /
         </kbd>
@@ -256,12 +256,12 @@ onBeforeUnmount(() => {
             <button
               type="button"
               aria-label="Notifications"
-              class="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              class="relative inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
-              <Bell class="h-4 w-4" aria-hidden="true" />
+              <Bell class="size-4" aria-hidden="true" />
               <span
                 v-if="unreadCount > 0"
-                class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary"
+                class="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary"
                 aria-hidden="true"
               />
             </button>

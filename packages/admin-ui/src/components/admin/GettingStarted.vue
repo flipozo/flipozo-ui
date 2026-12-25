@@ -54,7 +54,7 @@ function onItemClick(item: GettingStartedItem) {
           <span
             :class="
               cn(
-                'flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full transition-colors',
+                'flex size-[18px] shrink-0 items-center justify-center rounded-full transition-colors',
                 item.completed
                   ? 'bg-[#252b3b] text-white'
                   : 'border-[1.5px] border-dashed border-[#9aa2b1] group-hover:border-foreground/60',
@@ -62,7 +62,7 @@ function onItemClick(item: GettingStartedItem) {
             "
             aria-hidden="true"
           >
-            <Check v-if="item.completed" class="h-3 w-3 stroke-[2.5]" />
+            <Check v-if="item.completed" class="size-3 stroke-[2.5]" />
           </span>
           <span class="truncate">{{ item.label }}</span>
         </component>

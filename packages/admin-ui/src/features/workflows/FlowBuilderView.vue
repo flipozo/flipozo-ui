@@ -660,7 +660,7 @@ onBeforeUnmount(() => {
           title="Box select (or hold Shift + drag)"
           @click="boxSelectMode = !boxSelectMode"
         >
-          <BoxSelect class="h-3.5 w-3.5" aria-hidden="true" />
+          <BoxSelect class="size-3.5" aria-hidden="true" />
           Select
         </Button>
 
@@ -671,23 +671,23 @@ onBeforeUnmount(() => {
           title="Snap nodes to 18px grid"
           @click="snapToGrid = !snapToGrid"
         >
-          <GridIcon class="h-3.5 w-3.5" aria-hidden="true" />
+          <GridIcon class="size-3.5" aria-hidden="true" />
           Snap
         </Button>
 
         <Button variant="outline" size="sm" @click="runAutoLayout">
-          <Sparkles class="h-3.5 w-3.5" aria-hidden="true" />
+          <Sparkles class="size-3.5" aria-hidden="true" />
           Auto Layout
         </Button>
 
         <Button variant="outline" size="sm" aria-label="Fit view" @click="fitView()">
-          <Maximize2 class="h-3.5 w-3.5" aria-hidden="true" />
+          <Maximize2 class="size-3.5" aria-hidden="true" />
         </Button>
 
         <ZoomControls v-model="zoom" />
 
         <Button variant="outline" size="sm" @click="emit('testRun', modelValue)">
-          <Play class="h-3.5 w-3.5" aria-hidden="true" />
+          <Play class="size-3.5" aria-hidden="true" />
           Test Flow
         </Button>
         <Button size="sm" shortcut="⌘S" :loading="saving" @click="emit('save', modelValue)">
@@ -714,9 +714,9 @@ onBeforeUnmount(() => {
           @click="addNode(item.kind)"
         >
           <span
-            class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
+            class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-foreground"
           >
-            <component :is="item.icon" class="h-3.5 w-3.5" aria-hidden="true" />
+            <component :is="item.icon" class="size-3.5" aria-hidden="true" />
           </span>
           <div class="min-w-0">
             <p class="text-xs font-semibold text-title">{{ item.label }}</p>
@@ -753,7 +753,7 @@ onBeforeUnmount(() => {
             size="sm"
             @click="addNode(item.kind)"
           >
-            <Plus class="h-3 w-3" aria-hidden="true" />
+            <Plus class="size-3" aria-hidden="true" />
             {{ item.label }}
           </Button>
         </div>
@@ -821,7 +821,7 @@ onBeforeUnmount(() => {
               class="cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
               @click.stop="deleteEdge(edge.id)"
             >
-              <X class="h-2.5 w-2.5" aria-hidden="true" />
+              <X class="size-2.5" aria-hidden="true" />
             </button>
           </div>
 
@@ -865,7 +865,7 @@ onBeforeUnmount(() => {
           class="absolute right-3 bottom-3 z-10 hidden h-28 w-44 cursor-pointer overflow-hidden rounded-lg border border-border bg-card/95 shadow-sm sm:block"
           @pointerdown.stop="onMinimapClick"
         >
-          <div class="relative h-full w-full">
+          <div class="relative size-full">
             <div
               v-for="node in modelValue.nodes"
               :key="`mm-${node.id}`"
@@ -906,7 +906,7 @@ onBeforeUnmount(() => {
               aria-label="Delete selected node"
               @click="deleteNodes([selectedNode.id])"
             >
-              <Trash2 class="h-4 w-4 text-destructive" aria-hidden="true" />
+              <Trash2 class="size-4 text-destructive" aria-hidden="true" />
             </Button>
           </div>
 
@@ -973,7 +973,7 @@ onBeforeUnmount(() => {
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-medium text-muted-foreground">CTA Buttons</span>
                   <Button variant="outline" size="sm" @click="addButtonToMessage(selectedNode)">
-                    <Plus class="h-3 w-3" aria-hidden="true" />
+                    <Plus class="size-3" aria-hidden="true" />
                     Add Button
                   </Button>
                 </div>
@@ -1001,7 +1001,7 @@ onBeforeUnmount(() => {
                       aria-label="Remove CTA button"
                       @click="removeButtonFromMessage(selectedNode, btn.id)"
                     >
-                      <Trash2 class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                      <Trash2 class="size-3.5 text-muted-foreground" aria-hidden="true" />
                     </Button>
                   </div>
                   <Input

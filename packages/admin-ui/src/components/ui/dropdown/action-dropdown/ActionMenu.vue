@@ -85,7 +85,7 @@ const resolvedLabel = props.label ?? (props.variant === 'solid' ? 'Actions' : 'M
           {{ resolvedLabel }}
           <ChevronDown
             :class="[
-              'h-4 w-4 text-muted-foreground transition-transform duration-200',
+              'size-4 text-muted-foreground transition-transform duration-200',
               open && 'rotate-180',
             ]"
             aria-hidden="true"
@@ -100,7 +100,7 @@ const resolvedLabel = props.label ?? (props.variant === 'solid' ? 'Actions' : 'M
         >
           {{ resolvedLabel }}
           <ChevronDown
-            :class="['h-4 w-4 transition-transform duration-200', open && 'rotate-180']"
+            :class="['size-4 transition-transform duration-200', open && 'rotate-180']"
             aria-hidden="true"
           />
         </Button>
@@ -114,7 +114,7 @@ const resolvedLabel = props.label ?? (props.variant === 'solid' ? 'Actions' : 'M
           @mouseenter="handleMouseEnter"
           @mouseleave="handleMouseLeave"
         >
-          <MoreVertical class="h-4 w-4" aria-hidden="true" />
+          <MoreVertical class="size-4" aria-hidden="true" />
         </Button>
       </slot>
     </DropdownMenuTrigger>
@@ -144,7 +144,7 @@ const resolvedLabel = props.label ?? (props.variant === 'solid' ? 'Actions' : 'M
             }
           "
         >
-          <component :is="item.icon" v-if="item.icon" class="h-4 w-4" aria-hidden="true" />
+          <component :is="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
           {{ item.label }}
         </DropdownMenuItem>
       </slot>

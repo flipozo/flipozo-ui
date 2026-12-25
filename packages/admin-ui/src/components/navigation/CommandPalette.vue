@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
       </DialogDescription>
 
       <div class="flex items-center border-b border-border px-3">
-        <Search class="mr-2 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <Search class="mr-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           v-model="query"
           type="text"
@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
             <component
               :is="item.icon"
               v-if="item.icon"
-              class="h-4 w-4 shrink-0 text-muted-foreground"
+              class="size-4 shrink-0 text-muted-foreground"
               aria-hidden="true"
             />
             <span class="truncate">{{ item.label }}</span>
@@ -233,11 +233,7 @@ onBeforeUnmount(() => {
             >
               {{ item.shortcut }}
             </kbd>
-            <CornerDownLeft
-              v-else-if="index === activeIndex"
-              class="h-3.5 w-3.5"
-              aria-hidden="true"
-            />
+            <CornerDownLeft v-else-if="index === activeIndex" class="size-3.5" aria-hidden="true" />
           </span>
         </button>
       </div>

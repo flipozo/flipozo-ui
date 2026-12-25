@@ -298,7 +298,7 @@ function handleSave() {
             <div class="space-y-2">
               <p class="inline-flex items-center gap-1 text-sm font-medium text-foreground">
                 Spend Amount Based On
-                <Info class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
               </p>
               <RadioGroup v-model="form.spendBasedOn" class="flex flex-wrap gap-5">
                 <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
@@ -446,7 +446,7 @@ function handleSave() {
                 aria-label="Copy coupon code"
                 @click="copyCode"
               >
-                <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                <Copy class="size-3.5" aria-hidden="true" />
               </button>
             </div>
             <p v-else class="text-muted-foreground">No discount code yet</p>
@@ -484,9 +484,9 @@ function handleSave() {
             >
               <li v-for="act in activities" :key="act.id" class="relative">
                 <span
-                  class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white"
+                  class="absolute -left-[33px] top-0.5 flex size-4 items-center justify-center rounded-full bg-success text-white"
                 >
-                  <Check class="h-2.5 w-2.5" aria-hidden="true" />
+                  <Check class="size-2.5" aria-hidden="true" />
                 </span>
                 <p class="text-xs text-muted-foreground">{{ act.time }}</p>
                 <div class="mt-0.5 flex items-center gap-2">

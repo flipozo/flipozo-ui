@@ -43,16 +43,16 @@ const iconBgClasses: Record<ToastMessage['variant'], string> = {
     <span
       :class="
         cn(
-          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full',
+          'flex size-5 shrink-0 items-center justify-center rounded-full',
           iconBgClasses[toast.variant],
         )
       "
       aria-hidden="true"
     >
-      <Check v-if="toast.variant === 'success'" class="h-3.5 w-3.5 stroke-[2.75]" />
-      <X v-else-if="toast.variant === 'error'" class="h-3.5 w-3.5 stroke-[2.75]" />
-      <AlertTriangle v-else-if="toast.variant === 'warning'" class="h-3.5 w-3.5" />
-      <Info v-else class="h-3.5 w-3.5" />
+      <Check v-if="toast.variant === 'success'" class="size-3.5 stroke-[2.75]" />
+      <X v-else-if="toast.variant === 'error'" class="size-3.5 stroke-[2.75]" />
+      <AlertTriangle v-else-if="toast.variant === 'warning'" class="size-3.5" />
+      <Info v-else class="size-3.5" />
     </span>
 
     <div class="min-w-0 flex-1">
@@ -69,7 +69,7 @@ const iconBgClasses: Record<ToastMessage['variant'], string> = {
       aria-label="Dismiss notification"
       class="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
     >
-      <X class="h-4 w-4" aria-hidden="true" />
+      <X class="size-4" aria-hidden="true" />
     </ToastClose>
   </ToastRoot>
 </template>

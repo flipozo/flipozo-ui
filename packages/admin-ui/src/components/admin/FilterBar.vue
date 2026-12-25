@@ -44,7 +44,7 @@ const hasActiveFilters = computed(
   <div class="flex flex-wrap items-center gap-2">
     <div class="relative min-w-[200px] flex-1 sm:max-w-xs">
       <Search
-        class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
       />
       <Input
@@ -74,7 +74,7 @@ const hasActiveFilters = computed(
     </div>
 
     <Button v-if="hasActiveFilters" variant="ghost" size="sm" @click="emit('reset')">
-      <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
+      <RotateCcw class="size-3.5" aria-hidden="true" />
       Reset
     </Button>
   </div>

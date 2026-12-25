@@ -246,7 +246,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('bold')"
       >
-        <Bold class="h-4 w-4" aria-hidden="true" />
+        <Bold class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -259,7 +259,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('italic')"
       >
-        <Italic class="h-4 w-4" aria-hidden="true" />
+        <Italic class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -272,7 +272,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('underline')"
       >
-        <Underline class="h-4 w-4" aria-hidden="true" />
+        <Underline class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -285,7 +285,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('strikeThrough')"
       >
-        <Strikethrough class="h-4 w-4" aria-hidden="true" />
+        <Strikethrough class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarSeparator class="mx-1 h-5 w-px bg-border" />
@@ -300,7 +300,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('insertUnorderedList')"
       >
-        <List class="h-4 w-4" aria-hidden="true" />
+        <List class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -313,7 +313,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('insertOrderedList')"
       >
-        <ListOrdered class="h-4 w-4" aria-hidden="true" />
+        <ListOrdered class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -325,7 +325,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="insertLink"
       >
-        <Link2 class="h-4 w-4" aria-hidden="true" />
+        <Link2 class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -337,7 +337,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="applyBlockFormat('blockquote')"
       >
-        <Quote class="h-4 w-4" aria-hidden="true" />
+        <Quote class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarSeparator class="mx-1 h-5 w-px bg-border" />
@@ -352,7 +352,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('justifyLeft')"
       >
-        <AlignLeft class="h-4 w-4" aria-hidden="true" />
+        <AlignLeft class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -365,7 +365,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('justifyCenter')"
       >
-        <AlignCenter class="h-4 w-4" aria-hidden="true" />
+        <AlignCenter class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -378,7 +378,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('justifyRight')"
       >
-        <AlignRight class="h-4 w-4" aria-hidden="true" />
+        <AlignRight class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarSeparator class="mx-1 h-5 w-px bg-border" />
@@ -393,7 +393,7 @@ const toolbarButtonClass =
             :class="toolbarButtonClass"
             @mousedown.prevent="saveSelection"
           >
-            <Palette class="h-4 w-4" aria-hidden="true" />
+            <Palette class="size-4" aria-hidden="true" />
           </ToolbarButton>
         </PopoverTrigger>
         <PopoverContent align="start" class="w-auto p-2.5">
@@ -404,14 +404,14 @@ const toolbarButtonClass =
               type="button"
               :aria-label="`Set text color ${color}`"
               :style="{ backgroundColor: color }"
-              class="h-5 w-5 rounded-full border border-border transition-transform hover:scale-110 cursor-pointer"
+              class="size-5 rounded-full border border-border transition-transform hover:scale-110 cursor-pointer"
               @mousedown.prevent
               @click="setTextColor(color)"
             />
             <input
               type="color"
               aria-label="Custom text color"
-              class="h-6 w-6 cursor-pointer rounded border border-border bg-transparent p-0"
+              class="size-6 cursor-pointer rounded border border-border bg-transparent p-0"
               @input="setTextColor(($event.target as HTMLInputElement).value)"
             />
           </div>
@@ -427,7 +427,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="insertImage"
       >
-        <ImagePlus class="h-4 w-4" aria-hidden="true" />
+        <ImagePlus class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -439,7 +439,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('removeFormat')"
       >
-        <RemoveFormatting class="h-4 w-4" aria-hidden="true" />
+        <RemoveFormatting class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -451,7 +451,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('undo')"
       >
-        <Undo2 class="h-4 w-4" aria-hidden="true" />
+        <Undo2 class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarButton
@@ -463,7 +463,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="exec('redo')"
       >
-        <Redo2 class="h-4 w-4" aria-hidden="true" />
+        <Redo2 class="size-4" aria-hidden="true" />
       </ToolbarButton>
 
       <ToolbarSeparator class="mx-1 h-4 w-px bg-border" />
@@ -478,7 +478,7 @@ const toolbarButtonClass =
         @mousedown.prevent
         @click="toggleHtml"
       >
-        <Code2 class="h-4 w-4" aria-hidden="true" />
+        <Code2 class="size-4" aria-hidden="true" />
       </ToolbarButton>
     </ToolbarRoot>
 

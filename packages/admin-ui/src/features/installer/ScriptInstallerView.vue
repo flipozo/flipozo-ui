@@ -310,7 +310,7 @@ function startInstallation() {
             @click="!installing && (currentStep = step.id)"
           >
             <span
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
+              class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
               :class="
                 currentStep === step.id || installCompleted
                   ? 'bg-primary text-primary-foreground'
@@ -356,7 +356,7 @@ function startInstallation() {
               class="flex items-center justify-between gap-3 rounded-lg border border-border px-3.5 py-2.5"
             >
               <div class="flex min-w-0 items-center gap-3">
-                <FolderCheck class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <FolderCheck class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <div class="min-w-0">
                   <p class="text-sm font-medium text-foreground">{{ req.label }}</p>
                   <p class="text-xs text-muted-foreground">{{ req.detail }}</p>
@@ -514,19 +514,15 @@ function startInstallation() {
                 <div class="flex min-w-0 items-center gap-2.5">
                   <CheckCircle2
                     v-if="task.status === 'completed'"
-                    class="h-4 w-4 shrink-0 text-primary"
+                    class="size-4 shrink-0 text-primary"
                     aria-hidden="true"
                   />
                   <Loader2
                     v-else-if="task.status === 'running'"
-                    class="h-4 w-4 shrink-0 animate-spin text-foreground"
+                    class="size-4 shrink-0 animate-spin text-foreground"
                     aria-hidden="true"
                   />
-                  <Circle
-                    v-else
-                    class="h-4 w-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
+                  <Circle v-else class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span class="truncate text-sm font-medium text-foreground">{{ task.label }}</span>
                 </div>
                 <span class="text-xs text-muted-foreground tabular-nums">{{ task.duration }}</span>
@@ -554,21 +550,21 @@ function startInstallation() {
         </CardHeader>
         <CardContent class="space-y-4 text-sm">
           <div class="flex items-start gap-3">
-            <Server class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Server class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div class="min-w-0">
               <p class="font-medium text-foreground">{{ appName }}</p>
               <p class="truncate text-xs text-muted-foreground">{{ appUrl }}</p>
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <Database class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Database class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div class="min-w-0">
               <p class="font-medium text-foreground">{{ dbDriver }} · {{ dbName }}</p>
               <p class="truncate text-xs text-muted-foreground">{{ dbHost }}:{{ dbPort }}</p>
             </div>
           </div>
           <div class="flex items-start gap-3">
-            <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ShieldCheck class="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div class="min-w-0">
               <p class="font-medium text-foreground">Administrator</p>
               <p class="truncate text-xs text-muted-foreground">{{ adminEmail }}</p>

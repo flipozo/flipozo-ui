@@ -88,12 +88,12 @@ const emit = defineEmits<{
             v-if="item.icon"
             :class="
               cn(
-                'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground',
+                'flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-foreground',
                 item.iconClass,
               )
             "
           >
-            <component :is="item.icon" class="h-5 w-5" aria-hidden="true" />
+            <component :is="item.icon" class="size-5" aria-hidden="true" />
           </div>
           <div class="min-w-0">
             <p class="truncate text-xs font-medium text-muted-foreground">{{ item.label }}</p>

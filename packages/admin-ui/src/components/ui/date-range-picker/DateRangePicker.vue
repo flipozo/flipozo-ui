@@ -111,7 +111,7 @@ function onUpdate(val: DateRange) {
         aria-label="Open date range calendar"
         class="ml-2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
       >
-        <Calendar class="h-4 w-4" aria-hidden="true" />
+        <Calendar class="size-4" aria-hidden="true" />
       </DateRangePickerTrigger>
     </DateRangePickerField>
 
@@ -123,16 +123,16 @@ function onUpdate(val: DateRange) {
         <DateRangePickerHeader class="mb-2 flex items-center justify-between">
           <DateRangePickerPrev
             aria-label="Previous month"
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card hover:bg-muted cursor-pointer"
+            class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card hover:bg-muted cursor-pointer"
           >
-            <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+            <ChevronLeft class="size-4" aria-hidden="true" />
           </DateRangePickerPrev>
           <DateRangePickerHeading class="text-sm font-medium" />
           <DateRangePickerNext
             aria-label="Next month"
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card hover:bg-muted cursor-pointer"
+            class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card hover:bg-muted cursor-pointer"
           >
-            <ChevronRight class="h-4 w-4" aria-hidden="true" />
+            <ChevronRight class="size-4" aria-hidden="true" />
           </DateRangePickerNext>
         </DateRangePickerHeader>
         <DateRangePickerGrid
@@ -166,7 +166,7 @@ function onUpdate(val: DateRange) {
                 <DateRangePickerCellTrigger
                   :value="weekDate"
                   :month="month.value"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[today]:border data-[today]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[outside-view]:text-muted-foreground/40 cursor-pointer"
+                  class="inline-flex size-8 items-center justify-center rounded-md text-xs hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[today]:border data-[today]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[outside-view]:text-muted-foreground/40 cursor-pointer"
                 />
               </DateRangePickerCell>
             </DateRangePickerGridRow>

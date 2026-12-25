@@ -40,9 +40,9 @@ const emit = defineEmits<{
     <PaginationList v-slot="{ items }" class="flex items-center gap-1.5">
       <PaginationPrev
         aria-label="Previous page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+        class="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
-        <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+        <ChevronLeft class="size-4" aria-hidden="true" />
       </PaginationPrev>
 
       <template v-for="(item, index) in items" :key="index">
@@ -55,17 +55,17 @@ const emit = defineEmits<{
         </PaginationListItem>
         <PaginationEllipsis
           v-else
-          class="inline-flex h-8 w-8 items-center justify-center text-muted-foreground"
+          class="inline-flex size-8 items-center justify-center text-muted-foreground"
         >
-          <MoreHorizontal class="h-4 w-4" aria-hidden="true" />
+          <MoreHorizontal class="size-4" aria-hidden="true" />
         </PaginationEllipsis>
       </template>
 
       <PaginationNext
         aria-label="Next page"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
+        class="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
       >
-        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+        <ChevronRight class="size-4" aria-hidden="true" />
       </PaginationNext>
     </PaginationList>
   </PaginationRoot>

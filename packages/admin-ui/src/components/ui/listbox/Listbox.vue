@@ -44,8 +44,8 @@ const emit = defineEmits<{
         :disabled="opt.disabled"
         class="relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-8 pr-2 text-sm text-foreground outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground"
       >
-        <ListboxItemIndicator class="absolute left-2 flex h-4 w-4 items-center justify-center">
-          <Check class="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <ListboxItemIndicator class="absolute left-2 flex size-4 items-center justify-center">
+          <Check class="size-3.5 text-primary" aria-hidden="true" />
         </ListboxItemIndicator>
         <span>{{ opt.label }}</span>
       </ListboxItem>

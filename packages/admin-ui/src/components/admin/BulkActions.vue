@@ -29,7 +29,7 @@ const emit = defineEmits<{
         class="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
         @click="emit('clear')"
       >
-        <X class="h-3.5 w-3.5" aria-hidden="true" />
+        <X class="size-3.5" aria-hidden="true" />
       </button>
     </div>
 
@@ -42,7 +42,7 @@ const emit = defineEmits<{
         :disabled="action.disabled"
         @click="action.onAction(selectedRows, selectedIds)"
       >
-        <component :is="action.icon" v-if="action.icon" class="h-3.5 w-3.5" aria-hidden="true" />
+        <component :is="action.icon" v-if="action.icon" class="size-3.5" aria-hidden="true" />
         {{ action.label }}
       </Button>
     </div>

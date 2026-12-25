@@ -52,16 +52,16 @@ const parsedValue = computed(() => parseIsoDate(props.modelValue))
     <CalendarHeader class="mb-2 flex items-center justify-between">
       <CalendarPrev
         aria-label="Previous month"
-        class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
+        class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
       >
-        <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+        <ChevronLeft class="size-4" aria-hidden="true" />
       </CalendarPrev>
       <CalendarHeading class="text-sm font-medium" />
       <CalendarNext
         aria-label="Next month"
-        class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
+        class="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted cursor-pointer"
       >
-        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+        <ChevronRight class="size-4" aria-hidden="true" />
       </CalendarNext>
     </CalendarHeader>
 
@@ -96,7 +96,7 @@ const parsedValue = computed(() => parseIsoDate(props.modelValue))
             <CalendarCellTrigger
               :value="weekDate"
               :month="month.value"
-              class="inline-flex h-8 w-8 items-center justify-center rounded-md text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[today]:border data-[today]:border-primary data-[outside-view]:text-muted-foreground/40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 cursor-pointer"
+              class="inline-flex size-8 items-center justify-center rounded-md text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[today]:border data-[today]:border-primary data-[outside-view]:text-muted-foreground/40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40 cursor-pointer"
             />
           </CalendarCell>
         </CalendarGridRow>

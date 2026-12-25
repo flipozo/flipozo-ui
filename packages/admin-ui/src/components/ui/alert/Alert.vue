@@ -57,7 +57,7 @@ function handleDismiss() {
 <template>
   <div v-if="!dismissed" :role="role" :class="alertVariants({ variant, class: props.class })">
     <slot name="icon">
-      <component :is="iconComponent" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <component :is="iconComponent" class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
     </slot>
 
     <div class="min-w-0 flex-1 space-y-1">
@@ -73,10 +73,10 @@ function handleDismiss() {
       v-if="dismissible"
       type="button"
       aria-label="Dismiss"
-      class="ml-auto inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      class="ml-auto inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       @click="handleDismiss"
     >
-      <X class="h-4 w-4" aria-hidden="true" />
+      <X class="size-4" aria-hidden="true" />
     </button>
   </div>
 </template>

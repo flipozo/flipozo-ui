@@ -18,7 +18,7 @@ const props = defineProps<{ class?: string }>()
     >
       <slot />
       <ChevronDown
-        class="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200"
+        class="size-4 shrink-0 text-muted-foreground transition-transform duration-200"
         aria-hidden="true"
       />
     </AccordionTrigger>

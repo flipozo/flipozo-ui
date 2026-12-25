@@ -49,7 +49,7 @@ const emit = defineEmits<{
       v-for="(_, index) in modelValue"
       :key="index"
       :aria-label="modelValue.length === 1 ? ariaLabel : `${ariaLabel} ${index + 1}`"
-      class="block h-4 w-4 rounded-full border-2 border-primary bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[disabled]:pointer-events-none"
+      class="block size-4 rounded-full border-2 border-primary bg-card transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[disabled]:pointer-events-none"
     />
   </SliderRoot>
 </template>

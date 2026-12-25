@@ -14,7 +14,7 @@ const props = withDefaults(
 <template>
   <RekaSplitterGroup
     :direction="direction"
-    :class="cn('flex h-full w-full overflow-hidden rounded-lg border border-border', props.class)"
+    :class="cn('flex size-full overflow-hidden rounded-lg border border-border', props.class)"
   >
     <slot />
   </RekaSplitterGroup>

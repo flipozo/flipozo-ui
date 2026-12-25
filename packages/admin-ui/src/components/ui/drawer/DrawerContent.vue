@@ -26,8 +26,8 @@ const VIEWPORT_CLASSES: Record<DrawerDirection, string> = {
 const POPUP_CLASSES: Record<DrawerDirection, string> = {
   bottom: 'w-full max-w-lg',
   top: 'w-full max-w-lg',
-  left: 'h-full w-full max-w-sm',
-  right: 'h-full w-full max-w-sm',
+  left: 'size-full max-w-sm',
+  right: 'size-full max-w-sm',
 }
 </script>
 

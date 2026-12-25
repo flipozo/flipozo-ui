@@ -34,7 +34,7 @@ const props = withDefaults(
         aria-label="Close dialog"
         class="absolute right-4 top-4 rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
-        <X class="h-4 w-4" aria-hidden="true" />
+        <X class="size-4" aria-hidden="true" />
       </DialogClose>
     </DialogContent>
   </DialogPortal>

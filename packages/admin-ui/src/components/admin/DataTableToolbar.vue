@@ -210,11 +210,11 @@ watch(
                   ref="searchButton"
                   variant="outline"
                   size="icon"
-                  class="h-9 w-9 text-muted-foreground"
+                  class="size-9 text-muted-foreground"
                   aria-label="Toggle search"
                   @click="openSearch"
                 >
-                  <Search class="h-4 w-4" aria-hidden="true" />
+                  <Search class="size-4" aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Search</TooltipContent>
@@ -227,10 +227,10 @@ watch(
                     <Button
                       variant="outline"
                       size="icon"
-                      class="h-9 w-9 text-muted-foreground"
+                      class="size-9 text-muted-foreground"
                       aria-label="Toggle columns"
                     >
-                      <Columns3 class="h-4 w-4" aria-hidden="true" />
+                      <Columns3 class="size-4" aria-hidden="true" />
                     </Button>
                   </PopoverTrigger>
                 </TooltipTrigger>
@@ -264,10 +264,10 @@ watch(
                     <Button
                       variant="outline"
                       size="icon"
-                      class="h-9 w-9 text-muted-foreground"
+                      class="size-9 text-muted-foreground"
                       aria-label="Sort rows"
                     >
-                      <ArrowUpDown class="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpDown class="size-4" aria-hidden="true" />
                     </Button>
                   </PopoverTrigger>
                 </TooltipTrigger>
@@ -361,7 +361,7 @@ watch(
         <div class="flex items-center gap-3 p-0.5">
           <div class="relative flex-1">
             <Search
-              class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -427,7 +427,7 @@ watch(
             class="h-8 px-2 text-xs text-muted-foreground"
             @click="emit('reset')"
           >
-            <X class="h-3.5 w-3.5" aria-hidden="true" />
+            <X class="size-3.5" aria-hidden="true" />
             Reset filters
           </Button>
         </div>

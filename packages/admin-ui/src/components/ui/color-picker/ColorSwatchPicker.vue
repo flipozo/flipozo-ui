@@ -45,16 +45,16 @@ function onUpdate(val: Color | string | (Color | string)[] | undefined) {
       v-for="c in colors"
       :key="c"
       :value="c"
-      class="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:ring-2 data-[state=checked]:ring-ring"
+      class="relative flex size-7 cursor-pointer items-center justify-center rounded-md border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=checked]:ring-2 data-[state=checked]:ring-ring"
     >
       <ColorSwatchPickerItemSwatch
-        class="h-full w-full rounded-[5px]"
+        class="size-full rounded-[5px]"
         :style="{ backgroundColor: c }"
       />
       <ColorSwatchPickerItemIndicator
         class="absolute inset-0 flex items-center justify-center text-white"
       >
-        <Check class="h-3.5 w-3.5" aria-hidden="true" />
+        <Check class="size-3.5" aria-hidden="true" />
       </ColorSwatchPickerItemIndicator>
     </ColorSwatchPickerItem>
   </ColorSwatchPickerRoot>

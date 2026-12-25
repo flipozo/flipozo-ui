@@ -57,8 +57,8 @@ async function handleCopy() {
     :class="props.class"
     @click="handleCopy"
   >
-    <Check v-if="copied" class="h-3.5 w-3.5 text-success" aria-hidden="true" />
-    <Copy v-else class="h-3.5 w-3.5" aria-hidden="true" />
+    <Check v-if="copied" class="size-3.5 text-success" aria-hidden="true" />
+    <Copy v-else class="size-3.5" aria-hidden="true" />
     <span v-if="label || copied">{{ copied ? copiedLabel : label }}</span>
   </Button>
 </template>

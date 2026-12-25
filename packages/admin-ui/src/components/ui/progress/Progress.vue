@@ -22,7 +22,7 @@ const props = withDefaults(
     :class="cn('relative h-2 w-full overflow-hidden rounded-full bg-secondary', props.class)"
   >
     <ProgressIndicator
-      class="h-full w-full flex-1 bg-primary transition-transform duration-200"
+      class="size-full flex-1 bg-primary transition-transform duration-200"
       :style="{
         transform: `translateX(-${100 - (max > 0 ? Math.min(100, Math.max(0, (modelValue / max) * 100)) : 0)}%)`,
       }"

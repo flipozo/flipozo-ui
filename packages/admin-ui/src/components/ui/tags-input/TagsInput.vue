@@ -52,7 +52,7 @@ const emit = defineEmits<{
         aria-label="Remove tag"
         class="rounded-xs p-0.5 text-muted-foreground hover:text-foreground cursor-pointer"
       >
-        <X class="h-3 w-3" aria-hidden="true" />
+        <X class="size-3" aria-hidden="true" />
       </TagsInputItemDelete>
     </TagsInputItem>
 

@@ -55,7 +55,7 @@ function resetZoom() {
       aria-label="Zoom out"
       @click="zoomOut"
     >
-      <ZoomOut class="h-4 w-4" aria-hidden="true" />
+      <ZoomOut class="size-4" aria-hidden="true" />
     </Button>
 
     <button
@@ -74,7 +74,7 @@ function resetZoom() {
       aria-label="Zoom in"
       @click="zoomIn"
     >
-      <ZoomIn class="h-4 w-4" aria-hidden="true" />
+      <ZoomIn class="size-4" aria-hidden="true" />
     </Button>
 
     <Button
@@ -84,7 +84,7 @@ function resetZoom() {
       aria-label="Reset zoom"
       @click="resetZoom"
     >
-      <RotateCcw class="h-3.5 w-3.5" aria-hidden="true" />
+      <RotateCcw class="size-3.5" aria-hidden="true" />
     </Button>
   </div>
 </template>

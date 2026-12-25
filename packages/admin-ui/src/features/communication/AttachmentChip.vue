@@ -38,11 +38,7 @@ const kindIcon = computed(() => {
       )
     "
   >
-    <component
-      :is="kindIcon"
-      class="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-      aria-hidden="true"
-    />
+    <component :is="kindIcon" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
     <a
       v-if="attachment.url"
       :href="attachment.url"
@@ -63,7 +59,7 @@ const kindIcon = computed(() => {
       class="ml-0.5 cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
       @click="emit('remove', attachment.id)"
     >
-      <X class="h-3 w-3" aria-hidden="true" />
+      <X class="size-3" aria-hidden="true" />
     </button>
   </span>
 </template>

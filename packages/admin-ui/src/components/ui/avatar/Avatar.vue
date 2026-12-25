@@ -16,9 +16,9 @@ const props = withDefaults(defineProps<AvatarProps>(), {
 })
 
 const sizeClasses: Record<NonNullable<AvatarProps['size']>, string> = {
-  sm: 'h-7 w-7 text-xs',
-  md: 'h-9 w-9 text-xs',
-  lg: 'h-11 w-11 text-sm',
+  sm: 'size-7 text-xs',
+  md: 'size-9 text-xs',
+  lg: 'size-11 text-sm',
 }
 
 const initials = computed(() => {
@@ -44,11 +44,11 @@ const initials = computed(() => {
       v-if="src"
       :src="src"
       :alt="alt || name || 'Avatar'"
-      class="h-full w-full object-cover"
+      class="size-full object-cover"
     />
     <AvatarFallback
       :delay-ms="src ? 300 : 0"
-      class="flex h-full w-full items-center justify-center bg-accent text-accent-foreground"
+      class="flex size-full items-center justify-center bg-accent text-accent-foreground"
     >
       {{ initials }}
     </AvatarFallback>

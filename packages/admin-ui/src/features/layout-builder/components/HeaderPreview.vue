@@ -81,7 +81,7 @@ function getIcon(type: string) {
               <span
                 class="inline-flex items-center gap-1.5 rounded-md border border-border bg-white px-2.5 py-1 text-xs text-muted-foreground"
               >
-                <Search class="h-3.5 w-3.5" aria-hidden="true" />
+                <Search class="size-3.5" aria-hidden="true" />
                 <span v-if="device !== 'mobile'">{{ el.settings.placeholder }}</span>
               </span>
             </template>
@@ -106,7 +106,7 @@ function getIcon(type: string) {
               />
             </template>
             <template v-else>
-              <component :is="getIcon(el.type)" class="h-4 w-4" aria-hidden="true" />
+              <component :is="getIcon(el.type)" class="size-4" aria-hidden="true" />
             </template>
           </div>
         </div>

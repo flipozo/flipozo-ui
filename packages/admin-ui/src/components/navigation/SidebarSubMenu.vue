@@ -59,7 +59,7 @@ function isOpen(id: string): boolean {
           <ChevronRight
             :class="
               cn(
-                'h-3.5 w-3.5 shrink-0 transition-transform duration-200',
+                'size-3.5 shrink-0 transition-transform duration-200',
                 isOpen(child.id) && 'rotate-90',
               )
             "

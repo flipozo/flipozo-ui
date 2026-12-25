@@ -26,19 +26,19 @@ withDefaults(
         v-if="variant === 'user'"
         :src="avatarUrl"
         :name="avatarName ?? title"
-        class="h-10 w-10"
+        class="size-10"
       />
       <div
         v-else
-        class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground"
+        class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground"
       >
         <img
           v-if="avatarUrl"
           :src="avatarUrl"
           :alt="avatarName ?? title"
-          class="h-full w-full object-cover"
+          class="size-full object-cover"
         />
-        <Package v-else class="h-5 w-5" aria-hidden="true" />
+        <Package v-else class="size-5" aria-hidden="true" />
       </div>
     </slot>
 

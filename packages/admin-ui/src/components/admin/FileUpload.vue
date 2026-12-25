@@ -144,7 +144,7 @@ function removeFile(id: string) {
       @dragleave.prevent="dragging = false"
       @drop.prevent="onDrop"
     >
-      <UploadCloud class="mb-2 h-7 w-7 text-muted-foreground" aria-hidden="true" />
+      <UploadCloud class="mb-2 size-7 text-muted-foreground" aria-hidden="true" />
       <span class="text-sm font-medium text-foreground"> Drop files here or click to browse </span>
       <span class="mt-1 text-xs text-muted-foreground">
         Max size {{ formatFileSize(maxSizeBytes) }}
@@ -182,9 +182,9 @@ function removeFile(id: string) {
             v-if="item.previewUrl"
             :src="item.previewUrl"
             :alt="item.file.name"
-            class="h-9 w-9 shrink-0 rounded object-cover border border-border"
+            class="size-9 shrink-0 rounded object-cover border border-border"
           />
-          <FileIcon v-else class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <FileIcon v-else class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div class="min-w-0 flex-1">
             <p class="truncate font-medium text-foreground">{{ item.file.name }}</p>
             <p class="text-xs text-muted-foreground">
@@ -214,7 +214,7 @@ function removeFile(id: string) {
             class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-foreground hover:bg-muted cursor-pointer"
             @click="emit('retry', item.id)"
           >
-            <RotateCw class="h-3.5 w-3.5" aria-hidden="true" />
+            <RotateCw class="size-3.5" aria-hidden="true" />
             Retry
           </button>
           <button
@@ -226,7 +226,7 @@ function removeFile(id: string) {
             class="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
             @click="removeFile(item.id)"
           >
-            <X class="h-4 w-4" aria-hidden="true" />
+            <X class="size-4" aria-hidden="true" />
           </button>
         </div>
       </li>

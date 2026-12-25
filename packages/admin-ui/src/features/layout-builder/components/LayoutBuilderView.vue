@@ -70,7 +70,7 @@ const b = useLayoutBuilder(props.config)
           aria-label="Back to list"
           @click="b.mode.value = 'list'"
         >
-          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          <ArrowLeft class="size-4" aria-hidden="true" />
         </Button>
         <Input
           v-model="b.activeLayout.value.name"
@@ -82,7 +82,7 @@ const b = useLayoutBuilder(props.config)
       <Button variant="outline" @click="b.setAsDefault(b.activeLayout.value.id)">
         <Star
           :class="[
-            'h-4 w-4',
+            'size-4',
             b.activeLayout.value.isDefault
               ? 'fill-amber-400 text-amber-400'
               : 'text-muted-foreground',
@@ -133,7 +133,7 @@ const b = useLayoutBuilder(props.config)
           ]"
           @click="b.device.value = 'desktop'"
         >
-          <Monitor class="h-3.5 w-3.5" aria-hidden="true" />
+          <Monitor class="size-3.5" aria-hidden="true" />
           Desktop
         </button>
         <button
@@ -146,13 +146,13 @@ const b = useLayoutBuilder(props.config)
           ]"
           @click="b.device.value = 'mobile'"
         >
-          <Smartphone class="h-3.5 w-3.5" aria-hidden="true" />
+          <Smartphone class="size-3.5" aria-hidden="true" />
           Mobile
         </button>
       </div>
 
       <Button variant="outline" @click="b.settingsModalOpen.value = true">
-        <Settings class="h-4 w-4" aria-hidden="true" />
+        <Settings class="size-4" aria-hidden="true" />
         Settings
       </Button>
     </div>
@@ -174,7 +174,7 @@ const b = useLayoutBuilder(props.config)
     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
       <div class="flex flex-wrap items-center gap-2">
         <Button shortcut="⌘S" @click="b.saveActive">
-          <Save class="h-4 w-4" aria-hidden="true" />
+          <Save class="size-4" aria-hidden="true" />
           Save {{ config.singularLabel }}
         </Button>
         <Button
@@ -183,13 +183,13 @@ const b = useLayoutBuilder(props.config)
         >
           <component
             :is="config.kind === 'header' ? PanelTop : PanelBottom"
-            class="h-4 w-4"
+            class="size-4"
             aria-hidden="true"
           />
           {{ b.mode.value === 'frontend' ? 'Backend editor' : 'Frontend editor' }}
         </Button>
         <Button variant="outline" @click="b.exportJson(b.activeLayout.value)">
-          <Download class="h-4 w-4" aria-hidden="true" />
+          <Download class="size-4" aria-hidden="true" />
           Export
         </Button>
       </div>

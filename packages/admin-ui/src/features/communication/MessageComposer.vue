@@ -95,7 +95,7 @@ function onKeydown(event: KeyboardEvent) {
       role="status"
       class="flex items-center gap-2 rounded-lg border border-border bg-muted px-3 py-2 text-xs text-muted-foreground"
     >
-      <Clock class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <Clock class="size-3.5 shrink-0" aria-hidden="true" />
       <span>{{ disabledReason }}</span>
     </div>
 
@@ -144,7 +144,7 @@ function onKeydown(event: KeyboardEvent) {
             aria-label="Attach files"
             @click="fileInputRef?.click()"
           >
-            <Paperclip class="h-4 w-4" aria-hidden="true" />
+            <Paperclip class="size-4" aria-hidden="true" />
             Attach
           </Button>
           <slot name="actions" />
@@ -156,7 +156,7 @@ function onKeydown(event: KeyboardEvent) {
           :disabled="isBlocked || (!text.trim() && files.length === 0)"
           @click="submit"
         >
-          <Send class="h-3.5 w-3.5" aria-hidden="true" />
+          <Send class="size-3.5" aria-hidden="true" />
           Send
         </Button>
       </div>

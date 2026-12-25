@@ -96,7 +96,7 @@ const actionLabels: Record<string, string> = {
       v-if="node.kind !== 'trigger'"
       :data-input-node-id="node.id"
       title="Drop connection here"
-      class="absolute -top-1.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-card bg-border transition-transform hover:scale-125 hover:bg-primary"
+      class="absolute -top-1.5 left-1/2 size-3.5 -translate-x-1/2 rounded-full border-2 border-card bg-border transition-transform hover:scale-125 hover:bg-primary"
       aria-hidden="true"
     />
 
@@ -106,9 +106,9 @@ const actionLabels: Record<string, string> = {
       @pointerdown.stop="emit('dragStart', node.id, $event)"
     >
       <div class="flex min-w-0 items-center gap-1.5">
-        <GripVertical class="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+        <GripVertical class="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden="true" />
         <Badge variant="outline" :class="cn('gap-1 px-1.5 py-0 text-[10px]', kindMeta.badgeClass)">
-          <component :is="kindMeta.icon" class="h-3 w-3" aria-hidden="true" />
+          <component :is="kindMeta.icon" class="size-3" aria-hidden="true" />
           {{ kindMeta.label }}
         </Badge>
       </div>
@@ -120,7 +120,7 @@ const actionLabels: Record<string, string> = {
         class="cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
         @click.stop="emit('delete', node.id)"
       >
-        <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+        <Trash2 class="size-3.5" aria-hidden="true" />
       </button>
     </div>
 
@@ -193,14 +193,14 @@ const actionLabels: Record<string, string> = {
         type="button"
         aria-label="Connect Yes branch"
         title="Drag to connect Yes branch"
-        class="absolute -bottom-1.5 left-[30%] h-3.5 w-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-success transition-transform hover:scale-125"
+        class="absolute -bottom-1.5 left-[30%] size-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-success transition-transform hover:scale-125"
         @pointerdown.stop="emit('connectStart', node.id, 'true', $event)"
       />
       <button
         type="button"
         aria-label="Connect No branch"
         title="Drag to connect No branch"
-        class="absolute -bottom-1.5 left-[70%] h-3.5 w-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-destructive transition-transform hover:scale-125"
+        class="absolute -bottom-1.5 left-[70%] size-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-destructive transition-transform hover:scale-125"
         @pointerdown.stop="emit('connectStart', node.id, 'false', $event)"
       />
     </template>
@@ -209,7 +209,7 @@ const actionLabels: Record<string, string> = {
       type="button"
       aria-label="Connect next step"
       title="Drag to connect to another node"
-      class="absolute -bottom-1.5 left-1/2 h-3.5 w-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-primary transition-transform hover:scale-125"
+      class="absolute -bottom-1.5 left-1/2 size-3.5 -translate-x-1/2 cursor-crosshair rounded-full border-2 border-card bg-primary transition-transform hover:scale-125"
       @pointerdown.stop="emit('connectStart', node.id, 'default', $event)"
     />
   </div>

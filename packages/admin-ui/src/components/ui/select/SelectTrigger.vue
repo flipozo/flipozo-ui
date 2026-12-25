@@ -32,7 +32,7 @@ const props = withDefaults(defineProps<SelectTriggerProps>(), {
     <slot />
     <SelectIcon as-child>
       <ChevronDown
-        class="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 group-aria-expanded:rotate-180"
+        class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 group-aria-expanded:rotate-180"
         aria-hidden="true"
       />
     </SelectIcon>

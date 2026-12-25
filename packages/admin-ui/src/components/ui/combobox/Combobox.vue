@@ -116,7 +116,7 @@ function handleBackspace(event: KeyboardEvent) {
             class="cursor-pointer rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             @click.stop="removeValue(val)"
           >
-            <X class="h-3 w-3" aria-hidden="true" />
+            <X class="size-3" aria-hidden="true" />
           </button>
         </span>
       </template>
@@ -133,7 +133,7 @@ function handleBackspace(event: KeyboardEvent) {
         aria-label="Toggle options"
         class="ml-auto text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50 cursor-pointer"
       >
-        <ChevronsUpDown class="h-4 w-4 shrink-0" aria-hidden="true" />
+        <ChevronsUpDown class="size-4 shrink-0" aria-hidden="true" />
       </ComboboxTrigger>
     </ComboboxAnchor>
 

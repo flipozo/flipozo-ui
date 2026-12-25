@@ -56,7 +56,7 @@ function select(value: 'up' | 'down') {
         "
         @click="select('up')"
       >
-        <ThumbsUp class="h-4 w-4" aria-hidden="true" />
+        <ThumbsUp class="size-4" aria-hidden="true" />
         {{ yesLabel }}
       </Button>
       <Button
@@ -74,7 +74,7 @@ function select(value: 'up' | 'down') {
         "
         @click="select('down')"
       >
-        <ThumbsDown class="h-4 w-4" aria-hidden="true" />
+        <ThumbsDown class="size-4" aria-hidden="true" />
         {{ noLabel }}
       </Button>
     </div>

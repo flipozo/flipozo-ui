@@ -156,7 +156,7 @@ function handleCreateOrder() {
           </CardHeader>
           <CardContent class="space-y-4 pt-5">
             <div class="flex items-center gap-2 rounded-lg border border-input bg-card pl-3 pr-1.5">
-              <Search class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Search class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <input
                 v-model="productQuery"
                 type="text"
@@ -197,7 +197,7 @@ function handleCreateOrder() {
                     aria-label="Remove product"
                     @click="removeProduct(item.product.id)"
                   >
-                    <Trash2 class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <Trash2 class="size-4 text-muted-foreground" aria-hidden="true" />
                   </Button>
                 </div>
               </div>
@@ -251,7 +251,7 @@ function handleCreateOrder() {
           <CardContent class="space-y-3 pt-5">
             <div class="relative">
               <Search
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <Input
@@ -280,7 +280,7 @@ function handleCreateOrder() {
                 class="flex w-full items-center gap-1.5 px-3 py-2 text-left text-sm font-medium text-primary hover:bg-muted cursor-pointer"
                 @click="emit('createCustomer', customerQuery.trim())"
               >
-                <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+                <Plus class="size-3.5" aria-hidden="true" />
                 Create "{{ customerQuery.trim() }}"
               </button>
             </div>
@@ -299,7 +299,7 @@ function handleCreateOrder() {
                 aria-label="Clear customer"
                 @click="selectedCustomer = null"
               >
-                <X class="h-4 w-4" aria-hidden="true" />
+                <X class="size-4" aria-hidden="true" />
               </Button>
             </div>
           </CardContent>
@@ -313,11 +313,11 @@ function handleCreateOrder() {
             <Button
               variant="ghost"
               size="icon"
-              class="h-7 w-7"
+              class="size-7"
               aria-label="Edit labels"
               @click="editingLabels = !editingLabels"
             >
-              <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <Pencil class="size-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="space-y-3 pt-5">
@@ -329,7 +329,7 @@ function handleCreateOrder() {
                 @keyup.enter="addLabel"
               />
               <Button variant="outline" size="icon" aria-label="Add label" @click="addLabel">
-                <Plus class="h-4 w-4" aria-hidden="true" />
+                <Plus class="size-4" aria-hidden="true" />
               </Button>
             </div>
             <div
@@ -342,7 +342,7 @@ function handleCreateOrder() {
                   class="hover:text-destructive cursor-pointer"
                   @click="removeLabel(lbl)"
                 >
-                  <X class="h-3 w-3" aria-hidden="true" />
+                  <X class="size-3" aria-hidden="true" />
                 </button>
               </Badge>
               <span v-if="labels.length === 0" class="text-xs text-muted-foreground"
@@ -362,7 +362,7 @@ function handleCreateOrder() {
         </DialogHeader>
         <div class="relative">
           <Search
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input v-model="productQuery" placeholder="Search by name or SKU..." class="pl-9" />

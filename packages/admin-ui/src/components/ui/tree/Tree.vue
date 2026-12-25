@@ -43,7 +43,7 @@ const emit = defineEmits<{
         v-if="item.hasChildren"
         :class="
           cn(
-            'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform',
+            'size-3.5 shrink-0 text-muted-foreground transition-transform',
             isExpanded && 'rotate-90',
           )
         "
@@ -52,10 +52,10 @@ const emit = defineEmits<{
       <span v-else class="w-3.5 shrink-0" />
       <Folder
         v-if="item.hasChildren"
-        class="h-4 w-4 shrink-0 text-muted-foreground"
+        class="size-4 shrink-0 text-muted-foreground"
         aria-hidden="true"
       />
-      <FileText v-else class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <FileText v-else class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span class="truncate">{{ item.value.title }}</span>
     </TreeItem>
   </TreeRoot>

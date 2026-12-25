@@ -12,6 +12,6 @@ const props = defineProps<{
   <RekaColorSwatch
     :color="color"
     :style="{ backgroundColor: color }"
-    :class="cn('h-6 w-6 rounded-md border border-border', props.class)"
+    :class="cn('size-6 rounded-md border border-border', props.class)"
   />
 </template>

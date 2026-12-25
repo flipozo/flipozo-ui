@@ -57,7 +57,7 @@ const emit = defineEmits<{
         <Star
           :class="
             cn(
-              'h-4 w-4 transition-colors',
+              'size-4 transition-colors',
               item <= (modelValue ?? 0)
                 ? 'fill-[#f5b849] text-[#f5b849]'
                 : emptyStyle === 'filled'

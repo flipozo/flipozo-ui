@@ -24,7 +24,7 @@ const buttonVariants = tv({
       sm: 'h-auto min-h-8 px-3 py-1.5 text-xs',
       md: 'h-auto min-h-[36px] px-4 py-[7px]',
       lg: 'h-auto min-h-10 px-5 py-2 text-base',
-      icon: 'h-9 w-9 p-0',
+      icon: 'size-9 p-0',
     },
   },
   defaultVariants: {

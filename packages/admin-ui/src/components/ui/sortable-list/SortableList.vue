@@ -114,7 +114,7 @@ function onDragEnd() {
         @keydown.down.prevent="moveItem(index, index + 1)"
       >
         <div class="flex min-w-0 flex-1 items-center gap-2.5">
-          <GripVertical class="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <GripVertical class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <slot name="item" :item="item" :index="index">
             <div class="min-w-0">
               <p class="truncate font-medium text-foreground">{{ item.label }}</p>

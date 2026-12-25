@@ -43,7 +43,7 @@ const emit = defineEmits<{
       v-for="(id, index) in length"
       :key="id"
       :index="index"
-      class="h-10 w-10 rounded-md border border-input bg-card text-center text-sm font-medium text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      class="size-10 rounded-md border border-input bg-card text-center text-sm font-medium text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
     />
   </PinInputRoot>
 </template>

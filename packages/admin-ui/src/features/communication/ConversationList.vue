@@ -70,7 +70,7 @@ function onSearchInput(val: string) {
     <div v-if="searchable || filters.length > 0" class="space-y-2.5 border-b border-border p-3">
       <div v-if="searchable" class="relative">
         <Search
-          class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -128,7 +128,7 @@ function onSearchInput(val: string) {
             <Avatar :src="item.avatarUrl" :name="item.name" size="md" />
             <span
               v-if="item.online"
-              class="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-card bg-success"
+              class="absolute right-0 bottom-0 size-2.5 rounded-full border-2 border-card bg-success"
               aria-label="Online"
             />
           </div>
@@ -151,7 +151,7 @@ function onSearchInput(val: string) {
               <div class="flex shrink-0 items-center gap-1">
                 <Bot
                   v-if="item.isAutomated"
-                  class="h-3 w-3 text-muted-foreground"
+                  class="size-3 text-muted-foreground"
                   aria-label="Automated"
                 />
                 <Badge v-if="item.channel" variant="outline" class="px-1.5 py-0 text-[10px]">

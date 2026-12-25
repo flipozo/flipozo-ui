@@ -17,8 +17,8 @@ const props = withDefaults(defineProps<SheetContentProps>(), {
 })
 
 const sideClasses: Record<NonNullable<SheetContentProps['side']>, string> = {
-  right: 'inset-y-0 right-0 h-full w-full max-w-md border-l',
-  left: 'inset-y-0 left-0 h-full w-full max-w-xs border-r',
+  right: 'inset-y-0 right-0 size-full max-w-md border-l',
+  left: 'inset-y-0 left-0 size-full max-w-xs border-r',
   top: 'inset-x-0 top-0 w-full border-b',
   bottom: 'inset-x-0 bottom-0 w-full border-t',
 }
@@ -43,7 +43,7 @@ const sideClasses: Record<NonNullable<SheetContentProps['side']>, string> = {
         aria-label="Close panel"
         class="absolute right-4 top-4 rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
       >
-        <X class="h-4 w-4" aria-hidden="true" />
+        <X class="size-4" aria-hidden="true" />
       </DialogClose>
     </DialogContent>
   </DialogPortal>

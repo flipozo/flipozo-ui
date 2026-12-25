@@ -37,7 +37,7 @@ function handleClick(href: string | undefined, event: MouseEvent) {
       >
         <ChevronRight
           v-if="index > 0"
-          class="h-3.5 w-3.5 shrink-0 text-muted-foreground/60"
+          class="size-3.5 shrink-0 text-muted-foreground/60"
           aria-hidden="true"
         />
         <span

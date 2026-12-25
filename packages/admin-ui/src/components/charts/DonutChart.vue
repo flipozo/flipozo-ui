@@ -73,7 +73,7 @@ const tooltipTriggers = {
       </div>
 
       <div v-else class="flex flex-col items-center gap-5 sm:flex-row">
-        <div class="relative h-40 w-40 shrink-0" role="img" :aria-label="title || 'Donut chart'">
+        <div class="relative size-40 shrink-0" role="img" :aria-label="title || 'Donut chart'">
           <VisSingleContainer :data="data" :height="160">
             <VisDonut
               :value="value"
@@ -96,7 +96,7 @@ const tooltipTriggers = {
           >
             <span class="flex items-center gap-2 text-foreground">
               <span
-                class="h-2.5 w-2.5 shrink-0 rounded-full"
+                class="size-2.5 shrink-0 rounded-full"
                 :style="{ backgroundColor: seg.color }"
               />
               {{ seg.label }}

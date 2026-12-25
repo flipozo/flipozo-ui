@@ -92,7 +92,7 @@ function isGroupOpen(id: string): boolean {
 </script>
 
 <template>
-  <div class="flex h-full w-full overflow-hidden">
+  <div class="flex size-full overflow-hidden">
     <!-- Desktop Secondary Settings Sidebar -->
     <aside
       aria-label="Settings sections"
@@ -100,7 +100,7 @@ function isGroupOpen(id: string): boolean {
     >
       <div class="shrink-0 border-b border-sidebar-border/70 px-4 py-3">
         <div class="flex h-7 items-center gap-2.5 px-1.5 text-foreground">
-          <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+          <PanelLeft class="size-5 shrink-0" aria-hidden="true" />
           <h2 class="text-base font-medium">{{ title }}</h2>
         </div>
       </div>
@@ -131,7 +131,7 @@ function isGroupOpen(id: string): boolean {
                   v-if="item.icon"
                   :class="
                     cn(
-                      'h-4 w-4 shrink-0 transition-colors',
+                      'size-4 shrink-0 transition-colors',
                       hasActiveChild(item)
                         ? 'text-foreground'
                         : 'text-muted-foreground group-hover:text-foreground',
@@ -144,7 +144,7 @@ function isGroupOpen(id: string): boolean {
               <ChevronRight
                 :class="
                   cn(
-                    'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
+                    'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
                     isGroupOpen(item.id) && 'rotate-90',
                   )
                 "
@@ -202,7 +202,7 @@ function isGroupOpen(id: string): boolean {
                 v-if="item.icon"
                 :class="
                   cn(
-                    'h-4 w-4 shrink-0 transition-colors',
+                    'size-4 shrink-0 transition-colors',
                     modelValue === item.id
                       ? 'text-foreground'
                       : 'text-muted-foreground group-hover:text-foreground',
@@ -228,7 +228,7 @@ function isGroupOpen(id: string): boolean {
         <SheetDescription class="sr-only">Settings navigation sections</SheetDescription>
         <div class="border-b border-sidebar-border/70 px-4 py-3">
           <div class="flex h-7 items-center gap-2.5 px-1.5 text-foreground">
-            <PanelLeft class="h-5 w-5 shrink-0" aria-hidden="true" />
+            <PanelLeft class="size-5 shrink-0" aria-hidden="true" />
             <span class="text-base font-medium">{{ title }}</span>
           </div>
         </div>
@@ -256,7 +256,7 @@ function isGroupOpen(id: string): boolean {
                   <component
                     :is="item.icon"
                     v-if="item.icon"
-                    class="h-4 w-4 shrink-0"
+                    class="size-4 shrink-0"
                     aria-hidden="true"
                   />
                   <span class="block truncate leading-tight">{{ item.label }}</span>
@@ -264,7 +264,7 @@ function isGroupOpen(id: string): boolean {
                 <ChevronRight
                   :class="
                     cn(
-                      'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
+                      'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
                       isGroupOpen(item.id) && 'rotate-90',
                     )
                   "
@@ -320,7 +320,7 @@ function isGroupOpen(id: string): boolean {
                 <component
                   :is="item.icon"
                   v-if="item.icon"
-                  class="h-4 w-4 shrink-0"
+                  class="size-4 shrink-0"
                   aria-hidden="true"
                 />
                 <div class="min-w-0 flex-1">
@@ -344,10 +344,10 @@ function isGroupOpen(id: string): boolean {
           <button
             type="button"
             aria-label="Open settings menu"
-            class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted md:hidden cursor-pointer"
+            class="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted md:hidden cursor-pointer"
             @click="mobileOpen = true"
           >
-            <PanelLeft class="h-4 w-4" aria-hidden="true" />
+            <PanelLeft class="size-4" aria-hidden="true" />
           </button>
           <div class="min-w-0">
             <h1 class="truncate text-sm font-semibold text-title">

@@ -136,9 +136,9 @@ function addLabel() {
             >
               <div class="flex min-w-0 items-center gap-3">
                 <div
-                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
+                  class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
                 >
-                  <Package class="h-4 w-4" aria-hidden="true" />
+                  <Package class="size-4" aria-hidden="true" />
                 </div>
                 <span class="truncate font-medium text-foreground">{{ item.name }}</span>
               </div>
@@ -251,7 +251,7 @@ function addLabel() {
                         aria-label="Copy license key"
                         @click="copyText(lic.key, 'License key copied')"
                       >
-                        <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                        <Copy class="size-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
@@ -272,9 +272,9 @@ function addLabel() {
             <ol class="relative space-y-5 border-l border-dashed border-border pl-6">
               <li v-for="act in order.activities" :key="act.id" class="relative">
                 <span
-                  class="absolute -left-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-success text-white"
+                  class="absolute -left-[33px] top-0.5 flex size-4 items-center justify-center rounded-full bg-success text-white"
                 >
-                  <Check class="h-2.5 w-2.5" aria-hidden="true" />
+                  <Check class="size-2.5" aria-hidden="true" />
                 </span>
                 <p class="text-xs text-muted-foreground">{{ act.time }}</p>
                 <div class="mt-0.5 flex items-center gap-2">
@@ -295,7 +295,7 @@ function addLabel() {
             class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
           >
             <CardTitle class="text-base">Customer Information</CardTitle>
-            <MoreVertical class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+            <MoreVertical class="size-4 text-muted-foreground" aria-hidden="true" />
           </CardHeader>
           <CardContent class="space-y-4 pt-5 text-sm">
             <div class="flex items-center gap-3">
@@ -322,7 +322,7 @@ function addLabel() {
                 aria-label="Copy email"
                 @click="copyText(order.customer.email, 'Email copied')"
               >
-                <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                <Copy class="size-3.5" aria-hidden="true" />
               </button>
             </div>
 
@@ -351,11 +351,11 @@ function addLabel() {
             <Button
               variant="ghost"
               size="icon"
-              class="h-7 w-7"
+              class="size-7"
               aria-label="Edit notes"
               @click="toggleNotes"
             >
-              <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <Pencil class="size-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="pt-5 text-sm">
@@ -377,11 +377,11 @@ function addLabel() {
             <Button
               variant="ghost"
               size="icon"
-              class="h-7 w-7"
+              class="size-7"
               aria-label="Edit labels"
               @click="editingLabels = !editingLabels"
             >
-              <Pencil class="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+              <Pencil class="size-3.5 text-muted-foreground" aria-hidden="true" />
             </Button>
           </CardHeader>
           <CardContent class="space-y-2.5 pt-5">

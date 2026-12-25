@@ -33,7 +33,7 @@ const emit = defineEmits<{
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative w-56">
             <Search
-              class="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              class="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <Input
@@ -44,11 +44,11 @@ const emit = defineEmits<{
             />
           </div>
           <Button variant="outline" @click="emit('import')">
-            <Upload class="h-4 w-4" aria-hidden="true" />
+            <Upload class="size-4" aria-hidden="true" />
             Import {{ singularLabel }}
           </Button>
           <Button @click="emit('add')">
-            <Plus class="h-4 w-4" aria-hidden="true" />
+            <Plus class="size-4" aria-hidden="true" />
             Add new {{ singularLabel }}
           </Button>
         </div>
@@ -69,7 +69,7 @@ const emit = defineEmits<{
           >
             <Star
               :class="[
-                'h-4 w-4 shrink-0',
+                'size-4 shrink-0',
                 layout.isDefault ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40',
               ]"
               aria-hidden="true"
@@ -79,7 +79,7 @@ const emit = defineEmits<{
 
           <div class="flex items-center gap-2">
             <Button @click="emit('edit', layout.id)">
-              <Pencil class="h-3.5 w-3.5" aria-hidden="true" />
+              <Pencil class="size-3.5" aria-hidden="true" />
               Edit
             </Button>
             <ActionMenu

@@ -52,9 +52,7 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
 </script>
 
 <template>
-  <div
-    :class="cn('flex items-end gap-2.5', isOutgoing ? 'flex-row-reverse' : 'flex-row', props.class)"
-  >
+  <div :class="cn('flex items-end gap-2.5', isOutgoing && 'flex-row-reverse', props.class)">
     <Avatar :src="avatarUrl" :name="avatarName" size="sm" class="shrink-0" />
 
     <div :class="cn('flex max-w-[78%] flex-col gap-1', isOutgoing ? 'items-end' : 'items-start')">
@@ -67,7 +65,7 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
           v-if="context.thumbnailUrl && !contextThumbFailed"
           :src="context.thumbnailUrl"
           :alt="context.label"
-          class="h-8 w-8 shrink-0 rounded object-cover border border-border"
+          class="size-8 shrink-0 rounded object-cover border border-border"
           @error="contextThumbFailed = true"
         />
         <div class="min-w-0">
@@ -128,27 +126,27 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
           variant="outline"
           class="gap-1 px-1.5 py-0 text-[10px] font-medium"
         >
-          <Bot class="h-2.5 w-2.5" aria-hidden="true" />
+          <Bot class="size-2.5" aria-hidden="true" />
           Automated
         </Badge>
 
         <template v-if="isOutgoing && status">
           <Clock
             v-if="status === 'queued' || status === 'sending'"
-            class="h-3 w-3"
+            class="size-3"
             :aria-label="status === 'queued' ? 'Queued' : 'Sending'"
           />
-          <Check v-else-if="status === 'sent'" class="h-3 w-3" aria-label="Sent" />
+          <Check v-else-if="status === 'sent'" class="size-3" aria-label="Sent" />
           <CheckCheck
             v-else-if="status === 'delivered' || status === 'read'"
-            :class="cn('h-3 w-3', status === 'read' && 'text-primary')"
+            :class="cn('size-3', status === 'read' && 'text-primary')"
             :aria-label="status === 'read' ? 'Read' : 'Delivered'"
           />
           <span
             v-else-if="status === 'failed'"
             class="inline-flex items-center gap-1 text-destructive"
           >
-            <AlertCircle class="h-3 w-3" aria-label="Failed" />
+            <AlertCircle class="size-3" aria-label="Failed" />
             <span>Failed</span>
             <button
               v-if="id !== undefined"
@@ -156,7 +154,7 @@ const avatarName = computed(() => props.sender || (isOutgoing.value ? 'You' : 'C
               class="inline-flex cursor-pointer items-center gap-0.5 font-medium underline hover:opacity-80"
               @click="emit('retry', id)"
             >
-              <RotateCw class="h-2.5 w-2.5" aria-hidden="true" />
+              <RotateCw class="size-2.5" aria-hidden="true" />
               Retry
             </button>
           </span>

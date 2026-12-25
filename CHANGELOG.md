@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9 (2026-12-25)
+
+- **Tailwind v4 Class Cleanup**:
+  - Merged 318 equal `h-* w-*` / `w-* h-*` utility pairs into Tailwind v4 `size-*` shorthands across 82 components in `@flipozo/admin-ui` (including `Alert` `size-4`/`size-6` and `Button` `size-9`).
+  - Removed redundant `flex-row` fallback in `MessageBubble.vue` while preserving intentional overrides on `CardHeader`, `SheetFooter`, and `<svg>`.
+
 ## 0.1.8 (2026-12-25)
 
 - **Navigation & Command Palette**:

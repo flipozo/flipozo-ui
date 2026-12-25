@@ -111,10 +111,10 @@ const filteredItems = computed(() => {
       >
         <div class="relative flex flex-col items-center">
           <span
-            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-card text-[#5c6cf0]"
+            class="flex size-7 shrink-0 items-center justify-center rounded-full border border-border bg-card text-[#5c6cf0]"
             aria-hidden="true"
           >
-            <component :is="item.icon ?? Layers" class="h-3.5 w-3.5" />
+            <component :is="item.icon ?? Layers" class="size-3.5" />
           </span>
           <span
             v-if="index < filteredItems.length - 1"

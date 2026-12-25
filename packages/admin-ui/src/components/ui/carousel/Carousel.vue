@@ -25,9 +25,9 @@ const props = withDefaults(
     <div class="flex items-center gap-2">
       <CarouselPrevious
         aria-label="Previous slide"
-        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
       >
-        <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+        <ChevronLeft class="size-4" aria-hidden="true" />
       </CarouselPrevious>
 
       <CarouselViewport class="flex-1 overflow-hidden rounded-lg border border-border">
@@ -40,9 +40,9 @@ const props = withDefaults(
 
       <CarouselNext
         aria-label="Next slide"
-        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
+        class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground hover:bg-muted disabled:opacity-40 cursor-pointer"
       >
-        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+        <ChevronRight class="size-4" aria-hidden="true" />
       </CarouselNext>
     </div>
   </CarouselRoot>

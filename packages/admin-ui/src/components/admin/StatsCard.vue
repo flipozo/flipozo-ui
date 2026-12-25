@@ -39,7 +39,7 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
 <template>
   <Card :class="cn('p-4', props.class)">
     <div v-if="loading" class="space-y-3">
-      <Skeleton class="h-10 w-10 rounded-lg" />
+      <Skeleton class="size-10 rounded-lg" />
       <Skeleton class="h-4 w-24" />
       <Skeleton class="h-7 w-28" />
       <Skeleton class="h-3 w-20" />
@@ -49,13 +49,13 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
         v-if="icon"
         :class="
           cn(
-            'mb-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+            'mb-3 flex size-10 shrink-0 items-center justify-center rounded-lg',
             TONE_CLASSES[tone],
             iconClass,
           )
         "
       >
-        <component :is="icon" class="h-5 w-5" aria-hidden="true" />
+        <component :is="icon" class="size-5" aria-hidden="true" />
       </div>
 
       <p class="truncate text-[13px] font-normal text-muted-foreground">
@@ -81,8 +81,8 @@ const props = withDefaults(defineProps<StatsCardProps>(), {
             )
           "
         >
-          <TrendingUp v-if="trend === 'up'" class="h-3.5 w-3.5" aria-hidden="true" />
-          <TrendingDown v-else-if="trend === 'down'" class="h-3.5 w-3.5" aria-hidden="true" />
+          <TrendingUp v-if="trend === 'up'" class="size-3.5" aria-hidden="true" />
+          <TrendingDown v-else-if="trend === 'down'" class="size-3.5" aria-hidden="true" />
           {{ change }}
         </span>
         <span v-if="description" class="text-muted-foreground">{{ description }}</span>

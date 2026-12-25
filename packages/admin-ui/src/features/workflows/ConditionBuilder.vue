@@ -111,7 +111,7 @@ function removeRule(id: string) {
       </div>
 
       <Button variant="outline" size="sm" :disabled="disabled" @click="addRule">
-        <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+        <Plus class="size-3.5" aria-hidden="true" />
         Add Rule
       </Button>
     </div>
@@ -174,7 +174,7 @@ function removeRule(id: string) {
           aria-label="Remove rule"
           @click="removeRule(rule.id)"
         >
-          <Trash2 class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <Trash2 class="size-4 text-muted-foreground" aria-hidden="true" />
         </Button>
       </div>
     </div>

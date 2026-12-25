@@ -88,7 +88,7 @@ function gridClassForRow(row: BuilderRow): string {
               </template>
               <template v-else>
                 <span class="inline-flex items-center gap-1.5 opacity-85">
-                  <component :is="getDef(el.type)?.icon" class="h-3.5 w-3.5" aria-hidden="true" />
+                  <component :is="getDef(el.type)?.icon" class="size-3.5" aria-hidden="true" />
                   {{
                     el.settings.links ||
                     el.settings.methods ||

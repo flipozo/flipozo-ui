@@ -52,7 +52,7 @@ async function confirm() {
 
       <div class="flex items-center gap-3.5 px-6 py-5">
         <span
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+          class="flex size-9 shrink-0 items-center justify-center rounded-lg"
           :class="
             variant === 'destructive'
               ? 'bg-destructive-subtle text-destructive'
@@ -60,7 +60,7 @@ async function confirm() {
           "
           aria-hidden="true"
         >
-          <AlertCircle class="h-5 w-5" />
+          <AlertCircle class="size-5" />
         </span>
         <div class="min-w-0 flex-1 space-y-2">
           <AlertDialogDescription v-if="description">
