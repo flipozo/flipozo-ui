@@ -165,6 +165,7 @@ const bulkActions: BulkActionItem<DemoUserRecord>[] = [
 
     <DataTable
       mode="client"
+      storage-key="playground-datatable-showcase"
       :columns="columns"
       :rows="rows"
       :get-row-id="(r) => r.id"

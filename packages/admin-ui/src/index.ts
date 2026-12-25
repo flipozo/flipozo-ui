@@ -24,6 +24,7 @@ export type {
 export { ADMIN_UI_CONTEXT_KEY } from './types/config'
 export type {
   SortDirection,
+  DataTablePersistedState,
   DataTableQueryState,
   DataTableColumn,
   DataTableFilterOption,

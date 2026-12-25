@@ -2,6 +2,10 @@
 
 ## 0.1.9 (2026-12-25)
 
+- **DataTable Preference Persistence & Modular Refactor**:
+  - Added optional client-side preference persistence (`storageKey`, `persistColumns` default `true`, `persistSort` default `false`) stored in `localStorage` under `flipozo:datatable:${storageKey}` with SSR/error guards, `pageSizeOptions` validation, column/sort sanitization, `server`-mode `query-change` sync, and dynamic `storageKey` re-hydration (`DataTablePersistedState`).
+  - Refactored `DataTable` into a self-contained module at `packages/admin-ui/src/components/admin/data-table/` (`DataTable.vue`, `DataTableToolbar.vue`, `DataTablePagination.vue`, `useDataTableQuery.ts`, `useDataTableSelection.ts`, `useDataTablePersistence.ts`, `index.ts`) with zero breaking changes to public exports.
+  - Added 8 persistence tests in `tests/datatable-persistence.test.ts`, documented `storage-key` usage in `packages/admin-ui/README.md`, and wired `storage-key` into `DataTableShowcase.vue`.
 - **Tailwind v4 Class Cleanup**:
   - Merged 318 equal `h-* w-*` / `w-* h-*` utility pairs into Tailwind v4 `size-*` shorthands across 82 components in `@flipozo/admin-ui` (including `Alert` `size-4`/`size-6` and `Button` `size-9`).
   - Removed redundant `flex-row` fallback in `MessageBubble.vue` while preserving intentional overrides on `CardHeader`, `SheetFooter`, and `<svg>`.

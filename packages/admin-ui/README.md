@@ -44,6 +44,25 @@ const config: AdminUiConfig = {
 </template>
 ```
 
+## DataTable Preference Persistence
+
+Pass an optional `storage-key` to `<DataTable>` to persist user preferences in `localStorage` under `flipozo:datatable:${storageKey}` (SSR-safe and guarded against storage/JSON errors). Page number, search, and filters are intentionally never persisted.
+
+```vue
+<DataTable
+  storage-key="users-table"
+  :persist-columns="true"
+  :persist-sort="false"
+  :columns="columns"
+  :rows="rows"
+  :get-row-id="(row) => row.id"
+/>
+```
+
+- `storage-key` (`string`, optional): Enables persistence for `pageSize` (validated against `pageSizeOptions`).
+- `persist-columns` (`boolean`, default `true`): Persists hidden column IDs when `storage-key` is set.
+- `persist-sort` (`boolean`, default `false`): Persists `sortBy` and `sortDir` when enabled and the column has `sortable: true`.
+
 ## Exports & Subpath Entry Points
 
 - `@flipozo/admin-ui` — full barrel (UI primitives, layouts, features, composables, formatters, and types)

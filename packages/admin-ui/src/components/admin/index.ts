@@ -11,8 +11,12 @@ export { default as ConfirmDialog } from './ConfirmDialog.vue'
 export { default as FileUpload } from './FileUpload.vue'
 export { default as FilterBar } from './FilterBar.vue'
 export { default as BulkActions } from './BulkActions.vue'
-export { default as DataTableToolbar } from './DataTableToolbar.vue'
-export { default as DataTable } from './DataTable.vue'
+export {
+  DataTable,
+  DataTableToolbar,
+  DataTablePagination,
+  type ColumnVisibilityOption,
+} from './data-table'
 export { default as GettingStarted } from './GettingStarted.vue'
 export { default as RecentActivities } from './RecentActivities.vue'
 export type { StatsCardProps } from './StatsCard.vue'
@@ -20,7 +24,6 @@ export type { StatOverviewItem, StatRangeOption } from './StatsOverview.vue'
 export type { FormFieldProps } from './FormField.vue'
 export type { ConfirmDialogProps } from './ConfirmDialog.vue'
 export type { UploadedFileItem } from './FileUpload.vue'
-export type { ColumnVisibilityOption } from './DataTableToolbar.vue'
 export type { GettingStartedItem } from './GettingStarted.vue'
 export type { RecentActivityItem, RecentActivityFilter } from './RecentActivities.vue'
 export { default as EntityCell } from './EntityCell.vue'

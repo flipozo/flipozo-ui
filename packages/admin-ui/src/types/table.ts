@@ -2,6 +2,13 @@ import type { Component } from 'vue'
 
 export type SortDirection = 'asc' | 'desc'
 
+export interface DataTablePersistedState {
+  pageSize?: number
+  hiddenColumns?: string[]
+  sortBy?: string
+  sortDir?: SortDirection
+}
+
 export interface DataTableQueryState {
   page: number
   pageSize: number
