@@ -95,6 +95,26 @@ Compose multi-step setup wizards using zero-mock, backend-agnostic primitives:
 </InstallerShell>
 ```
 
+## Media Library (`@flipozo/admin-ui/media-library`)
+
+Use `MediaLibraryView` as a high-level wrapper, or compose the modular primitives directly (`MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, `MediaUploadDialog`).
+
+- `showQuota` defaults to `false` (no hardcoded `100 MB` bar). Pass `:show-quota="true"`, optional server-provided `:used-bytes`, and optional `:quota-bytes` (when omitted/null, only `"X used"` renders with no limit bar).
+- Pass `:loading="true"` for server fetch states; wire `@upload` and `@delete-assets` to your backend.
+
+```vue
+<MediaLibraryView
+  v-model="assets"
+  v-model:folders="folders"
+  :show-quota="true"
+  :used-bytes="serverUsedBytes"
+  :quota-bytes="serverQuotaBytes"
+  :uploading="uploading"
+  @upload="handleUpload"
+  @delete-assets="handleDelete"
+/>
+```
+
 ## Verification
 
 After editing `packages/admin-ui`, always build it before running workspace `typecheck` or `apps/playground` build:

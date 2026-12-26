@@ -2,6 +2,11 @@
 
 ## 0.1.9 (2026-12-25)
 
+- **Media Library Modularization (`@flipozo/admin-ui/media-library`)**:
+  - Split `MediaLibraryView` into focused, backend-agnostic components: `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, and `MediaUploadDialog` with shared `types.ts` (`MediaKind`, `MediaAsset`, `MediaViewMode`) and `helpers.ts`.
+  - Refactored `MediaLibraryView` to hide the storage quota bar by default (`showQuota: false`, `quotaBytes: null`), support optional server-provided `usedBytes` and `loading`, and expose `#toolbar-extra`, `#quota`, and `#asset-actions` slots.
+  - Added private-asset handling in `MediaInspectorSheet` (hiding Download, Copy, and URL input when `asset.url` is empty) and added destination folder selection in `MediaUploadDialog`.
+  - Added `tests/media-library.test.ts` and documented `@flipozo/admin-ui/media-library` usage in `SKILL.md`.
 - **Installer Primitives (`@flipozo/admin-ui/installer`)**:
   - Replaced mock-coupled `ScriptInstallerView` with composable, zero-mock, backend-agnostic primitives: `InstallerShell`, `InstallerRequirementsList`, `InstallerTaskList`, and `InstallerSummaryCard`.
   - Exported `InstallerStep`, `InstallerRequirement` (adding `'failed'`), and `InstallerTask` (adding `'failed'`, optional `duration`, and optional `error`) from `features/installer/types.ts`.

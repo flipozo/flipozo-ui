@@ -508,7 +508,8 @@ describe('Audit enhancements & new components', () => {
     expect(customBtn?.textContent).toContain('Set logo.svg as Logo')
 
     // Triggering image @error falls back to Lucide icon (removes <img>)
-    await gridImg.trigger('error')
+    const activeGridImg = wrapper.find('img[src="https://example.com/logo.svg"]')
+    await activeGridImg.trigger('error')
     expect(wrapper.find('img[src="https://example.com/logo.svg"]').exists()).toBe(false)
 
     // Upload Files modal emits `upload` with File[]

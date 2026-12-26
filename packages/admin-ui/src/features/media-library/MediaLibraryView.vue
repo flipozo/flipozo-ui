@@ -1,22 +1,8 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
-import {
-  Copy,
-  Download,
-  FileAudio,
-  FileText,
-  FileVideo,
-  Folder,
-  Image as ImageIcon,
-  LayoutGrid,
-  List,
-  Search,
-  Trash2,
-} from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
+import { computed, getCurrentInstance, nextTick, ref } from 'vue'
+import { Copy, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -26,65 +12,35 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/composables/useToast'
-import { formatFileSize } from '@/lib/formatters'
-import {
-  ConfirmDialog,
-  EmptyState,
-  FileUpload,
-  FormField,
-  PageHeader,
-  type UploadedFileItem,
-} from '@/components/admin'
+import { ConfirmDialog, EmptyState, FormField, LoadingState, PageHeader } from '@/components/admin'
+import MediaGrid from './MediaGrid.vue'
+import MediaInspectorSheet from './MediaInspectorSheet.vue'
+import MediaList from './MediaList.vue'
+import MediaQuotaBar from './MediaQuotaBar.vue'
+import MediaToolbar from './MediaToolbar.vue'
+import MediaUploadDialog from './MediaUploadDialog.vue'
+import type { MediaAsset, MediaKind, MediaViewMode } from './types'
 
-export type MediaKind = 'image' | 'video' | 'document' | 'audio'
-
-export interface MediaAsset {
-  id: string
-  name: string
-  title: string
-  kind: MediaKind
-  mime: string
-  size: number
-  dimensions?: string
-  duration?: string
-  folder: string
-  alt: string
-  caption: string
-  url: string
-  uploadedAt: string
-  accent?: string
-}
+export type { MediaAsset, MediaKind, MediaViewMode } from './types'
 
 const props = withDefaults(
   defineProps<{
     modelValue: MediaAsset[]
     folders?: string[]
     title?: string
-    quotaBytes?: number
+    showQuota?: boolean
+    quotaBytes?: number | null
+    usedBytes?: number
+    loading?: boolean
     uploading?: boolean
   }>(),
   {
     folders: () => ['Brand', 'Marketing', 'Products', 'System'],
     title: 'Media Library',
-    quotaBytes: 100 * 1024 * 1024,
+    showQuota: false,
+    quotaBytes: null,
+    loading: false,
     uploading: false,
   },
 )
@@ -99,55 +55,25 @@ const emit = defineEmits<{
 
 defineSlots<{
   'asset-actions'?: (props: { asset: MediaAsset }) => unknown
+  'toolbar-extra'?: () => unknown
+  quota?: (props: { usedBytes: number; quotaBytes: number | null }) => unknown
 }>()
 
 const instance = getCurrentInstance()
 const toast = useToast()
 
-const failedIds = ref<Set<string>>(new Set())
-
-function markImageFailed(id: string) {
-  const next = new Set(failedIds.value)
-  next.add(id)
-  failedIds.value = next
-}
-
-watch(
-  () => props.modelValue,
-  () => {
-    if (failedIds.value.size > 0) {
-      failedIds.value = new Set()
-    }
-  },
-)
-
-watch(
-  () => props.uploading,
-  (isUploading, wasUploading) => {
-    if (wasUploading && !isUploading && uploadDialogOpen.value) {
-      pendingUploads.value = []
-      uploadDialogOpen.value = false
-    }
-  },
-)
-
 const localCustomFolders = ref<string[]>([...props.folders])
-
-const kindFilter = ref<'all' | MediaKind>('all')
+const kindFilter = ref<MediaKind | 'all'>('all')
 const folderFilter = ref('all')
 const searchQuery = ref('')
-const viewMode = ref<'grid' | 'list'>('grid')
+const viewMode = ref<MediaViewMode>('grid')
 const selectedIds = ref<string[]>([])
 
 const activeAsset = ref<MediaAsset | null>(null)
 const inspectorOpen = ref(false)
-const editTitle = ref('')
-const editAlt = ref('')
-const editCaption = ref('')
-const editFolder = ref('Marketing')
 
 const uploadDialogOpen = ref(false)
-const pendingUploads = ref<UploadedFileItem[]>([])
+const uploadDialogRef = ref<InstanceType<typeof MediaUploadDialog> | null>(null)
 
 const folderDialogOpen = ref(false)
 const newFolderName = ref('')
@@ -167,7 +93,7 @@ const folderList = computed(() => {
 
 const folderOptions = computed(() => folderList.value.filter((f) => f !== 'all'))
 
-const kindCounts = computed(() => ({
+const kindCounts = computed<Record<MediaKind | 'all', number>>(() => ({
   all: props.modelValue.length,
   image: props.modelValue.filter((a) => a.kind === 'image').length,
   video: props.modelValue.filter((a) => a.kind === 'video').length,
@@ -188,55 +114,39 @@ const filteredAssets = computed(() => {
   })
 })
 
-const totalUsedBytes = computed(() => props.modelValue.reduce((sum, a) => sum + a.size, 0))
-const storagePercent = computed(() =>
-  props.quotaBytes > 0
-    ? Math.min(100, Math.round((totalUsedBytes.value / props.quotaBytes) * 100))
-    : 0,
+const resolvedUsedBytes = computed(() =>
+  typeof props.usedBytes === 'number'
+    ? props.usedBytes
+    : props.modelValue.reduce((sum, a) => sum + a.size, 0),
 )
 
-function kindIcon(kind: MediaKind) {
-  if (kind === 'image') return ImageIcon
-  if (kind === 'video') return FileVideo
-  if (kind === 'audio') return FileAudio
-  return FileText
-}
-
-function isSelected(id: string): boolean {
-  return selectedIds.value.includes(id)
-}
-
-function toggleSelect(id: string, checked: boolean) {
-  if (checked) {
-    if (!selectedIds.value.includes(id)) selectedIds.value.push(id)
-  } else {
+function toggleSelect(id: string) {
+  if (selectedIds.value.includes(id)) {
     selectedIds.value = selectedIds.value.filter((item) => item !== id)
+  } else {
+    selectedIds.value = [...selectedIds.value, id]
+  }
+}
+
+function toggleSelectAll(checked: boolean) {
+  if (checked) {
+    selectedIds.value = filteredAssets.value.map((a) => a.id)
+  } else {
+    selectedIds.value = []
   }
 }
 
 function openInspector(asset: MediaAsset) {
   activeAsset.value = asset
-  editTitle.value = asset.title
-  editAlt.value = asset.alt
-  editCaption.value = asset.caption
-  editFolder.value = asset.folder
   inspectorOpen.value = true
 }
 
-function saveInspector() {
+function handleInspectorUpdate(
+  patch: Partial<Pick<MediaAsset, 'title' | 'alt' | 'caption' | 'folder'>>,
+) {
   if (!activeAsset.value) return
   const targetId = activeAsset.value.id
-  const updated = props.modelValue.map((a) =>
-    a.id === targetId
-      ? {
-          ...a,
-          title: editTitle.value.trim() || a.name,
-          alt: editAlt.value.trim(),
-          caption: editCaption.value.trim(),
-          folder: editFolder.value,
-        }
-      : a,
-  )
+  const updated = props.modelValue.map((a) => (a.id === targetId ? { ...a, ...patch } : a))
   emit('update:modelValue', updated)
   toast.success('Asset updated', `Saved metadata for ${activeAsset.value.name}.`)
   inspectorOpen.value = false
@@ -282,16 +192,15 @@ function detectKind(mime: string, name: string): MediaKind {
   return 'document'
 }
 
-async function commitUploads() {
-  if (pendingUploads.value.length === 0 || props.uploading) return
-  const files = pendingUploads.value.map((item) => item.file)
+async function handleUpload(payload: { files: File[]; folder: string }) {
+  const { files, folder } = payload
   emit('upload', files)
 
   const hasUploadListener = Boolean(instance?.vnode.props?.onUpload)
   if (hasUploadListener) {
     await nextTick()
     if (!props.uploading) {
-      pendingUploads.value = []
+      uploadDialogRef.value?.clearPending()
       uploadDialogOpen.value = false
     }
     return
@@ -306,13 +215,10 @@ async function commitUploads() {
       kind,
       mime: file.type || 'application/octet-stream',
       size: file.size,
-      dimensions: kind === 'image' ? '1200 × 900' : undefined,
-      duration: kind === 'video' || kind === 'audio' ? '00:45' : undefined,
-      folder:
-        folderFilter.value !== 'all' ? folderFilter.value : (folderOptions.value[0] ?? 'Marketing'),
+      folder: folder || (folderOptions.value[0] ?? 'General'),
       alt: '',
       caption: '',
-      url: `https://cdn.example.com/media/${encodeURIComponent(file.name)}`,
+      url: '',
       uploadedAt: new Date().toISOString().slice(0, 10),
       accent: 'from-slate-100 to-slate-200',
     }
@@ -323,7 +229,7 @@ async function commitUploads() {
     'Upload complete',
     `Added ${created.length} ${created.length === 1 ? 'file' : 'files'} to ${props.title}.`,
   )
-  pendingUploads.value = []
+  uploadDialogRef.value?.clearPending()
   uploadDialogOpen.value = false
 }
 
@@ -377,116 +283,36 @@ function clearFilters() {
 
     <Card>
       <CardContent class="space-y-4 pt-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div
-            class="flex flex-wrap items-center gap-1.5"
-            role="tablist"
-            aria-label="Filter by media type"
-          >
-            <button
-              v-for="tab in [
-                { id: 'all', label: 'All', count: kindCounts.all },
-                { id: 'image', label: 'Images', count: kindCounts.image },
-                { id: 'video', label: 'Videos', count: kindCounts.video },
-                { id: 'document', label: 'Documents', count: kindCounts.document },
-                { id: 'audio', label: 'Audio', count: kindCounts.audio },
-              ] as const"
-              :key="tab.id"
-              type="button"
-              role="tab"
-              :aria-selected="kindFilter === tab.id"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-              :class="
-                kindFilter === tab.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
-              "
-              @click="kindFilter = tab.id"
-            >
-              <span>{{ tab.label }}</span>
-              <span class="text-xs opacity-80 tabular-nums">{{ tab.count }}</span>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <div class="relative w-56">
-              <Search
-                class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                v-model="searchQuery"
-                aria-label="Search media assets"
-                placeholder="Search files..."
-                class="pl-9"
-              />
-            </div>
-
-            <div class="w-40">
-              <Select v-model="folderFilter">
-                <SelectTrigger aria-label="Filter by folder">
-                  <SelectValue placeholder="All folders" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="folder in folderList" :key="folder" :value="folder">
-                    {{ folder === 'all' ? 'All Folders' : folder }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div class="flex items-center rounded-lg border border-border bg-card p-0.5">
-              <button
-                type="button"
-                aria-label="Grid view"
-                :aria-pressed="viewMode === 'grid'"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
-                :class="
-                  viewMode === 'grid'
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="viewMode = 'grid'"
-              >
-                <LayoutGrid class="size-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="List view"
-                :aria-pressed="viewMode === 'list'"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
-                :class="
-                  viewMode === 'list'
-                    ? 'bg-muted text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                "
-                @click="viewMode = 'list'"
-              >
-                <List class="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 text-xs text-muted-foreground"
+        <MediaToolbar
+          v-model:kind="kindFilter"
+          v-model:search="searchQuery"
+          v-model:folder="folderFilter"
+          v-model:view-mode="viewMode"
+          :folders="folderList"
+          :counts="kindCounts"
         >
-          <div class="flex items-center gap-2">
-            <span class="font-medium text-foreground tabular-nums">
-              {{ formatFileSize(totalUsedBytes) }}
-            </span>
-            <span>of {{ formatFileSize(quotaBytes) }} used</span>
-          </div>
-          <div class="flex w-48 items-center gap-2">
-            <Progress :model-value="storagePercent" class="h-1.5" />
-            <span class="tabular-nums">{{ storagePercent }}%</span>
-          </div>
-        </div>
+          <template v-if="$slots['toolbar-extra']" #actions>
+            <slot name="toolbar-extra" />
+          </template>
+        </MediaToolbar>
+
+        <slot
+          v-if="showQuota || $slots.quota"
+          name="quota"
+          :used-bytes="resolvedUsedBytes"
+          :quota-bytes="quotaBytes ?? null"
+        >
+          <MediaQuotaBar :used-bytes="resolvedUsedBytes" :quota-bytes="quotaBytes" />
+        </slot>
       </CardContent>
     </Card>
 
+    <Card v-if="loading && filteredAssets.length === 0" class="p-4">
+      <LoadingState :rows="5" />
+    </Card>
+
     <EmptyState
-      v-if="filteredAssets.length === 0"
+      v-else-if="filteredAssets.length === 0"
       title="No media assets found"
       description="Try adjusting your search or filter criteria, or upload new files."
     >
@@ -496,307 +322,66 @@ function clearFilters() {
       </template>
     </EmptyState>
 
-    <div
+    <MediaGrid
       v-else-if="viewMode === 'grid'"
-      class="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+      :assets="filteredAssets"
+      :selected-ids="selectedIds"
+      @select="openInspector"
+      @toggle-select="toggleSelect"
+    />
+
+    <MediaList
+      v-else
+      :assets="filteredAssets"
+      :selected-ids="selectedIds"
+      @select="openInspector"
+      @toggle-select="toggleSelect"
+      @toggle-all="toggleSelectAll"
     >
-      <div
-        v-for="asset in filteredAssets"
-        :key="asset.id"
-        class="group relative flex flex-col overflow-hidden rounded-lg border bg-card transition-colors"
-        :class="
-          isSelected(asset.id)
-            ? 'border-primary ring-1 ring-primary'
-            : 'border-border hover:border-foreground/30'
-        "
-      >
-        <div
-          class="relative flex aspect-4/3 cursor-pointer items-center justify-center overflow-hidden"
-          :class="
-            asset.kind === 'image' && asset.url && !failedIds.has(asset.id)
-              ? 'bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:16px_16px] [background-position:0_0,0_8px,8px_-8px,-8px_0]'
-              : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
-          "
-          @click="openInspector(asset)"
-        >
-          <img
-            v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
-            :src="asset.url"
-            :alt="asset.alt || asset.name"
-            class="size-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
-            @error="markImageFailed(asset.id)"
-          />
-          <component
-            :is="kindIcon(asset.kind)"
-            v-else
-            class="size-10 text-muted-foreground transition-transform duration-200 group-hover:scale-105"
-            aria-hidden="true"
-          />
-
-          <div
-            class="absolute top-2.5 left-2.5 inline-flex items-center justify-center rounded-md bg-card/90 p-1 shadow-xs"
-            @click.stop
+      <template #row-actions="{ asset }">
+        <div class="inline-flex items-center gap-1">
+          <Button
+            v-if="asset.url"
+            variant="ghost"
+            size="sm"
+            aria-label="Copy asset URL"
+            @click="copyAssetUrl(asset.url)"
           >
-            <Checkbox
-              :model-value="isSelected(asset.id)"
-              :aria-label="`Select ${asset.name}`"
-              @update:model-value="(val) => toggleSelect(asset.id, Boolean(val))"
-            />
-          </div>
-
-          <Badge variant="outline" class="absolute right-2.5 bottom-2.5 bg-card/90 uppercase">
-            {{ asset.kind }}
-          </Badge>
-        </div>
-
-        <button
-          type="button"
-          class="flex flex-1 cursor-pointer flex-col justify-between gap-1.5 p-3 text-left"
-          @click="openInspector(asset)"
-        >
-          <div class="min-w-0">
-            <p class="truncate text-sm font-medium text-foreground">{{ asset.title }}</p>
-            <p class="truncate text-xs text-muted-foreground">{{ asset.name }}</p>
-          </div>
-          <div
-            class="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums"
-          >
-            <span>{{ formatFileSize(asset.size) }}</span>
-            <span>{{ asset.dimensions ?? asset.duration ?? asset.folder }}</span>
-          </div>
-        </button>
-      </div>
-    </div>
-
-    <Card v-else>
-      <div class="divide-y divide-border">
-        <div
-          v-for="asset in filteredAssets"
-          :key="asset.id"
-          class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
-        >
-          <div class="flex min-w-0 flex-1 items-center gap-3">
-            <Checkbox
-              :model-value="isSelected(asset.id)"
-              :aria-label="`Select ${asset.name}`"
-              @update:model-value="(val) => toggleSelect(asset.id, Boolean(val))"
-            />
-            <div
-              class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg"
-              :class="
-                asset.kind === 'image' && asset.url && !failedIds.has(asset.id)
-                  ? 'border border-border bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:12px_12px] [background-position:0_0,0_6px,6px_-6px,-6px_0]'
-                  : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
-              "
-            >
-              <img
-                v-if="asset.kind === 'image' && asset.url && !failedIds.has(asset.id)"
-                :src="asset.url"
-                :alt="asset.alt || asset.name"
-                class="size-full object-contain p-1"
-                @error="markImageFailed(asset.id)"
-              />
-              <component
-                :is="kindIcon(asset.kind)"
-                v-else
-                class="size-4 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </div>
-            <button
-              type="button"
-              class="min-w-0 cursor-pointer text-left"
-              @click="openInspector(asset)"
-            >
-              <p class="truncate text-sm font-medium text-foreground hover:underline">
-                {{ asset.title }}
-              </p>
-              <p class="truncate text-xs text-muted-foreground">{{ asset.name }}</p>
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-            <Badge variant="outline" class="gap-1">
-              <Folder class="size-3" aria-hidden="true" />
-              {{ asset.folder }}
-            </Badge>
-            <span class="w-20 text-right tabular-nums">{{ formatFileSize(asset.size) }}</span>
-            <span class="w-24 text-right tabular-nums">{{ asset.uploadedAt }}</span>
-            <div class="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Copy asset URL"
-                @click="copyAssetUrl(asset.url)"
-              >
-                <Copy class="size-4" aria-hidden="true" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Delete asset"
-                @click="requestDelete([asset.id])"
-              >
-                <Trash2 class="size-4 text-destructive" aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </Card>
-
-    <Sheet :open="inspectorOpen" @update:open="inspectorOpen = Boolean($event)">
-      <SheetContent side="right" class="flex w-full flex-col gap-5 overflow-y-auto sm:max-w-md">
-        <template v-if="activeAsset">
-          <SheetHeader>
-            <SheetTitle>{{ activeAsset.title }}</SheetTitle>
-            <SheetDescription>{{ activeAsset.name }}</SheetDescription>
-          </SheetHeader>
-
-          <div
-            class="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-border"
-            :class="
-              activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)
-                ? 'bg-muted/60 [background-image:linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] [background-size:16px_16px] [background-position:0_0,0_8px,8px_-8px,-8px_0]'
-                : ['bg-gradient-to-br', activeAsset.accent ?? 'from-slate-100 to-slate-200']
-            "
-          >
-            <img
-              v-if="
-                activeAsset.kind === 'image' && activeAsset.url && !failedIds.has(activeAsset.id)
-              "
-              :src="activeAsset.url"
-              :alt="activeAsset.alt || activeAsset.name"
-              class="size-full object-contain p-2"
-              @error="markImageFailed(activeAsset.id)"
-            />
-            <component
-              :is="kindIcon(activeAsset.kind)"
-              v-else
-              class="size-12 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </div>
-
-          <div
-            v-if="activeAsset.url || $slots['asset-actions']"
-            class="flex flex-wrap items-center gap-2"
-          >
-            <Button
-              v-if="activeAsset.url"
-              as="a"
-              :href="activeAsset.url"
-              :download="activeAsset.name"
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outline"
-              size="sm"
-            >
-              <Download class="size-4" aria-hidden="true" />
-              Download
-            </Button>
-            <slot name="asset-actions" :asset="activeAsset" />
-          </div>
-
-          <div
-            class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs"
-          >
-            <div>
-              <p class="text-muted-foreground">Type</p>
-              <p class="font-medium text-foreground">{{ activeAsset.mime }}</p>
-            </div>
-            <div>
-              <p class="text-muted-foreground">Size</p>
-              <p class="font-medium text-foreground tabular-nums">
-                {{ formatFileSize(activeAsset.size) }}
-              </p>
-            </div>
-            <div v-if="activeAsset.dimensions">
-              <p class="text-muted-foreground">Dimensions</p>
-              <p class="font-medium text-foreground tabular-nums">{{ activeAsset.dimensions }}</p>
-            </div>
-            <div v-if="activeAsset.duration">
-              <p class="text-muted-foreground">Duration</p>
-              <p class="font-medium text-foreground tabular-nums">{{ activeAsset.duration }}</p>
-            </div>
-            <div>
-              <p class="text-muted-foreground">Uploaded</p>
-              <p class="font-medium text-foreground tabular-nums">{{ activeAsset.uploadedAt }}</p>
-            </div>
-          </div>
-
-          <div class="space-y-4">
-            <FormField v-slot="{ id }" label="Title">
-              <Input :id="id" v-model="editTitle" />
-            </FormField>
-
-            <FormField label="Folder">
-              <Select v-model="editFolder">
-                <SelectTrigger>
-                  <SelectValue placeholder="Select folder" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="folder in folderOptions" :key="folder" :value="folder">
-                    {{ folder }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField v-slot="{ id }" label="Alt Text">
-              <Input
-                :id="id"
-                v-model="editAlt"
-                placeholder="Describe this asset for accessibility"
-              />
-            </FormField>
-
-            <FormField v-slot="{ id }" label="Caption">
-              <Textarea :id="id" v-model="editCaption" :rows="3" placeholder="Optional caption" />
-            </FormField>
-
-            <div class="flex items-center gap-2">
-              <Input :model-value="activeAsset.url" readonly aria-label="Public URL" />
-              <Button variant="outline" @click="copyAssetUrl(activeAsset.url)">Copy</Button>
-            </div>
-          </div>
-
-          <SheetFooter class="mt-auto flex-row justify-between gap-2 border-t border-border pt-4">
-            <Button variant="destructive" @click="requestDelete([activeAsset.id])">Delete</Button>
-            <Button shortcut="⌘S" @click="saveInspector">Save</Button>
-          </SheetFooter>
-        </template>
-      </SheetContent>
-    </Sheet>
-
-    <Dialog :open="uploadDialogOpen" @update:open="uploadDialogOpen = Boolean($event)">
-      <DialogContent class="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Upload Media Files</DialogTitle>
-          <DialogDescription>
-            Drag and drop images, videos, audio, or PDF documents to add them to your library.
-          </DialogDescription>
-        </DialogHeader>
-        <FileUpload
-          v-model="pendingUploads"
-          multiple
-          :disabled="uploading"
-          accept="image/*,video/*,audio/*,.pdf"
-        />
-        <DialogFooter>
-          <Button variant="outline" :disabled="uploading" @click="uploadDialogOpen = false">
-            Cancel
+            <Copy class="size-4" aria-hidden="true" />
           </Button>
           <Button
-            :loading="uploading"
-            :disabled="pendingUploads.length === 0 || uploading"
-            @click="commitUploads"
+            variant="ghost"
+            size="sm"
+            aria-label="Delete asset"
+            @click="requestDelete([asset.id])"
           >
-            Upload {{ pendingUploads.length > 0 ? `(${pendingUploads.length})` : '' }}
+            <Trash2 class="size-4 text-destructive" aria-hidden="true" />
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </template>
+    </MediaList>
+
+    <MediaInspectorSheet
+      v-model:open="inspectorOpen"
+      :asset="activeAsset"
+      :folders="folderOptions"
+      @update="handleInspectorUpdate"
+      @delete="(id) => requestDelete([id])"
+      @copy-url="copyAssetUrl"
+    >
+      <template v-if="$slots['asset-actions']" #asset-actions="slotProps">
+        <slot name="asset-actions" v-bind="slotProps" />
+      </template>
+    </MediaInspectorSheet>
+
+    <MediaUploadDialog
+      ref="uploadDialogRef"
+      v-model:open="uploadDialogOpen"
+      :folders="folderOptions"
+      :default-folder="folderFilter !== 'all' ? folderFilter : folderOptions[0]"
+      :uploading="uploading"
+      @upload="handleUpload"
+    />
 
     <Dialog :open="folderDialogOpen" @update:open="folderDialogOpen = Boolean($event)">
       <DialogContent class="sm:max-w-md">
