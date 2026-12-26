@@ -27,13 +27,13 @@ const props = withDefaults(
       :side-offset="sideOffset"
       :class="
         cn(
-          'z-50 rounded-lg border border-border bg-popover px-2.5 py-1 text-xs font-medium text-popover-foreground shadow-sm',
+          'z-50 rounded-lg border border-border bg-[#f8f9fb] px-2.5 py-1 text-xs font-medium text-popover-foreground',
           props.class,
         )
       "
     >
       <slot />
-      <TooltipArrow v-if="arrow" class="fill-popover stroke-border -translate-y-[1px]" />
+      <TooltipArrow v-if="arrow" class="fill-[#f8f9fb] stroke-border -translate-y-[1px]" />
     </TooltipContent>
   </TooltipPortal>
 </template>

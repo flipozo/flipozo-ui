@@ -1,7 +1,16 @@
 # Changelog
 
-## 0.1.9 (2026-12-25)
+## 0.1.9 (2026-12-26)
 
+- **Payment Settings (`@flipozo/admin-ui` & `@flipozo/admin-ui/commerce`)**:
+  - Added the reusable, backend-agnostic 3-view `PaymentGatewaysView` module (`PaymentGatewaysList`, `PaymentGatewayCredentials`, `PaymentGatewayCustomization`, `defaultLogos`, `types`) with zero `@inertiajs/vue3` or fetch dependencies.
+  - View 1 renders draggable gateway cards with Reka UI drag-handle `<Tooltip>`, `Active`/`Disabled` badges, and HTML5 drag-and-drop reordering (`reorder`).
+  - View 2 renders Live/Test/Sandbox mode status, underline tabs that clear secret fields and reset visibility, `Eye`/`EyeOff` toggles, optional Plan Price IDs, notes, and Webhook URL copy bar.
+  - View 3 renders `Checkout Label`, `Checkout Logo` upload/remove with inline error display, and `Checkout Instructions` / `Thank you page Instruction` `TextEditor`s with `Info` tooltips.
+  - Bundled crisp default SVG logos (`PayPal.svg`, `Razorpay.svg`, `Stripe.svg`) via `PAYMENT_GATEWAY_DEFAULT_LOGOS` / `resolveGatewayLogo`, added `src/vite-env.d.ts`, and wired an interactive Razorpay/PayPal/Stripe demo inside `apps/playground/src/pages/Settings.vue` with `toast.success` reorder feedback.
+  - Added `tests/payment-gateways.test.ts` covering list badges/selection, Live/Test tabs, secret masking, webhook URL, customization logo removal, and navigation emits.
+- **Tooltip (`TooltipContent`)**:
+  - Removed `shadow-sm` and updated the background and arrow caret from white (`bg-popover` / `fill-popover`) to slightly off-white (`#f8f9fb`).
 - **Media Library (`@flipozo/admin-ui/media-library`)**:
   - **Upload integration required.** `MediaLibraryView` now shows a configuration error when no `@upload` handler is connected. Supply starter folders from your application. The handler receives `(files, folder)` and existing files-only handlers still work. Set `uploadError` before clearing `uploading` to keep files available for retry.
   - Added the optional `server` prop for saving metadata, deleting assets and creating folders. The library waits for each operation to succeed before updating the model. Failed requests keep the dialog open for retry.
