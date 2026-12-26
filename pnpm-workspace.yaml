@@ -4,5 +4,6 @@ packages:
 minimumReleaseAgeExclude:
   - vite@8.4.2
   - '@lucide/vue@1.94.0'
+  - reka-ui@3.0.0-alpha.2
 allowBuilds:
   esbuild: true

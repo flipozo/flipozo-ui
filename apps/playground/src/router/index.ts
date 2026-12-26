@@ -34,6 +34,18 @@ export const router = createRouter({
       meta: { title: 'Products' },
     },
     {
+      path: '/products/create',
+      name: 'products.create',
+      component: () => import('@/pages/ProductForm.vue'),
+      meta: { title: 'Add Product' },
+    },
+    {
+      path: '/products/:id/edit',
+      name: 'products.edit',
+      component: () => import('@/pages/ProductForm.vue'),
+      meta: { title: 'Edit Product' },
+    },
+    {
       path: '/orders',
       name: 'orders',
       component: () => import('@/pages/Orders.vue'),

@@ -41,6 +41,10 @@
       "types": "./dist/features/commerce/index.d.ts",
       "import": "./dist/commerce.js"
     },
+    "./content": {
+      "types": "./dist/features/content/index.d.ts",
+      "import": "./dist/content.js"
+    },
     "./layout-builder": {
       "types": "./dist/features/layout-builder/index.d.ts",
       "import": "./dist/layout-builder.js"
@@ -85,7 +89,7 @@
     "@lucide/vue": "^1.96.0",
     "@unovis/ts": "^1.9.0",
     "@unovis/vue": "^1.9.0",
-    "reka-ui": "3.0.0-alpha.1",
+    "reka-ui": "3.0.0-alpha.2",
     "tailwind-variants": "^4.2.0"
   },
   "devDependencies": {

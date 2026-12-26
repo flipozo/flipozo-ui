@@ -65,6 +65,7 @@ export default defineConfig({
         'media-library': resolve(import.meta.dirname, 'src/features/media-library/index.ts'),
         installer: resolve(import.meta.dirname, 'src/features/installer/index.ts'),
         commerce: resolve(import.meta.dirname, 'src/features/commerce/index.ts'),
+        content: resolve(import.meta.dirname, 'src/features/content/index.ts'),
         'layout-builder': resolve(import.meta.dirname, 'src/features/layout-builder/index.ts'),
         communication: resolve(import.meta.dirname, 'src/features/communication/index.ts'),
         workflows: resolve(import.meta.dirname, 'src/features/workflows/index.ts'),

@@ -49,7 +49,7 @@ const toolbarButtonClass =
     >
       <SelectTrigger
         aria-label="Text style"
-        class="mr-1 h-8 w-[124px] rounded-md border-border bg-card px-2.5 text-xs font-medium text-foreground"
+        class="mr-1 h-8 w-auto whitespace-nowrap rounded-md border-border bg-card px-2.5 text-xs font-medium text-foreground"
       >
         <SelectValue />
       </SelectTrigger>

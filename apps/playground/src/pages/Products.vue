@@ -1,27 +1,15 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Pencil, Trash2 } from '@lucide/vue'
 import {
   ActionMenu,
   Button,
   ConfirmDialog,
   DataTable,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   EntityCell,
-  FormField,
-  Input,
   PageHeader,
   Rating,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   StatusBadge,
   formatCurrency,
   useToast,
@@ -31,6 +19,7 @@ import {
 import { mockApi } from '@/services/mock-api'
 import type { DemoProductRecord } from '@/mocks/data'
 
+const router = useRouter()
 const toast = useToast()
 const products = ref<DemoProductRecord[]>([])
 const loading = ref(true)
@@ -59,18 +48,6 @@ function confirmDelete() {
   deleteDialogOpen.value = false
   deletingProduct.value = null
 }
-
-const dialogOpen = ref(false)
-const saving = ref(false)
-const editingId = ref<string | undefined>(undefined)
-const form = ref({
-  sku: '',
-  name: '',
-  category: 'Software',
-  price: '49',
-  stock: '100',
-  status: 'active' as DemoProductRecord['status'],
-})
 
 const columns: DataTableColumn<DemoProductRecord>[] = [
   { id: 'name', header: 'Product', accessorKey: 'name', sortable: true },
@@ -103,53 +80,11 @@ async function loadProducts() {
 }
 
 function openCreate() {
-  editingId.value = undefined
-  form.value = {
-    sku: '',
-    name: '',
-    category: 'Software',
-    price: '49',
-    stock: '100',
-    status: 'active',
-  }
-  dialogOpen.value = true
+  router.push('/products/create')
 }
 
 function openEdit(item: DemoProductRecord) {
-  editingId.value = item.id
-  form.value = {
-    sku: item.sku,
-    name: item.name,
-    category: item.category,
-    price: String(item.price),
-    stock: String(item.stock),
-    status: item.status,
-  }
-  dialogOpen.value = true
-}
-
-async function saveProduct() {
-  if (!form.value.name.trim() || !form.value.sku.trim()) {
-    toast.error('Missing fields', 'SKU and Product name are required.')
-    return
-  }
-  saving.value = true
-  try {
-    await mockApi.saveProduct({
-      id: editingId.value,
-      sku: form.value.sku.trim(),
-      name: form.value.name.trim(),
-      category: form.value.category,
-      price: Number(form.value.price) || 0,
-      stock: Number(form.value.stock) || 0,
-      status: form.value.status,
-    })
-    toast.success(editingId.value ? 'Product updated' : 'Product created', form.value.name)
-    dialogOpen.value = false
-    await loadProducts()
-  } finally {
-    saving.value = false
-  }
+  router.push(`/products/${item.id}/edit`)
 }
 
 onMounted(loadProducts)
@@ -223,65 +158,5 @@ onMounted(loadProducts)
       confirm-label="Yes, Delete!"
       @confirm="confirmDelete"
     />
-
-    <Dialog v-model:open="dialogOpen">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ editingId ? 'Edit Product' : 'New Product' }}</DialogTitle>
-          <DialogDescription>Configure SKU details and availability.</DialogDescription>
-        </DialogHeader>
-
-        <div class="space-y-4">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <FormField label="SKU" required>
-              <template #default="{ id }">
-                <Input :id="id" v-model="form.sku" placeholder="PRO-106" />
-              </template>
-            </FormField>
-            <FormField label="Category" required>
-              <template #default="{ id }">
-                <Input :id="id" v-model="form.category" placeholder="Software" />
-              </template>
-            </FormField>
-          </div>
-          <FormField label="Product Name" required>
-            <template #default="{ id }">
-              <Input :id="id" v-model="form.name" placeholder="Dedicated Support" />
-            </template>
-          </FormField>
-          <div class="grid gap-4 sm:grid-cols-3">
-            <FormField label="Price ($)">
-              <template #default="{ id }">
-                <Input :id="id" v-model="form.price" type="number" />
-              </template>
-            </FormField>
-            <FormField label="Stock">
-              <template #default="{ id }">
-                <Input :id="id" v-model="form.stock" type="number" />
-              </template>
-            </FormField>
-            <FormField label="Status">
-              <template #default="{ id }">
-                <Select v-model="form.status">
-                  <SelectTrigger :id="id">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="out_of_stock">Out of stock</SelectItem>
-                  </SelectContent>
-                </Select>
-              </template>
-            </FormField>
-          </div>
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" @click="dialogOpen = false">Cancel</Button>
-          <Button shortcut="⌘S" :loading="saving" @click="saveProduct">Save Product</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   </div>
 </template>

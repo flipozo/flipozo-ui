@@ -70,7 +70,16 @@ export const adminConfig: AdminUiConfig = {
         { id: 'users-new', label: 'Invite User', href: '/users/new' },
       ],
     },
-    { id: 'products', label: 'Products', href: '/products', icon: Package, section: 'Operations' },
+    {
+      id: 'products',
+      label: 'Products',
+      icon: Package,
+      section: 'Operations',
+      children: [
+        { id: 'products-list', label: 'All Products', href: '/products' },
+        { id: 'products-create', label: 'Add Product', href: '/products/create' },
+      ],
+    },
     {
       id: 'orders',
       label: 'Orders',

@@ -9,7 +9,7 @@ description: >-
 
 # @flipozo/admin-ui Guide
 
-Backend-independent Vue 3 + Reka UI (`3.0.0-alpha.1`) + Tailwind CSS v4 admin design system.
+Backend-independent Vue 3 + Reka UI (`3.0.0-alpha.2`) + Tailwind CSS v4 admin design system.
 
 ## Package Exports & Consumer Setup
 
