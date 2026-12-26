@@ -85,13 +85,13 @@ function onDragEnd() {
           <div class="flex min-w-0 items-start gap-3.5">
             <Tooltip>
               <TooltipTrigger>
-                <span
-                  tabindex="0"
+                <button
+                  type="button"
                   class="mt-1 inline-flex shrink-0 cursor-grab text-muted-foreground/50 hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
                   aria-label="Drag to reorder. Checkout shows payment methods in this order."
                 >
                   <GripVertical class="size-4" aria-hidden="true" />
-                </span>
+                </button>
               </TooltipTrigger>
               <TooltipContent class="max-w-[230px] px-3 py-2 text-xs font-normal leading-relaxed">
                 Drag to reorder. Checkout shows payment methods in this order.
