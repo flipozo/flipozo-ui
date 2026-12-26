@@ -2,6 +2,7 @@
 import { ChevronRight } from '@lucide/vue'
 import type { NavItem } from '@/types/navigation'
 import { cn } from '@/lib/cn'
+import { getSidebarLinkClass } from './sidebarLinkClass'
 
 const props = withDefaults(
   defineProps<{
@@ -29,6 +30,8 @@ defineSlots<{
     active: boolean
     collapsed: boolean
     mobile?: boolean
+    submenu?: boolean
+    linkClass: string
   }) => unknown
 }>()
 
@@ -78,7 +81,9 @@ function isOpen(id: string): boolean {
           "
         >
           <div class="min-h-0 overflow-hidden">
-            <div class="mt-1 ml-3 border-l border-sidebar-border pl-3">
+            <div
+              class="relative mt-1 ml-3 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-2 before:bottom-2 before:w-px before:bg-sidebar-border before:content-['']"
+            >
               <SidebarSubMenu
                 :items="child.children"
                 :open-groups="openGroups"
@@ -100,7 +105,7 @@ function isOpen(id: string): boolean {
       <template v-else>
         <span
           v-if="showActiveIndicator && isHrefActive(child.href)"
-          class="absolute -left-[13.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
+          class="absolute -left-[12.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
           aria-hidden="true"
         />
         <slot
@@ -109,6 +114,16 @@ function isOpen(id: string): boolean {
           :active="isHrefActive(child.href)"
           :collapsed="false"
           :mobile="compact"
+          :submenu="true"
+          :link-class="
+            getSidebarLinkClass({
+              active: isHrefActive(child.href),
+              collapsed: false,
+              mobile: compact,
+              submenu: true,
+              disabled: child.disabled,
+            })
+          "
         >
           <a
             :href="child.disabled ? undefined : child.href"
@@ -117,14 +132,13 @@ function isOpen(id: string): boolean {
             :target="child.external ? '_blank' : undefined"
             :rel="child.external ? 'noopener noreferrer' : undefined"
             :class="
-              cn(
-                'block rounded-lg py-1.5 text-sm font-medium transition-colors',
-                compact ? 'px-2' : 'px-2.5',
-                isHrefActive(child.href)
-                  ? 'bg-sidebar-accent font-semibold text-foreground'
-                  : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                child.disabled && 'pointer-events-none opacity-50',
-              )
+              getSidebarLinkClass({
+                active: isHrefActive(child.href),
+                collapsed: false,
+                mobile: compact,
+                submenu: true,
+                disabled: child.disabled,
+              })
             "
             @click="emit('navigate', child, $event)"
           >

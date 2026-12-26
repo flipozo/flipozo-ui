@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { Check, Copy } from '@lucide/vue'
 import { Button, type ButtonProps } from '@/components/ui/button'
+import { cn } from '@/lib/cn'
 
 export interface CopyButtonProps {
   value: string
@@ -54,7 +55,7 @@ async function handleCopy() {
     :variant="variant"
     :size="size"
     :aria-label="label ? undefined : copied ? copiedLabel : 'Copy to clipboard'"
-    :class="props.class"
+    :class="cn(!label && !copied && 'min-h-0 p-1', props.class)"
     @click="handleCopy"
   >
     <Check v-if="copied" class="size-3.5 text-success" aria-hidden="true" />

@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+- **Settings Views (`@flipozo/admin-ui`)**:
+  - Added reusable, backend-agnostic `SiteSettingsView` (`Brand Name`, `Support Email`, Light/Dark logo & Favicon upload/remove, `Checkout Currency`, `Number Format`, `Currency Formatting`, `Content width`) with `SiteSettingsData` and `SaveSiteSettingsPayload` types, configurable props (`contentWidthOptions`, `logoAccept`, `faviconAccept`, `brandNamePlaceholder`, `supportEmailPlaceholder`, `saveLabel`, `showTopActions`), 3-column grid (`md:col-span-2` fields), `flex flex-col gap-4 p-5`, and Reka UI `<Separator />` dividers.
+  - Added reusable, backend-agnostic `SocialLoginSettingsView` (`src/features/auth-settings/social-login/`) with bundled SVG logos (`google.svg`, `instagram.svg`, `facebook.svg`, `github.svg`), `KeyRound` fallback icon and `#provider-icon` / `#provider-extra` slots for unlimited custom providers, master toggle, per-provider `Ready` / `Not set up yet` status badges, write-only secret inputs cleared on mount and save, `Redirect URL` copy bar (`px-3 py-1.5`), and `showTopActions` support.
+  - Wired both views into `apps/playground/src/pages/Settings.vue` with top-bar `⌘S Save` in `SettingsLayout`'s `#actions` slot, nested routes (`/settings/site-settings`, `/settings/login/social-login`, `/settings/payments`), 4 demo social login providers (`Google`, `Instagram`, `Facebook`, `GitHub`), and unit tests in `tests/settings-views.test.ts`.
+- **Navigation, SettingsLayout & CopyButton (`@flipozo/admin-ui`)**:
+  - Added `getSidebarLinkClass` (`sidebarLinkClass.ts`) and exposed computed `linkClass` in the `#nav-link` slot across `SidebarLink`, `SidebarGroup`, and `SidebarSubMenu`; simplified `apps/playground/src/App.vue` to reuse it.
+  - Updated `SidebarGroup`, `SidebarSubMenu`, and `SettingsLayout` so active dropdown parents keep `bg-sidebar-accent` while active submenu children show only the left `h-5 w-[2px]` pill with aligned `before:top-2 before:bottom-2` (`1.5` in `SettingsLayout`) tree lines.
+  - Switched `SettingsLayout` groups to accordion behavior so opening one dropdown closes sibling groups.
+  - Updated `CopyButton` icon-only mode to use `min-h-0 p-1` (`4px` padding, removing `min-h-8`).
+- **Content Editor Module (`@flipozo/admin-ui` & `@flipozo/admin-ui/content`)**:
+  - Added reusable, backend-agnostic editor cards: `EditorLayout`, `PublishingCard`, `MediaCard`, `TaxonomyCard`, and `SeoCard` with shared `PublishingStatusOption` and `TaxonomyGroup` types.
+  - Added the `./content` subpath export in `packages/admin-ui/package.json` and `vite.config.ts`, and added unit tests in `tests/content-cards.test.ts`.
+  - Migrated `PageForm.vue`, `PostForm.vue`, and the new `ProductForm.vue` in `apps/playground` to share these cards.
+- **Playground (`ProductForm.vue`)**:
+  - Added a unified Add / Edit Product page (`/products/create`, `/products/:id/edit`) with `MoveLeft` back icon, `14px` title, `#id` (`12px`), `StatusBadge`, `12px` medium underline tabs, `Short description` word counter, `Long Description` (`TextEditor`), `Pricing` card (`Simple`/`Variable`, `Subscription` with `Additional display prices` — `Compare at price`, `Interval *`, `Trial Days`, `Enable installment payment`, `Setup fee` — collapsible `SKU`), `Inventory Management`, `Downloadable Asset(s)`, and shared sidebar cards.
+  - Converted **Products** in `apps/playground/src/config/admin.ts` to a dropdown (`All Products`, `Add Product`) and wired `Products.vue` to navigate to the new form page.
+- **TextEditor (`TextEditorToolbar`)**:
+  - Changed the `Text style` select trigger from fixed `w-[124px]` to `w-auto whitespace-nowrap` so its width adapts to the selected option label.
+- **Dependencies**:
+  - Upgraded `reka-ui` from `3.0.0-alpha.1` to `3.0.0-alpha.2` (porting the remaining `v2.13.0` fixes to `v3`).
+
 ## 0.1.9 (2026-12-26)
 
 - **Payment Settings (`@flipozo/admin-ui` & `@flipozo/admin-ui/commerce`)**:

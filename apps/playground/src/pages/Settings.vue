@@ -1,63 +1,214 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { CreditCard, ShieldCheck, User } from '@lucide/vue'
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { CreditCard, Lock, Settings2 } from '@lucide/vue'
 import {
   Button,
-  FormField,
-  FormSection,
-  Input,
+  SiteSettingsView,
   PaymentGatewaysView,
   SettingsLayout,
-  Switch,
+  SocialLoginSettingsView,
   Tabs,
   TabsContent,
   useToast,
+  type BrandingAssetVariant,
+  type SiteSettingsData,
   type PaymentGatewayItem,
   type PaymentGatewaySubView,
   type SaveCredentialsPayload,
   type SaveCustomizationPayload,
+  type SaveSiteSettingsPayload,
+  type SaveSocialLoginPayload,
   type SettingsNavItem,
+  type SocialProviderConfig,
 } from '@flipozo/admin-ui'
 
+const route = useRoute()
+const router = useRouter()
 const toast = useToast()
-const activeSection = ref('payments')
+
+const sectionRoutes: Record<string, string> = {
+  'site-setup': 'site-settings',
+  'social-login': 'login/social-login',
+  payments: 'payments',
+}
+
+function getRouteSectionPath(param: unknown): string {
+  if (Array.isArray(param)) return param.join('/')
+  return String(param ?? 'site-settings')
+}
+
+function sectionFromRoute(param: unknown): string {
+  const key = getRouteSectionPath(param)
+  if (key === 'site-settings' || key === 'site-settings/site-setup' || key === 'site-setup') {
+    return 'site-setup'
+  }
+  if (
+    key === 'login/social-login' ||
+    key === 'login-settings/social-login' ||
+    key === 'social-login'
+  ) {
+    return 'social-login'
+  }
+  if (key === 'payments') return 'payments'
+  return 'site-setup'
+}
+
+const activeSection = ref(sectionFromRoute(route.params.section))
+
+watch(
+  () => route.params.section,
+  (next) => {
+    const resolved = sectionFromRoute(next)
+    if (activeSection.value !== resolved) {
+      activeSection.value = resolved
+    }
+  },
+)
+
+watch(activeSection, (next) => {
+  const slug = sectionRoutes[next] ?? 'site-settings'
+  if (getRouteSectionPath(route.params.section) !== slug) {
+    void router.replace(`/settings/${slug}`)
+  }
+})
+
 const sections: SettingsNavItem[] = [
-  { id: 'profile', label: 'Profile', description: 'Display name and email', icon: User },
+  {
+    id: 'site-settings',
+    label: 'Site Settings',
+    icon: Settings2,
+    children: [{ id: 'site-setup', label: 'Site Setup' }],
+  },
+  {
+    id: 'login',
+    label: 'Login Settings',
+    icon: Lock,
+    children: [{ id: 'social-login', label: 'Social Login' }],
+  },
   {
     id: 'payments',
     label: 'Payment Settings',
     description: 'Gateways, credentials & checkout',
     icon: CreditCard,
   },
-  {
-    id: 'security',
-    label: 'Security & Access',
-    icon: ShieldCheck,
-    children: [
-      { id: 'sessions', label: 'Active Sessions', description: 'Signed-in devices' },
-      { id: 'api-keys', label: 'API Keys', description: 'Manage integration tokens' },
-    ],
-  },
 ]
 
-const profile = ref({
-  name: 'Elena Vance',
-  email: 'elena.vance@example.com',
-  title: 'Principal Operations Lead',
+// --- General Settings ---
+const generalSettings = ref<SiteSettingsData>({
+  brandName: 'Flipozo',
+  supportEmail: 'support@example.com',
+  checkoutCurrency: 'USD',
+  numberFormat: 'comma_dot',
+  currencyFormat: 'symbol_before',
+  containerWidth: '1366px',
 })
+const savingGeneral = ref(false)
+const siteSettingsRef = ref<InstanceType<typeof SiteSettingsView> | null>(null)
+const socialLoginRef = ref<InstanceType<typeof SocialLoginSettingsView> | null>(null)
 
-const autoRevokeIdle = ref(true)
-const apiKeyPrefix = ref('flz_live_••••••••••••9a2f')
-const saving = ref(false)
-
-function saveProfile() {
-  if (saving.value) return
-  saving.value = true
+function handleSaveGeneral(payload: SaveSiteSettingsPayload) {
+  savingGeneral.value = true
   setTimeout(() => {
-    saving.value = false
-  }, 1200)
+    generalSettings.value = {
+      ...generalSettings.value,
+      ...payload,
+    }
+    savingGeneral.value = false
+    toast.success('General settings saved', `Updated ${payload.brandName}.`)
+  }, 350)
 }
 
+function handleUploadAsset(variant: BrandingAssetVariant, file: File) {
+  const url = URL.createObjectURL(file)
+  if (variant === 'light') generalSettings.value.logoUrl = url
+  else if (variant === 'dark') generalSettings.value.logoDarkUrl = url
+  else generalSettings.value.faviconUrl = url
+  toast.success('Asset uploaded', `Updated ${variant} branding image.`)
+}
+
+function handleRemoveAsset(variant: BrandingAssetVariant) {
+  if (variant === 'light') generalSettings.value.logoUrl = undefined
+  else if (variant === 'dark') generalSettings.value.logoDarkUrl = undefined
+  else generalSettings.value.faviconUrl = undefined
+  toast.success('Asset removed', `Removed ${variant} branding image.`)
+}
+
+// --- Login Settings ---
+const origin = typeof window !== 'undefined' ? window.location.origin : 'https://example.com'
+const socialLoginEnabled = ref(true)
+const savingSocial = ref(false)
+const socialProviders = ref<SocialProviderConfig[]>([
+  {
+    id: 'google',
+    name: 'Google',
+    subtitle: 'Needs an app you create in Google Cloud Console.',
+    idLabel: 'Google Client ID',
+    secretLabel: 'Google Client Secret',
+    idPlaceholder: '1234567890-abc.apps.googleusercontent.com',
+    enabled: true,
+    clientId: '1234567890-demo.apps.googleusercontent.com',
+    hasClientSecret: true,
+    redirectUrl: `${origin}/auth/google/callback`,
+  },
+  {
+    id: 'instagram',
+    name: 'Instagram',
+    subtitle: 'Needs an Instagram app from the Meta developer dashboard.',
+    idLabel: 'Instagram App ID',
+    secretLabel: 'Instagram App Secret',
+    idPlaceholder: 'Instagram App ID',
+    enabled: true,
+    clientId: '',
+    hasClientSecret: false,
+    redirectUrl: `${origin}/auth/instagram/callback`,
+  },
+  {
+    id: 'facebook',
+    name: 'Facebook',
+    subtitle: 'Needs an app from the Meta developer dashboard.',
+    idLabel: 'Facebook App ID',
+    secretLabel: 'Facebook App Secret',
+    idPlaceholder: 'Facebook App ID',
+    enabled: false,
+    clientId: '',
+    hasClientSecret: false,
+    redirectUrl: `${origin}/auth/facebook/callback`,
+  },
+  {
+    id: 'github',
+    name: 'GitHub',
+    subtitle: 'Needs an OAuth app from your GitHub Developer Settings.',
+    idLabel: 'GitHub Client ID',
+    secretLabel: 'GitHub Client Secret',
+    idPlaceholder: 'GitHub Client ID',
+    enabled: false,
+    clientId: '',
+    hasClientSecret: false,
+    redirectUrl: `${origin}/auth/github/callback`,
+  },
+])
+
+function handleSaveSocialLogin(payload: SaveSocialLoginPayload) {
+  savingSocial.value = true
+  setTimeout(() => {
+    socialLoginEnabled.value = payload.enabled
+    socialProviders.value = socialProviders.value.map((provider) => {
+      const next = payload.providers[provider.id]
+      if (!next) return provider
+      return {
+        ...provider,
+        enabled: next.enabled,
+        clientId: next.clientId,
+        hasClientSecret: provider.hasClientSecret || next.clientSecret.trim() !== '',
+      }
+    })
+    savingSocial.value = false
+    toast.success('Social login saved', 'OAuth provider settings updated.')
+  }, 350)
+}
+
+// --- Payment Settings ---
 const gateways = ref<PaymentGatewayItem[]>([
   {
     id: 'razorpay',
@@ -252,34 +403,49 @@ function handleUploadLogo(id: string, file: File) {
   <SettingsLayout v-model="activeSection" title="Settings" :items="sections">
     <template #actions>
       <Button
-        v-if="activeSection !== 'payments'"
+        v-if="activeSection === 'site-setup'"
+        type="button"
+        size="sm"
         shortcut="⌘S"
-        :loading="saving"
-        @click="saveProfile"
+        :loading="savingGeneral"
+        @click="siteSettingsRef?.save()"
+      >
+        Save
+      </Button>
+      <Button
+        v-else-if="activeSection === 'social-login'"
+        type="button"
+        size="sm"
+        shortcut="⌘S"
+        :loading="savingSocial"
+        @click="socialLoginRef?.save()"
       >
         Save
       </Button>
     </template>
 
     <Tabs v-model="activeSection">
-      <TabsContent value="profile" class="mt-0">
-        <FormSection title="Profile Information" description="Update your display name and email.">
-          <FormField label="Display Name" required>
-            <template #default="{ id }">
-              <Input :id="id" v-model="profile.name" />
-            </template>
-          </FormField>
-          <FormField label="Email Address" required>
-            <template #default="{ id }">
-              <Input :id="id" v-model="profile.email" type="email" />
-            </template>
-          </FormField>
-          <FormField label="Job Title">
-            <template #default="{ id }">
-              <Input :id="id" v-model="profile.title" />
-            </template>
-          </FormField>
-        </FormSection>
+      <TabsContent value="site-setup" class="mt-0">
+        <SiteSettingsView
+          ref="siteSettingsRef"
+          :model-value="generalSettings"
+          :show-top-actions="false"
+          :saving="savingGeneral"
+          @save="handleSaveGeneral"
+          @upload-asset="handleUploadAsset"
+          @remove-asset="handleRemoveAsset"
+        />
+      </TabsContent>
+
+      <TabsContent value="social-login" class="mt-0">
+        <SocialLoginSettingsView
+          ref="socialLoginRef"
+          :enabled="socialLoginEnabled"
+          :providers="socialProviders"
+          :show-top-actions="false"
+          :saving="savingSocial"
+          @save="handleSaveSocialLogin"
+        />
       </TabsContent>
 
       <TabsContent value="payments" class="mt-0">
@@ -304,31 +470,6 @@ function handleUploadLogo(id: string, file: File) {
           @save-customization="handleSaveCustomization"
           @upload-logo="handleUploadLogo"
         />
-      </TabsContent>
-
-      <TabsContent value="sessions" class="mt-0">
-        <FormSection
-          title="Active Sessions"
-          description="Control how signed-in devices stay authenticated."
-        >
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium">Auto-revoke idle sessions</p>
-              <p class="text-xs text-muted-foreground">Sign out inactive devices after 14 days.</p>
-            </div>
-            <Switch v-model="autoRevokeIdle" aria-label="Auto-revoke idle sessions" />
-          </div>
-        </FormSection>
-      </TabsContent>
-
-      <TabsContent value="api-keys" class="mt-0">
-        <FormSection title="API Keys" description="Tokens used for server-to-server integrations.">
-          <FormField label="Active Token">
-            <template #default="{ id }">
-              <Input :id="id" v-model="apiKeyPrefix" readonly />
-            </template>
-          </FormField>
-        </FormSection>
       </TabsContent>
     </Tabs>
   </SettingsLayout>

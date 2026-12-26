@@ -92,20 +92,12 @@ const ShellWrapper = defineComponent({
         @profile="router.push('/settings')"
         @mark-all-notifications-read="markAllRead"
       >
-        <template #nav-link="{ item, active, collapsed, mobile }">
+        <template #nav-link="{ item, active, collapsed, linkClass }">
           <RouterLink
             :aria-label="collapsed ? item.label : undefined"
             :to="item.href || '/'"
             :aria-current="active ? 'page' : undefined"
-            :class="[
-              'flex h-9 items-center overflow-hidden whitespace-nowrap rounded-lg text-sm font-medium transition-colors select-none',
-              collapsed
-                ? 'w-full justify-center'
-                : ['justify-between gap-2.5', mobile ? 'px-2' : 'px-2.5'],
-              active
-                ? 'bg-sidebar-accent font-semibold text-foreground'
-                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-            ]"
+            :class="linkClass"
           >
             <span class="flex min-w-0 items-center gap-2.5">
               <component

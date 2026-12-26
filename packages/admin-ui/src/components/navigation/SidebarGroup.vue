@@ -8,6 +8,8 @@ defineSlots<{
     active: boolean
     collapsed: boolean
     mobile?: boolean
+    submenu?: boolean
+    linkClass: string
   }) => unknown
 }>()
 import { ChevronRight } from '@lucide/vue'
@@ -92,7 +94,9 @@ function isGroupOpen(item: NavItem) {
       "
     >
       <div class="min-h-0 overflow-hidden">
-        <div class="mt-1.5 ml-4 border-l border-sidebar-border pl-3">
+        <div
+          class="relative mt-1.5 ml-4 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-2 before:bottom-2 before:w-px before:bg-sidebar-border before:content-['']"
+        >
           <SidebarSubMenu
             :items="item.children ?? []"
             :compact="mobile"

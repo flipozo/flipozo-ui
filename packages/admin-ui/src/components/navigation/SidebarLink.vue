@@ -1,23 +1,34 @@
 <script setup lang="ts">
 import type { NavItem } from '@/types/navigation'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/cn'
+import { Badge } from '@/components/ui/badge'
+import { getSidebarLinkClass } from './sidebarLinkClass'
 defineSlots<{
   'nav-link'?: (props: {
     item: NavItem
     active: boolean
     collapsed: boolean
     mobile?: boolean
+    submenu?: boolean
+    linkClass: string
   }) => unknown
 }>()
-import { Badge } from '@/components/ui/badge'
 defineProps<{ item: NavItem; active: boolean; collapsed?: boolean; mobile?: boolean }>()
 const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
 </script>
 <template>
   <Tooltip v-if="collapsed">
     <TooltipTrigger>
-      <slot name="nav-link" :item="item" :active="active" :collapsed="true" :mobile="mobile">
+      <slot
+        name="nav-link"
+        :item="item"
+        :active="active"
+        :collapsed="true"
+        :mobile="mobile"
+        :link-class="
+          getSidebarLinkClass({ active, collapsed: true, mobile, disabled: item.disabled })
+        "
+      >
         <a
           :aria-label="item.label"
           :href="item.disabled ? undefined : item.href"
@@ -26,13 +37,7 @@ const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
           :target="item.external ? '_blank' : undefined"
           :rel="item.external ? 'noopener noreferrer' : undefined"
           :class="
-            cn(
-              'flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors',
-              active
-                ? 'bg-sidebar-accent font-semibold text-foreground'
-                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-              item.disabled && 'pointer-events-none opacity-50',
-            )
+            getSidebarLinkClass({ active, collapsed: true, mobile, disabled: item.disabled })
           "
           @click="emit('navigate', item, $event)"
         >
@@ -45,7 +50,16 @@ const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
   </Tooltip>
 
   <div v-else>
-    <slot name="nav-link" :item="item" :active="active" :collapsed="false" :mobile="mobile">
+    <slot
+      name="nav-link"
+      :item="item"
+      :active="active"
+      :collapsed="false"
+      :mobile="mobile"
+      :link-class="
+        getSidebarLinkClass({ active, collapsed: false, mobile, disabled: item.disabled })
+      "
+    >
       <a
         :href="item.disabled ? undefined : item.href"
         :aria-current="active ? 'page' : undefined"
@@ -53,14 +67,7 @@ const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
         :target="item.external ? '_blank' : undefined"
         :rel="item.external ? 'noopener noreferrer' : undefined"
         :class="
-          cn(
-            'flex h-9 items-center justify-between gap-2 rounded-lg text-sm font-medium transition-colors',
-            mobile ? 'px-2' : 'px-2.5',
-            active
-              ? 'bg-sidebar-accent font-semibold text-foreground'
-              : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-            item.disabled && 'pointer-events-none opacity-50',
-          )
+          getSidebarLinkClass({ active, collapsed: false, mobile, disabled: item.disabled })
         "
         @click="emit('navigate', item, $event)"
       >

@@ -61,10 +61,7 @@ function hasActiveChild(item: SettingsNavItem): boolean {
 watch(
   () => [props.modelValue, props.items] as const,
   ([id, items]) => {
-    const ancestors = findAncestorGroupIds(items, id)
-    if (ancestors.length > 0) {
-      openGroups.value = new Set([...openGroups.value, ...ancestors])
-    }
+    openGroups.value = new Set(findAncestorGroupIds(items, id))
   },
   { immediate: true },
 )
@@ -77,13 +74,13 @@ function selectItem(id: string) {
 }
 
 function toggleGroup(id: string) {
-  const next = new Set(openGroups.value)
-  if (next.has(id)) {
+  if (openGroups.value.has(id)) {
+    const next = new Set(openGroups.value)
     next.delete(id)
-  } else {
-    next.add(id)
+    openGroups.value = next
+    return
   }
-  openGroups.value = next
+  openGroups.value = new Set([...findAncestorGroupIds(props.items, id), id])
 }
 
 function isGroupOpen(id: string): boolean {
@@ -119,7 +116,7 @@ function isGroupOpen(id: string): boolean {
                 cn(
                   'group flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
                   hasActiveChild(item)
-                    ? 'font-semibold text-foreground'
+                    ? 'bg-sidebar-accent font-semibold text-foreground'
                     : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                 )
               "
@@ -154,12 +151,12 @@ function isGroupOpen(id: string): boolean {
 
             <div
               v-show="isGroupOpen(item.id)"
-              class="ml-4 space-y-1 border-l border-sidebar-border pl-3"
+              class="relative ml-4 space-y-1 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-px before:bg-sidebar-border before:content-['']"
             >
               <div v-for="child in item.children" :key="child.id" class="relative">
                 <span
                   v-if="modelValue === child.id"
-                  class="absolute -left-[13.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
+                  class="absolute -left-[12.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
                   aria-hidden="true"
                 />
                 <button
@@ -169,7 +166,7 @@ function isGroupOpen(id: string): boolean {
                     cn(
                       'flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
                       modelValue === child.id
-                        ? 'bg-sidebar-accent font-semibold text-foreground'
+                        ? 'font-semibold text-foreground hover:bg-sidebar-accent'
                         : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                     )
                   "
@@ -246,7 +243,7 @@ function isGroupOpen(id: string): boolean {
                   cn(
                     'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
                     hasActiveChild(item)
-                      ? 'font-semibold text-foreground'
+                      ? 'bg-sidebar-accent font-semibold text-foreground'
                       : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                   )
                 "
@@ -274,12 +271,12 @@ function isGroupOpen(id: string): boolean {
 
               <div
                 v-show="isGroupOpen(item.id)"
-                class="ml-4 space-y-1 border-l border-sidebar-border pl-3"
+                class="relative ml-4 space-y-1 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-px before:bg-sidebar-border before:content-['']"
               >
                 <div v-for="child in item.children" :key="child.id" class="relative">
                   <span
                     v-if="modelValue === child.id"
-                    class="absolute -left-[13.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
+                    class="absolute -left-[12.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
                     aria-hidden="true"
                   />
                   <button
@@ -289,7 +286,7 @@ function isGroupOpen(id: string): boolean {
                       cn(
                         'flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
                         modelValue === child.id
-                          ? 'bg-sidebar-accent font-semibold text-foreground'
+                          ? 'font-semibold text-foreground hover:bg-sidebar-accent'
                           : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
                       )
                     "

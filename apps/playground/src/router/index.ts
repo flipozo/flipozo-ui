@@ -139,6 +139,10 @@ export const router = createRouter({
     },
     {
       path: '/settings',
+      redirect: '/settings/site-settings',
+    },
+    {
+      path: '/settings/:section+',
       name: 'settings',
       component: () => import('@/pages/Settings.vue'),
       meta: { title: 'Settings', noPadding: true },
