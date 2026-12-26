@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { reactive, useId, watch } from 'vue'
+import { useDraftField, useSettingsForm } from '../../settings/useSettingsForm'
 import { KeyRound } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,52 +38,41 @@ defineSlots<{
   'provider-extra'?: (props: { provider: SocialProviderConfig }) => unknown
 }>()
 
-const masterEnabled = ref(props.enabled)
-const draft = reactive<
-  Record<string, { enabled: boolean; clientId: string; clientSecret: string }>
->({})
-
-function syncDraft(providers: SocialProviderConfig[]) {
-  for (const key of Object.keys(draft)) {
-    if (!providers.some((p) => p.id === key)) {
-      delete draft[key]
-    }
-  }
-  for (const provider of providers) {
-    draft[provider.id] = {
-      enabled: provider.enabled,
-      clientId: provider.clientId ?? '',
-      // Always clear secret inputs on mount/sync so raw secrets never enter the DOM
-      clientSecret: '',
-    }
-  }
-}
+const fieldPrefix = useId()
+const masterEnabled = useDraftField(() => props.enabled)
+type ProviderDraft = SaveSocialLoginPayload['providers'][string]
+const draft = reactive(new Map<string, ProviderDraft>())
 
 watch(
-  () => props.enabled,
-  (next) => {
-    masterEnabled.value = next
+  () => props.providers.map(({ id, enabled, clientId }) => ({ id, enabled, clientId })),
+  (providers, previous) => {
+    const old = new Map(previous?.map((p) => [p.id, p]))
+    const ids = new Set(providers.map((p) => p.id))
+    for (const id of draft.keys()) {
+      if (!ids.has(id)) draft.delete(id)
+    }
+    for (const { id, enabled, clientId } of providers) {
+      const state = draft.get(id)
+      const last = old.get(id)
+      if (!state || !last) {
+        draft.set(id, { enabled, clientId, clientSecret: '' })
+        continue
+      }
+      if (state.enabled === last.enabled) state.enabled = enabled
+      if (state.clientId === last.clientId) state.clientId = clientId
+    }
   },
   { immediate: true },
 )
 
-watch(
-  () => props.providers,
-  (next) => {
-    syncDraft(next)
-  },
-  { immediate: true, deep: true },
-)
+function providerLabel(provider: SocialProviderConfig, label: string) {
+  return label.toLowerCase().includes(provider.name.toLowerCase())
+    ? label
+    : provider.name + ' ' + label
+}
 
 function ensureDraft(provider: SocialProviderConfig) {
-  if (!draft[provider.id]) {
-    draft[provider.id] = {
-      enabled: provider.enabled,
-      clientId: provider.clientId ?? '',
-      clientSecret: '',
-    }
-  }
-  return draft[provider.id]!
+  return draft.get(provider.id)!
 }
 
 function isProviderReady(provider: SocialProviderConfig): boolean {
@@ -93,7 +83,7 @@ function isProviderReady(provider: SocialProviderConfig): boolean {
 }
 
 function handleSave() {
-  const providersPayload: SaveSocialLoginPayload['providers'] = {}
+  const providersPayload: SaveSocialLoginPayload['providers'] = Object.create(null)
   for (const provider of props.providers) {
     const state = ensureDraft(provider)
     providersPayload[provider.id] = {
@@ -106,22 +96,26 @@ function handleSave() {
     enabled: masterEnabled.value,
     providers: providersPayload,
   })
-  // Clear secret inputs after save
-  for (const provider of props.providers) {
-    if (draft[provider.id]) {
-      draft[provider.id]!.clientSecret = ''
+  // Never hydrate from stored secrets. Preserve edits made during the request.
+  return () => {
+    for (const [id, state] of draft) {
+      const sent = providersPayload[id]
+      if (!sent) continue
+      if (state.clientId.trim() === sent.clientId) state.clientId = sent.clientId
+      if (state.clientSecret.trim() === sent.clientSecret) state.clientSecret = ''
     }
   }
 }
 
-defineExpose({ save: handleSave })
+const { form, save, handleSubmit } = useSettingsForm(props, handleSave)
+defineExpose({ save })
 </script>
 
 <template>
-  <form class="space-y-4" @submit.prevent="handleSave">
+  <form ref="form" class="space-y-4" @submit.prevent="handleSubmit">
     <div v-if="showTopActions || $slots.actions" class="flex justify-end">
-      <slot name="actions" :saving="saving" :save="handleSave">
-        <Button type="button" size="sm" shortcut="⌘S" :loading="saving" @click="handleSave">
+      <slot name="actions" :saving="saving" :save="save">
+        <Button type="button" size="sm" shortcut="⌘S" :loading="saving" @click="save">
           Save
         </Button>
       </slot>
@@ -145,7 +139,7 @@ defineExpose({ save: handleSave })
 
     <!-- Provider Cards -->
     <template v-if="masterEnabled">
-      <Card v-for="provider in providers" :key="provider.id" class="border-border/60">
+      <Card v-for="(provider, index) in providers" :key="provider.id" class="border-border/60">
         <div class="flex items-center justify-between gap-4 px-6 py-4">
           <div class="flex items-center gap-3.5">
             <span
@@ -184,9 +178,17 @@ defineExpose({ save: handleSave })
             <!-- Client / App ID -->
             <div class="grid gap-3 md:grid-cols-3 md:items-center md:gap-4">
               <div>
-                <p class="text-sm font-medium text-foreground">{{ provider.idLabel }}</p>
+                <label
+                  :for="fieldPrefix + '-clientId-' + index"
+                  class="text-sm font-medium text-foreground"
+                  >{{ providerLabel(provider, provider.idLabel) }}</label
+                >
               </div>
-              <FormField class="md:col-span-2" :error="errors[`${provider.id}.clientId`]">
+              <FormField
+                :for-id="fieldPrefix + '-clientId-' + index"
+                class="md:col-span-2"
+                :error="errors[`${provider.id}.clientId`]"
+              >
                 <template #default="{ id, invalid, describedBy }">
                   <Input
                     :id="id"
@@ -205,12 +207,20 @@ defineExpose({ save: handleSave })
             <!-- Client / App Secret -->
             <div class="grid gap-3 md:grid-cols-3 md:items-center md:gap-4">
               <div>
-                <p class="text-sm font-medium text-foreground">{{ provider.secretLabel }}</p>
+                <label
+                  :for="fieldPrefix + '-clientSecret-' + index"
+                  class="text-sm font-medium text-foreground"
+                  >{{ providerLabel(provider, provider.secretLabel) }}</label
+                >
                 <p v-if="provider.hasClientSecret" class="mt-0.5 text-xs text-muted-foreground">
                   Saved securely (leave blank to keep current).
                 </p>
               </div>
-              <FormField class="md:col-span-2" :error="errors[`${provider.id}.clientSecret`]">
+              <FormField
+                :for-id="fieldPrefix + '-clientSecret-' + index"
+                class="md:col-span-2"
+                :error="errors[`${provider.id}.clientSecret`]"
+              >
                 <template #default="{ id, invalid, describedBy }">
                   <Input
                     :id="id"
@@ -240,7 +250,12 @@ defineExpose({ save: handleSave })
                 class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs text-foreground md:col-span-2"
               >
                 <span class="min-w-0 select-all truncate">{{ provider.redirectUrl }}</span>
-                <CopyButton :value="provider.redirectUrl" size="sm" variant="ghost" />
+                <CopyButton
+                  :aria-label="'Copy redirect URL for ' + provider.name"
+                  :value="provider.redirectUrl"
+                  size="sm"
+                  variant="ghost"
+                />
               </div>
             </div>
 

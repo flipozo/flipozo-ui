@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ImagePlus, X } from '@lucide/vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -8,6 +8,8 @@ const props = withDefaults(
     modelValue: string[]
     title?: string
     multiple?: boolean
+    /** Let the parent upload selected files and supply persistent URLs. */
+    managed?: boolean
     accept?: string
     buttonLabel?: string
   }>(),
@@ -27,23 +29,43 @@ const emit = defineEmits<{
 
 const inputRef = ref<HTMLInputElement | null>(null)
 
+const previews = new Set<string>()
+function releaseUnused(keep: string[]) {
+  for (const url of previews) {
+    if (!keep.includes(url)) {
+      URL.revokeObjectURL(url)
+      previews.delete(url)
+    }
+  }
+}
+watch(() => props.modelValue.slice(), releaseUnused, { flush: 'post' })
+onBeforeUnmount(() => releaseUnused([]))
+
 function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement
   const files = Array.from(input.files ?? [])
   if (files.length === 0) return
 
+  input.value = ''
   emit('select', files)
-  const urls = files.map((file) => URL.createObjectURL(file))
+  if (props.managed) return
+  const urls = (props.multiple ? files : files.slice(0, 1)).map((file) => {
+    const url = URL.createObjectURL(file)
+    previews.add(url)
+    return url
+  })
   if (props.multiple) {
     emit('update:modelValue', [...props.modelValue, ...urls])
   } else {
-    emit('update:modelValue', urls.slice(0, 1))
+    emit('update:modelValue', urls)
   }
-  input.value = ''
+  // The parent may reject the update or immediately supply uploaded URLs.
+  void nextTick(() => releaseUnused(props.modelValue))
 }
 
 function handleRemove(index: number) {
   emit('remove', index)
+  if (props.managed) return
   emit(
     'update:modelValue',
     props.modelValue.filter((_, i) => i !== index),

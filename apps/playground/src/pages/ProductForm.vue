@@ -315,331 +315,327 @@ onMounted(async () => {
 
     <!-- Main Edit Tab -->
     <EditorLayout v-if="activeTab === 'edit'">
-        <!-- Basic Info -->
-        <Card>
-          <CardContent class="space-y-4 pt-5">
-            <FormField v-slot="{ id }" label="Title" required>
-              <Input
-                :id="id"
-                v-model="form.title"
-                placeholder="Enter product title"
-                @blur="onTitleBlur"
-              />
-            </FormField>
-
-            <FormField v-slot="{ id }" label="Short description">
-              <Textarea
-                :id="id"
-                v-model="form.shortDescription"
-                :rows="3"
-                placeholder="Brief summary shown below the product title"
-              />
-              <p class="mt-1 text-xs text-muted-foreground tabular-nums">
-                {{ shortDescriptionWords }} Words of 20
-              </p>
-            </FormField>
-          </CardContent>
-        </Card>
-
-        <!-- Long Description -->
-        <Card>
-          <CardHeader class="pb-3">
-            <CardTitle class="text-sm font-medium">Long Description</CardTitle>
-          </CardHeader>
-          <CardContent class="space-y-3">
-            <TextEditor
-              v-model="form.longDescription"
-              min-height-class="min-h-[200px]"
-              placeholder="Write detailed product description..."
+      <!-- Basic Info -->
+      <Card>
+        <CardContent class="space-y-4 pt-5">
+          <FormField v-slot="{ id }" label="Title" required>
+            <Input
+              :id="id"
+              v-model="form.title"
+              placeholder="Enter product title"
+              @blur="onTitleBlur"
             />
-          </CardContent>
-        </Card>
+          </FormField>
 
-        <!-- Pricing -->
-        <Card>
-          <CardHeader
-            class="flex flex-row items-center justify-between gap-3 border-b border-border/70 pb-3.5"
-          >
-            <CardTitle class="text-sm font-semibold">Pricing</CardTitle>
-            <div class="w-36">
-              <Select v-model="form.productType">
-                <SelectTrigger aria-label="Product type" class="h-8">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="simple">Simple</SelectItem>
-                  <SelectItem value="variable">Variable</SelectItem>
-                </SelectContent>
-              </Select>
+          <FormField v-slot="{ id }" label="Short description">
+            <Textarea
+              :id="id"
+              v-model="form.shortDescription"
+              :rows="3"
+              placeholder="Brief summary shown below the product title"
+            />
+            <p class="mt-1 text-xs text-muted-foreground tabular-nums">
+              {{ shortDescriptionWords }} Words of 20
+            </p>
+          </FormField>
+        </CardContent>
+      </Card>
+
+      <!-- Long Description -->
+      <Card>
+        <CardHeader class="pb-3">
+          <CardTitle class="text-sm font-medium">Long Description</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-3">
+          <TextEditor
+            v-model="form.longDescription"
+            min-height-class="min-h-[200px]"
+            placeholder="Write detailed product description..."
+          />
+        </CardContent>
+      </Card>
+
+      <!-- Pricing -->
+      <Card>
+        <CardHeader
+          class="flex flex-row items-center justify-between gap-3 border-b border-border/70 pb-3.5"
+        >
+          <CardTitle class="text-sm font-semibold">Pricing</CardTitle>
+          <div class="w-36">
+            <Select v-model="form.productType">
+              <SelectTrigger aria-label="Product type" class="h-8">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="simple">Simple</SelectItem>
+                <SelectItem value="variable">Variable</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+
+        <CardContent class="divide-y divide-border/70 p-0">
+          <!-- Core Price & Subscription -->
+          <div class="space-y-4 p-5">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-sm font-semibold text-foreground">Pricing</p>
+              <label class="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                <span>Subscription</span>
+                <Switch v-model="form.isSubscription" aria-label="Subscription" />
+              </label>
             </div>
-          </CardHeader>
 
-          <CardContent class="divide-y divide-border/70 p-0">
-            <!-- Core Price & Subscription -->
-            <div class="space-y-4 p-5">
-              <div class="flex items-center justify-between gap-3">
-                <p class="text-sm font-semibold text-foreground">Pricing</p>
-                <label
-                  class="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground"
+            <FormField v-slot="{ id }" label="Price" required>
+              <div class="relative">
+                <span
+                  class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
                 >
-                  <span>Subscription</span>
-                  <Switch v-model="form.isSubscription" aria-label="Subscription" />
-                </label>
+                  $
+                </span>
+                <Input
+                  :id="id"
+                  v-model="form.price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="pl-7 tabular-nums"
+                />
+              </div>
+            </FormField>
+          </div>
+
+          <!-- Additional display prices (Compare-at & Subscription) -->
+          <div class="p-5">
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+              @click="compareAtOpen = !compareAtOpen"
+            >
+              <span v-if="compareAtOpen" class="text-sm font-semibold text-foreground">
+                Additional display prices
+              </span>
+              <Badge
+                v-else
+                variant="outline"
+                class="gap-1.5 font-normal text-foreground tabular-nums"
+              >
+                Compare-at
+                <span class="text-muted-foreground">{{ form.compareAtPrice || '0' }}</span>
+              </Badge>
+              <ChevronDown
+                class="size-4 shrink-0 text-muted-foreground transition-transform"
+                :class="compareAtOpen && 'rotate-180'"
+                aria-hidden="true"
+              />
+            </button>
+
+            <div v-if="compareAtOpen" class="mt-4 space-y-4">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="space-y-1.5">
+                  <label
+                    class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
+                  >
+                    Compare at price
+                    <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
+                  </label>
+                  <div class="relative">
+                    <span
+                      class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
+                    >
+                      $
+                    </span>
+                    <Input
+                      v-model="form.compareAtPrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="Compare at price"
+                      class="pl-7 tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div v-if="form.isSubscription" class="space-y-1.5">
+                  <label class="block text-sm font-medium text-foreground">
+                    Interval
+                    <span class="ml-0.5 text-destructive" aria-hidden="true">*</span>
+                  </label>
+                  <Select v-model="form.billingInterval">
+                    <SelectTrigger aria-label="Billing interval">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="daily">Daily</SelectItem>
+                      <SelectItem value="weekly">Weekly</SelectItem>
+                      <SelectItem value="monthly">Monthly</SelectItem>
+                      <SelectItem value="quarterly">Quarterly</SelectItem>
+                      <SelectItem value="yearly">Yearly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
-              <FormField v-slot="{ id }" label="Price" required>
-                <div class="relative">
-                  <span
-                    class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
-                  >
-                    $
-                  </span>
-                  <Input
-                    :id="id"
-                    v-model="form.price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    class="pl-7 tabular-nums"
-                  />
-                </div>
-              </FormField>
-            </div>
-
-            <!-- Additional display prices (Compare-at & Subscription) -->
-            <div class="p-5">
-              <button
-                type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
-                @click="compareAtOpen = !compareAtOpen"
-              >
-                <span v-if="compareAtOpen" class="text-sm font-semibold text-foreground">
-                  Additional display prices
-                </span>
-                <Badge
-                  v-else
-                  variant="outline"
-                  class="gap-1.5 font-normal text-foreground tabular-nums"
-                >
-                  Compare-at
-                  <span class="text-muted-foreground">{{ form.compareAtPrice || '0' }}</span>
-                </Badge>
-                <ChevronDown
-                  class="size-4 shrink-0 text-muted-foreground transition-transform"
-                  :class="compareAtOpen && 'rotate-180'"
-                  aria-hidden="true"
-                />
-              </button>
-
-              <div v-if="compareAtOpen" class="mt-4 space-y-4">
+              <template v-if="form.isSubscription">
                 <div class="grid gap-4 sm:grid-cols-2">
                   <div class="space-y-1.5">
                     <label
                       class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
                     >
-                      Compare at price
+                      Trial Days
                       <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
                     </label>
-                    <div class="relative">
-                      <span
-                        class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground"
-                      >
-                        $
-                      </span>
-                      <Input
-                        v-model="form.compareAtPrice"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        placeholder="Compare at price"
-                        class="pl-7 tabular-nums"
-                      />
-                    </div>
-                  </div>
-
-                  <div v-if="form.isSubscription" class="space-y-1.5">
-                    <label class="block text-sm font-medium text-foreground">
-                      Interval
-                      <span class="ml-0.5 text-destructive" aria-hidden="true">*</span>
-                    </label>
-                    <Select v-model="form.billingInterval">
-                      <SelectTrigger aria-label="Billing interval">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="daily">Daily</SelectItem>
-                        <SelectItem value="weekly">Weekly</SelectItem>
-                        <SelectItem value="monthly">Monthly</SelectItem>
-                        <SelectItem value="quarterly">Quarterly</SelectItem>
-                        <SelectItem value="yearly">Yearly</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input
+                      v-model="form.trialDays"
+                      type="number"
+                      min="0"
+                      placeholder="Trial Days"
+                      class="tabular-nums"
+                    />
                   </div>
                 </div>
 
-                <template v-if="form.isSubscription">
-                  <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="space-y-1.5">
-                      <label
-                        class="inline-flex items-center gap-1.5 text-sm font-medium text-foreground"
-                      >
-                        Trial Days
-                        <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
-                      </label>
-                      <Input
-                        v-model="form.trialDays"
-                        type="number"
-                        min="0"
-                        placeholder="Trial Days"
-                        class="tabular-nums"
-                      />
-                    </div>
-                  </div>
+                <label class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                  <Checkbox v-model="form.enableInstallment" />
+                  <span>Enable installment payment</span>
+                </label>
 
+                <div class="space-y-3">
                   <label
-                    class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
+                    class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
                   >
-                    <Checkbox v-model="form.enableInstallment" />
-                    <span>Enable installment payment</span>
+                    <Switch v-model="form.hasSetupFee" aria-label="Setup fee" />
+                    <span>Setup fee</span>
                   </label>
 
-                  <div class="space-y-3">
-                    <label
-                      class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-foreground"
-                    >
-                      <Switch v-model="form.hasSetupFee" aria-label="Setup fee" />
-                      <span>Setup fee</span>
-                    </label>
-
-                    <div v-if="form.hasSetupFee" class="grid gap-4 sm:grid-cols-2">
-                      <FormField v-slot="{ id }" label="Setup fee amount ($)">
-                        <Input
-                          :id="id"
-                          v-model="form.setupFee"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          placeholder="0.00"
-                          class="tabular-nums"
-                        />
-                      </FormField>
-                    </div>
+                  <div v-if="form.hasSetupFee" class="grid gap-4 sm:grid-cols-2">
+                    <FormField v-slot="{ id }" label="Setup fee amount ($)">
+                      <Input
+                        :id="id"
+                        v-model="form.setupFee"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="0.00"
+                        class="tabular-nums"
+                      />
+                    </FormField>
                   </div>
-                </template>
-              </div>
+                </div>
+              </template>
             </div>
+          </div>
 
-            <!-- SKU -->
-            <div class="p-5">
-              <button
-                type="button"
-                class="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
-                @click="skuOpen = !skuOpen"
-              >
-                <Badge variant="outline" class="gap-1.5 font-normal text-foreground">
-                  SKU
-                  <span v-if="form.sku" class="text-muted-foreground">{{ form.sku }}</span>
-                </Badge>
-                <ChevronDown
-                  class="size-4 shrink-0 text-muted-foreground transition-transform"
-                  :class="skuOpen && 'rotate-180'"
-                  aria-hidden="true"
-                />
-              </button>
+          <!-- SKU -->
+          <div class="p-5">
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
+              @click="skuOpen = !skuOpen"
+            >
+              <Badge variant="outline" class="gap-1.5 font-normal text-foreground">
+                SKU
+                <span v-if="form.sku" class="text-muted-foreground">{{ form.sku }}</span>
+              </Badge>
+              <ChevronDown
+                class="size-4 shrink-0 text-muted-foreground transition-transform"
+                :class="skuOpen && 'rotate-180'"
+                aria-hidden="true"
+              />
+            </button>
 
-              <div v-if="skuOpen" class="mt-4 max-w-sm">
-                <FormField v-slot="{ id }" label="SKU">
-                  <Input :id="id" v-model="form.sku" placeholder="e.g. PRO-106" />
-                </FormField>
-              </div>
+            <div v-if="skuOpen" class="mt-4 max-w-sm">
+              <FormField v-slot="{ id }" label="SKU">
+                <Input :id="id" v-model="form.sku" placeholder="e.g. PRO-106" />
+              </FormField>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
 
-        <!-- Inventory Management -->
-        <Card>
-          <CardContent class="space-y-4 p-5">
+      <!-- Inventory Management -->
+      <Card>
+        <CardContent class="space-y-4 p-5">
+          <div class="flex items-center gap-3">
+            <Switch v-model="form.manageInventory" aria-label="Inventory Management" />
+            <span class="text-sm font-semibold text-foreground">Inventory Management</span>
+          </div>
+
+          <div v-if="form.manageInventory" class="grid gap-4 pt-2 sm:grid-cols-2">
+            <FormField v-slot="{ id }" label="Stock Quantity">
+              <Input :id="id" v-model="form.stock" type="number" min="0" class="tabular-nums" />
+            </FormField>
+            <FormField v-slot="{ id }" label="Low Stock Threshold">
+              <Input
+                :id="id"
+                v-model="form.lowStockThreshold"
+                type="number"
+                min="0"
+                class="tabular-nums"
+              />
+            </FormField>
+            <label
+              class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground sm:col-span-2"
+            >
+              <Checkbox v-model="form.allowBackorders" />
+              Allow backorders when out of stock
+            </label>
+          </div>
+        </CardContent>
+      </Card>
+
+      <!-- Downloadable Assets -->
+      <Card>
+        <CardContent class="space-y-4 p-5">
+          <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <Switch v-model="form.manageInventory" aria-label="Inventory Management" />
-              <span class="text-sm font-semibold text-foreground">Inventory Management</span>
+              <Switch v-model="form.hasDownloads" aria-label="Downloadable Asset(s)" />
+              <span class="text-sm font-semibold text-foreground">Downloadable Asset(s)</span>
             </div>
+            <Button
+              v-if="form.hasDownloads"
+              type="button"
+              variant="outline"
+              size="sm"
+              @click="addDownloadAsset"
+            >
+              <Plus class="size-3.5" aria-hidden="true" />
+              Add File
+            </Button>
+          </div>
 
-            <div v-if="form.manageInventory" class="grid gap-4 pt-2 sm:grid-cols-2">
-              <FormField v-slot="{ id }" label="Stock Quantity">
-                <Input :id="id" v-model="form.stock" type="number" min="0" class="tabular-nums" />
+          <div v-if="form.hasDownloads" class="space-y-3 pt-2">
+            <p v-if="form.downloads.length === 0" class="text-xs text-muted-foreground">
+              No files attached yet. Click "Add File" to include downloadable assets.
+            </p>
+            <div
+              v-for="asset in form.downloads"
+              :key="asset.id"
+              class="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"
+            >
+              <FormField v-slot="{ id }" label="File Name">
+                <Input :id="id" v-model="asset.name" placeholder="Release ZIP" />
               </FormField>
-              <FormField v-slot="{ id }" label="Low Stock Threshold">
-                <Input
-                  :id="id"
-                  v-model="form.lowStockThreshold"
-                  type="number"
-                  min="0"
-                  class="tabular-nums"
-                />
+              <FormField v-slot="{ id }" label="File URL">
+                <Input :id="id" v-model="asset.url" placeholder="https://cdn.example.com/..." />
               </FormField>
-              <label
-                class="flex cursor-pointer items-center gap-2.5 text-sm text-foreground sm:col-span-2"
-              >
-                <Checkbox v-model="form.allowBackorders" />
-                Allow backorders when out of stock
-              </label>
-            </div>
-          </CardContent>
-        </Card>
-
-        <!-- Downloadable Assets -->
-        <Card>
-          <CardContent class="space-y-4 p-5">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <Switch v-model="form.hasDownloads" aria-label="Downloadable Asset(s)" />
-                <span class="text-sm font-semibold text-foreground">Downloadable Asset(s)</span>
-              </div>
               <Button
-                v-if="form.hasDownloads"
                 type="button"
-                variant="outline"
-                size="sm"
-                @click="addDownloadAsset"
+                variant="ghost"
+                size="icon"
+                aria-label="Remove file"
+                @click="removeDownloadAsset(asset.id)"
               >
-                <Plus class="size-3.5" aria-hidden="true" />
-                Add File
+                <Trash2 class="size-4 text-destructive" aria-hidden="true" />
               </Button>
             </div>
-
-            <div v-if="form.hasDownloads" class="space-y-3 pt-2">
-              <p v-if="form.downloads.length === 0" class="text-xs text-muted-foreground">
-                No files attached yet. Click "Add File" to include downloadable assets.
-              </p>
-              <div
-                v-for="asset in form.downloads"
-                :key="asset.id"
-                class="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1.5fr_auto] sm:items-end"
-              >
-                <FormField v-slot="{ id }" label="File Name">
-                  <Input :id="id" v-model="asset.name" placeholder="Release ZIP" />
-                </FormField>
-                <FormField v-slot="{ id }" label="File URL">
-                  <Input :id="id" v-model="asset.url" placeholder="https://cdn.example.com/..." />
-                </FormField>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Remove file"
-                  @click="removeDownloadAsset(asset.id)"
-                >
-                  <Trash2 class="size-4 text-destructive" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
       <!-- Right Column -->
       <template #sidebar>
         <PublishingCard
-          :status="form.status"
           v-model:slug="form.slug"
+          :status="form.status"
           :status-options="productStatusOptions"
           slug-placeholder="product-slug"
           base-url="https://example.com/products"

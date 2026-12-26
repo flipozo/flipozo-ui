@@ -2,6 +2,45 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
+  test('preserves site edits across branding changes and validates the external Save action', async ({
+    page,
+  }) => {
+    await page.goto('/settings/site-settings')
+    const brand = page.getByLabel('Brand Name', { exact: true })
+    await brand.fill('Draft shop')
+    await page.getByLabel('Choose light site logo').setInputFiles({
+      name: 'logo.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRrsAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    })
+    await expect(brand).toHaveValue('Draft shop')
+    await page.getByRole('button', { name: 'Remove light site logo' }).click()
+    await expect(brand).toHaveValue('Draft shop')
+    const email = page.getByLabel('Support Email', { exact: true })
+    await email.fill('invalid-address')
+    const topSave = page.getByRole('button', { name: /Save$/ }).first()
+    await topSave.click()
+    await expect(email).toBeFocused()
+    await email.fill('support@example.test')
+    await topSave.click()
+    await expect(page.getByText('General settings saved', { exact: true }).first()).toBeVisible()
+  })
+
+  test('names provider-specific credentials and clears the new secret after success', async ({
+    page,
+  }) => {
+    await page.goto('/settings/login/social-login')
+    const secret = page.getByLabel('Google Client Secret', { exact: true })
+    await secret.fill('test-value')
+    await page.getByLabel('Google Client ID', { exact: true }).fill('test-id')
+    await page.locator('form button[type=submit]').click()
+    await expect(secret).toHaveValue('')
+    await expect(page.getByLabel('Google Client ID', { exact: true })).toHaveValue('test-id')
+  })
+
   test('preserves selected editor text for links and colors and sanitizes pasted HTML', async ({
     page,
   }) => {

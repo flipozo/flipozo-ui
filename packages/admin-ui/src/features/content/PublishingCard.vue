@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronsUpDown, Copy, ExternalLink, Info } from '@lucide/vue'
+import { ChevronsUpDown, ExternalLink, Info } from '@lucide/vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -35,6 +36,7 @@ const emit = defineEmits<{
   'update:status': [value: string]
   'update:slug': [value: string]
   'copy-url': [url: string]
+  'copy-error': [error: unknown]
 }>()
 
 defineSlots<{
@@ -50,13 +52,6 @@ const fullUrl = computed(() => {
   const path = props.slug.replace(/^\/+/, '')
   return base ? `${base}/${path}` : `/${path}`
 })
-
-function handleCopy() {
-  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-    void navigator.clipboard.writeText(fullUrl.value)
-  }
-  emit('copy-url', fullUrl.value)
-}
 </script>
 
 <template>
@@ -124,13 +119,12 @@ function handleCopy() {
             <div class="space-y-3">
               <p class="text-sm font-semibold text-foreground">URL</p>
               <div class="space-y-1.5">
-                <label
-                  class="inline-flex items-center gap-1.5 text-xs font-medium text-foreground"
-                >
+                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
                   Permalink
                   <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
                 </label>
                 <Input
+                  aria-label="Permalink"
                   :model-value="slug"
                   :placeholder="slugPlaceholder"
                   @update:model-value="emit('update:slug', String($event))"
@@ -143,18 +137,18 @@ function handleCopy() {
                     :href="fullUrl"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="truncate text-xs text-muted-foreground underline hover:text-foreground"
+                    class="min-w-0 truncate select-all text-xs text-muted-foreground underline hover:text-foreground"
                   >
                     {{ fullUrl }}
                   </a>
-                  <button
-                    type="button"
+                  <CopyButton
+                    :value="fullUrl"
+                    variant="ghost"
                     aria-label="Copy permalink"
-                    class="cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    @click="handleCopy"
-                  >
-                    <Copy class="size-3.5" aria-hidden="true" />
-                  </button>
+                    manual-fallback
+                    @copy="emit('copy-url', $event)"
+                    @error="emit('copy-error', $event)"
+                  />
                 </div>
               </div>
             </div>

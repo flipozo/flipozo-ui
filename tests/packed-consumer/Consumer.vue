@@ -1,6 +1,24 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Button } from '@flipozo/admin-ui'
+import {
+  EditorLayout,
+  PublishingCard,
+  MediaCard,
+  TaxonomyCard,
+  SeoCard,
+  type PublishingStatusOption,
+  type TaxonomyGroup,
+} from '@flipozo/admin-ui/content'
+import {
+  Button,
+  SiteSettingsView,
+  SocialLoginSettingsView,
+  getSidebarLinkClass,
+  type SiteSettingsData,
+  type SaveSiteSettingsPayload,
+  type SocialProviderConfig,
+  type SaveSocialLoginPayload,
+} from '@flipozo/admin-ui'
 import {
   DataTable,
   type DataTableColumn,
@@ -14,6 +32,14 @@ import {
   type InstallerStep,
 } from '@flipozo/admin-ui/installer'
 
+const site: SiteSettingsData = { brandName: 'Example' }
+const providers: SocialProviderConfig[] = []
+const savedSite = ref<SaveSiteSettingsPayload>()
+const savedLogin = ref<SaveSocialLoginPayload>()
+const statuses: PublishingStatusOption[] = [{ value: 'draft', label: 'Draft' }]
+const groups: TaxonomyGroup[] = []
+const media = ref<string[]>([])
+const linkClass: string = getSidebarLinkClass({ active: true, submenu: true })
 const assets = ref<MediaAsset[]>([])
 const columns: DataTableColumn<MediaAsset>[] = [{ id: 'name', header: 'File', accessorKey: 'name' }]
 const query = ref<DataTableQueryState>()
@@ -29,6 +55,17 @@ function upload(files: File[], folder: string) {
 </script>
 
 <template>
+  <a href="/settings" :class="linkClass">Settings</a>
+  <SiteSettingsView :model-value="site" @save="savedSite = $event" />
+  <SocialLoginSettingsView enabled :providers="providers" @save="savedLogin = $event" />
+  <EditorLayout>
+    <SeoCard meta-title="" meta-description="" />
+    <template #sidebar>
+      <PublishingCard status="draft" slug="welcome" :status-options="statuses" />
+      <TaxonomyCard :groups="groups" />
+      <MediaCard managed :model-value="media" />
+    </template>
+  </EditorLayout>
   <DataTable
     :rows="assets"
     :columns="columns"

@@ -89,6 +89,22 @@ For folders that can be renamed, bind `v-model:folder-records` to an array of `{
 
 The standalone `MediaUploadDialog` emits a single `{ files, folder }` object and accepts `error`. Both APIs accept `accept` and `maxSizeBytes`. Quota is opt-in via `showQuota`, `usedBytes` and `quotaBytes`.
 
+## Settings forms
+
+`SiteSettingsView` and `SocialLoginSettingsView` keep unsaved fields through a refresh. Use a unique Vue `:key` per account or site to start a fresh draft when switching accounts. Provider IDs must be unique and stable within an account.
+
+Use the form buttons, the `actions` slot's `save` function or the component ref's `save()` method. Each goes through native form validation. Bind `:saving` and `:errors` for asynchronous saves. Set `saving` immediately in the save handler and clear old errors. On success, apply the saved data to the props. On failure, set an error before clearing `saving`. A general error such as `{ form: 'Save failed' }` also signals failure. Display general errors in the parent. Without a pending state or errors, the form treats the save as synchronous.
+
+Never supply stored login secrets to the component. Use `hasClientSecret` for existing credentials. A blank `clientSecret` in the payload means keep the existing value. A successful save clears submitted secrets. A failed request preserves them for retry.
+
+Omitted site option lists use the package defaults. An explicit empty list blocks submission until options arrive. Saved choices outside the available lists require a replacement.
+
+## Content media and copying
+
+For persistent media, use `<MediaCard managed :model-value="urls" @select="upload" @remove="remove" />`. The parent receives files or a removal index and updates the URLs after success. Local preview mode uses temporary browser URLs. Do not store those URLs or share them beyond the lifetime of the card.
+
+`CopyButton` emits `copy` after the clipboard write succeeds and `error` on failure. Set `manual-fallback` to show a selectable field on failure for non-sensitive values. `PublishingCard` exposes these events as `copy-url` and `copy-error`.
+
 ## Migrating the installer
 
 `ScriptInstallerView` and `InstallerConfig` have been removed. Keep credentials, validation, requests and the configuration type in the application. Compose the wizard with the installer exports. The application controls the 1-based step and progress from 0 to 100. The optional summary slot adds a sidebar.

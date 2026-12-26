@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Settings forms** now preserve edits during refreshes, keep new login secrets available after failed saves, and use the same validation for all save actions. Site settings respect custom options. Labels identify individual fields and branding actions.
+- **MediaCard** supports parent-managed uploads and removals with `managed`. Local previews release their temporary URLs on removal, replacement and unmount.
+- **CopyButton** and **PublishingCard** report clipboard success only after a completed write. Permalinks support manual copying when the clipboard is unavailable.
+- **Package verification** now checks the content entry point, settings views, their public types and `getSidebarLinkClass` in a separate Vue app.
+
 - **Settings Views (`@flipozo/admin-ui`)**:
   - Added reusable, backend-agnostic `SiteSettingsView` (`Brand Name`, `Support Email`, Light/Dark logo & Favicon upload/remove, `Checkout Currency`, `Number Format`, `Currency Formatting`, `Content width`) with `SiteSettingsData` and `SaveSiteSettingsPayload` types, configurable props (`contentWidthOptions`, `logoAccept`, `faviconAccept`, `brandNamePlaceholder`, `supportEmailPlaceholder`, `saveLabel`, `showTopActions`), 3-column grid (`md:col-span-2` fields), `flex flex-col gap-4 p-5`, and Reka UI `<Separator />` dividers.
   - Added reusable, backend-agnostic `SocialLoginSettingsView` (`src/features/auth-settings/social-login/`) with bundled SVG logos (`google.svg`, `instagram.svg`, `facebook.svg`, `github.svg`), `KeyRound` fallback icon and `#provider-icon` / `#provider-extra` slots for unlimited custom providers, master toggle, per-provider `Ready` / `Not set up yet` status badges, write-only secret inputs cleared on mount and save, `Redirect URL` copy bar (`px-3 py-1.5`), and `showTopActions` support.

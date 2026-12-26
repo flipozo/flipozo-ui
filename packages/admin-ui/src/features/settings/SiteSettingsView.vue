@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId } from 'vue'
+import { useDraftField, useSettingsForm } from './useSettingsForm'
 import { Upload } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -17,12 +18,9 @@ import { FormField } from '@/components/admin'
 import type {
   BrandingAssetVariant,
   ContentWidthChoice,
-  ContentWidthOption,
-  CurrencyFormatMode,
   CurrencyFormatOption,
   CurrencyOption,
   SiteSettingsData,
-  NumberFormatMode,
   SaveSiteSettingsPayload,
 } from './types'
 
@@ -80,41 +78,43 @@ defineSlots<{
 
 const rowClass = 'grid gap-3 md:grid-cols-3 md:items-center md:gap-4'
 
-const brandName = ref('')
-const supportEmail = ref('')
-const checkoutCurrency = ref('USD')
-const numberFormat = ref<NumberFormatMode>('comma_dot')
-const currencyFormat = ref<CurrencyFormatMode>('symbol_before')
-const containerWidth = ref<ContentWidthOption>('1366px')
+const brandId = useId()
+const emailId = useId()
+const optionsId = useId()
+const brandName = useDraftField(() => props.modelValue.brandName ?? '')
+const supportEmail = useDraftField(() => props.modelValue.supportEmail ?? '')
+const numberFormat = useDraftField(() => props.modelValue.numberFormat ?? 'comma_dot')
+
+// Default only unset values. Stale saved choices need an explicit replacement.
+function choice(value: string | undefined, options: string[], preferred: string) {
+  return value || (options.includes(preferred) ? preferred : (options[0] ?? ''))
+}
+const checkoutCurrency = useDraftField(() =>
+  choice(
+    props.modelValue.checkoutCurrency,
+    props.currencies.map((c) => c.code),
+    'USD',
+  ),
+)
+const containerWidth = useDraftField(() =>
+  choice(
+    props.modelValue.containerWidth,
+    props.contentWidthOptions.map((c) => c.value),
+    '1366px',
+  ),
+)
 
 const lightInputRef = ref<HTMLInputElement | null>(null)
 const darkInputRef = ref<HTMLInputElement | null>(null)
 const faviconInputRef = ref<HTMLInputElement | null>(null)
-
-function syncFromProps(data: SiteSettingsData) {
-  brandName.value = data.brandName ?? ''
-  supportEmail.value = data.supportEmail ?? ''
-  checkoutCurrency.value = data.checkoutCurrency ?? 'USD'
-  numberFormat.value = data.numberFormat ?? 'comma_dot'
-  currencyFormat.value = data.currencyFormat ?? 'symbol_before'
-  containerWidth.value = data.containerWidth ?? '1366px'
-}
-
-watch(
-  () => props.modelValue,
-  (next) => {
-    syncFromProps(next)
-  },
-  { immediate: true, deep: true },
-)
 
 const selectedCurrency = computed(() =>
   props.currencies.find((c) => c.code === checkoutCurrency.value),
 )
 
 const computedFormatOptions = computed<CurrencyFormatOption[]>(() => {
-  if (props.currencyFormatOptions?.length) return props.currencyFormatOptions
-  const code = checkoutCurrency.value || 'USD'
+  if (props.currencyFormatOptions) return props.currencyFormatOptions
+  const code = checkoutCurrency.value
   const sym = selectedCurrency.value?.symbol ?? code
   const sample = numberFormat.value === 'dot_comma' ? '100,00' : '100.00'
   return [
@@ -125,6 +125,26 @@ const computedFormatOptions = computed<CurrencyFormatOption[]>(() => {
   ]
 })
 
+const currencyFormat = useDraftField(() =>
+  choice(
+    props.modelValue.currencyFormat,
+    computedFormatOptions.value.map((c) => c.value),
+    'symbol_before',
+  ),
+)
+const selectedFormat = computed(() =>
+  computedFormatOptions.value.find((o) => o.value === currencyFormat.value),
+)
+const validWidth = computed(() =>
+  props.contentWidthOptions.some((o) => o.value === containerWidth.value),
+)
+
+function unavailable(value: string, field: string) {
+  return value
+    ? value + ' is unavailable. Choose another ' + field + '.'
+    : 'No ' + field + ' options are available.'
+}
+
 function onAssetSelected(variant: BrandingAssetVariant, event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -134,24 +154,32 @@ function onAssetSelected(variant: BrandingAssetVariant, event: Event) {
 }
 
 function handleSave() {
-  emit('save', {
+  if (!selectedCurrency.value || !validWidth.value || !selectedFormat.value) return
+  const payload = {
     brandName: brandName.value.trim(),
     supportEmail: supportEmail.value.trim(),
     checkoutCurrency: checkoutCurrency.value,
     numberFormat: numberFormat.value,
-    currencyFormat: currencyFormat.value,
+    currencyFormat: selectedFormat.value.value,
     containerWidth: containerWidth.value,
-  })
+  }
+  emit('save', payload)
+  return () => {
+    if (brandName.value.trim() === payload.brandName) brandName.value = payload.brandName
+    if (supportEmail.value.trim() === payload.supportEmail)
+      supportEmail.value = payload.supportEmail
+  }
 }
 
-defineExpose({ save: handleSave })
+const { form, save, handleSubmit } = useSettingsForm(props, handleSave)
+defineExpose({ save })
 </script>
 
 <template>
-  <form class="space-y-4" @submit.prevent="handleSave">
+  <form ref="form" class="space-y-4" @submit.prevent="handleSubmit">
     <div v-if="showTopActions || $slots.actions" class="flex justify-end">
-      <slot name="actions" :saving="saving" :save="handleSave">
-        <Button type="button" size="sm" shortcut="⌘S" :loading="saving" @click="handleSave">
+      <slot name="actions" :saving="saving" :save="save">
+        <Button type="button" size="sm" shortcut="⌘S" :loading="saving" @click="save">
           {{ saveLabel }}
         </Button>
       </slot>
@@ -162,12 +190,12 @@ defineExpose({ save: handleSave })
         <!-- Brand Name -->
         <div :class="rowClass">
           <div>
-            <p class="text-sm font-medium text-foreground">Brand Name</p>
+            <label :for="brandId" class="text-sm font-medium text-foreground">Brand Name</label>
             <p class="mt-0.5 text-xs text-muted-foreground">
               Enter the public name of your platform.
             </p>
           </div>
-          <FormField class="md:col-span-2" :error="errors.brandName">
+          <FormField :for-id="brandId" class="md:col-span-2" :error="errors.brandName">
             <template #default="{ id, invalid, describedBy }">
               <Input
                 :id="id"
@@ -185,12 +213,12 @@ defineExpose({ save: handleSave })
         <!-- Support Email -->
         <div :class="rowClass">
           <div>
-            <p class="text-sm font-medium text-foreground">Support Email</p>
+            <label :for="emailId" class="text-sm font-medium text-foreground">Support Email</label>
             <p class="mt-0.5 text-xs text-muted-foreground">
               Public contact email displayed on your Contact page.
             </p>
           </div>
-          <FormField class="md:col-span-2" :error="errors.supportEmail">
+          <FormField :for-id="emailId" class="md:col-span-2" :error="errors.supportEmail">
             <template #default="{ id, invalid, describedBy }">
               <Input
                 :id="id"
@@ -218,6 +246,7 @@ defineExpose({ save: handleSave })
             <input
               ref="lightInputRef"
               type="file"
+              aria-label="Choose light site logo"
               :accept="logoAccept"
               class="hidden"
               @change="onAssetSelected('light', $event)"
@@ -235,6 +264,7 @@ defineExpose({ save: handleSave })
               <button
                 type="button"
                 class="cursor-pointer text-sm font-medium text-destructive underline underline-offset-4 hover:opacity-80"
+                aria-label="Remove light site logo"
                 @click="emit('remove-asset', 'light')"
               >
                 Remove
@@ -245,6 +275,7 @@ defineExpose({ save: handleSave })
               type="button"
               variant="outline"
               class="border-dashed"
+              aria-label="Add Media for light site logo"
               @click="lightInputRef?.click()"
             >
               <Upload class="size-4" aria-hidden="true" />
@@ -270,6 +301,7 @@ defineExpose({ save: handleSave })
             <input
               ref="darkInputRef"
               type="file"
+              aria-label="Choose dark site logo"
               :accept="logoAccept"
               class="hidden"
               @change="onAssetSelected('dark', $event)"
@@ -287,6 +319,7 @@ defineExpose({ save: handleSave })
               <button
                 type="button"
                 class="cursor-pointer text-sm font-medium text-destructive underline underline-offset-4 hover:opacity-80"
+                aria-label="Remove dark site logo"
                 @click="emit('remove-asset', 'dark')"
               >
                 Remove
@@ -297,6 +330,7 @@ defineExpose({ save: handleSave })
               type="button"
               variant="outline"
               class="border-dashed"
+              aria-label="Add Media for dark site logo"
               @click="darkInputRef?.click()"
             >
               <Upload class="size-4" aria-hidden="true" />
@@ -322,6 +356,7 @@ defineExpose({ save: handleSave })
             <input
               ref="faviconInputRef"
               type="file"
+              aria-label="Choose favicon"
               :accept="faviconAccept"
               class="hidden"
               @change="onAssetSelected('favicon', $event)"
@@ -330,15 +365,12 @@ defineExpose({ save: handleSave })
               <div
                 class="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-white p-2"
               >
-                <img
-                  :src="modelValue.faviconUrl"
-                  alt="Favicon"
-                  class="size-8 object-contain"
-                />
+                <img :src="modelValue.faviconUrl" alt="Favicon" class="size-8 object-contain" />
               </div>
               <button
                 type="button"
                 class="cursor-pointer text-sm font-medium text-destructive underline underline-offset-4 hover:opacity-80"
+                aria-label="Remove favicon"
                 @click="emit('remove-asset', 'favicon')"
               >
                 Remove
@@ -349,6 +381,7 @@ defineExpose({ save: handleSave })
               type="button"
               variant="outline"
               class="border-dashed"
+              aria-label="Add Media for favicon"
               @click="faviconInputRef?.click()"
             >
               <Upload class="size-4" aria-hidden="true" />
@@ -371,15 +404,32 @@ defineExpose({ save: handleSave })
             </p>
           </div>
           <Select v-model="checkoutCurrency">
-            <SelectTrigger aria-label="Checkout Currency" class="w-full md:col-span-2">
+            <SelectTrigger
+              :aria-invalid="!selectedCurrency"
+              :aria-describedby="!selectedCurrency ? optionsId + '-currency' : undefined"
+              aria-label="Checkout Currency"
+              class="w-full md:col-span-2"
+            >
               <SelectValue placeholder="Select currency" />
             </SelectTrigger>
             <SelectContent class="max-h-72 overflow-y-auto">
-              <SelectItem v-for="currency in currencies" :key="currency.code" :value="currency.code">
+              <SelectItem
+                v-for="currency in currencies"
+                :key="currency.code"
+                :value="currency.code"
+              >
                 {{ currency.code }} — {{ currency.name }}
               </SelectItem>
             </SelectContent>
           </Select>
+          <p
+            v-if="!selectedCurrency"
+            :id="optionsId + '-currency'"
+            role="alert"
+            class="text-xs text-destructive md:col-start-2 md:col-span-2"
+          >
+            {{ unavailable(checkoutCurrency, 'currency') }}
+          </p>
         </div>
 
         <Separator />
@@ -419,7 +469,12 @@ defineExpose({ save: handleSave })
             </p>
           </div>
           <Select v-model="currencyFormat">
-            <SelectTrigger aria-label="Currency Formatting" class="w-full md:col-span-2">
+            <SelectTrigger
+              :aria-invalid="!selectedFormat"
+              :aria-describedby="!selectedFormat ? optionsId + '-format' : undefined"
+              aria-label="Currency Formatting"
+              class="w-full md:col-span-2"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -432,6 +487,14 @@ defineExpose({ save: handleSave })
               </SelectItem>
             </SelectContent>
           </Select>
+          <p
+            v-if="!selectedFormat"
+            :id="optionsId + '-format'"
+            role="alert"
+            class="text-xs text-destructive md:col-start-2 md:col-span-2"
+          >
+            {{ unavailable(currencyFormat, 'currency format') }}
+          </p>
         </div>
 
         <Separator />
@@ -446,6 +509,8 @@ defineExpose({ save: handleSave })
           </div>
           <RadioGroup
             v-model="containerWidth"
+            :aria-invalid="!validWidth"
+            :aria-describedby="!validWidth ? optionsId + '-width' : undefined"
             aria-label="Content width"
             class="flex flex-wrap items-center gap-6 md:col-span-2"
           >
@@ -458,6 +523,14 @@ defineExpose({ save: handleSave })
               {{ option.label }}
             </label>
           </RadioGroup>
+          <p
+            v-if="!validWidth"
+            :id="optionsId + '-width'"
+            role="alert"
+            class="text-xs text-destructive md:col-start-2 md:col-span-2"
+          >
+            {{ unavailable(containerWidth, 'content width') }}
+          </p>
         </div>
       </CardContent>
     </Card>

@@ -36,9 +36,7 @@ const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
           :aria-disabled="item.disabled ? 'true' : undefined"
           :target="item.external ? '_blank' : undefined"
           :rel="item.external ? 'noopener noreferrer' : undefined"
-          :class="
-            getSidebarLinkClass({ active, collapsed: true, mobile, disabled: item.disabled })
-          "
+          :class="getSidebarLinkClass({ active, collapsed: true, mobile, disabled: item.disabled })"
           @click="emit('navigate', item, $event)"
         >
           <component :is="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
@@ -66,9 +64,7 @@ const emit = defineEmits<{ navigate: [item: NavItem, event: MouseEvent] }>()
         :aria-disabled="item.disabled ? 'true' : undefined"
         :target="item.external ? '_blank' : undefined"
         :rel="item.external ? 'noopener noreferrer' : undefined"
-        :class="
-          getSidebarLinkClass({ active, collapsed: false, mobile, disabled: item.disabled })
-        "
+        :class="getSidebarLinkClass({ active, collapsed: false, mobile, disabled: item.disabled })"
         @click="emit('navigate', item, $event)"
       >
         <span class="flex min-w-0 items-center gap-2.5">
