@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowReactive, watch } from 'vue'
 import { ArrowLeft, Bot, MessageSquare } from '@lucide/vue'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -35,7 +35,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   select: [conversationId: string | number]
-  send: [payload: { text: string; attachments: File[] }]
+  send: [payload: { conversationId: ChatConversation['id']; text: string; attachments: File[] }]
   loadMore: []
   retry: [messageId: string | number]
   markRead: [conversationId: string | number]
@@ -50,7 +50,7 @@ const slots = defineSlots<{
   empty?: () => unknown
 }>()
 
-const mobileShowingThread = ref(Boolean(props.activeConversationId))
+const mobileShowingThread = ref(props.activeConversationId !== null)
 const messagesEndRef = ref<HTMLElement | null>(null)
 
 const activeConversation = computed(
@@ -98,9 +98,27 @@ function handleSelect(id: string | number) {
   }
 }
 
-function handleSend(payload: { text: string; files: File[] }) {
-  emit('send', { text: payload.text, attachments: payload.files })
-}
+const drafts = shallowReactive(new Map<ChatConversation['id'], { text: string; files: File[] }>())
+
+// Bind the handlers to the composer that owns the draft, even during a thread switch.
+const composer = computed(() => {
+  if (!activeConversation.value) return null
+  const id = activeConversation.value.id
+  const draft = drafts.get(id) ?? { text: '', files: [] }
+  function update(patch: Partial<typeof draft>) {
+    const next = { text: '', files: [], ...drafts.get(id), ...patch }
+    if (next.text || next.files.length) drafts.set(id, next)
+    else drafts.delete(id)
+  }
+  return {
+    key: id,
+    ...draft,
+    'onUpdate:text': (text: string) => update({ text }),
+    'onUpdate:files': (files: File[]) => update({ files }),
+    onSend: ({ text, files }: { text: string; files: File[] }) =>
+      emit('send', { conversationId: id, text, attachments: files }),
+  }
+})
 </script>
 
 <template>
@@ -233,10 +251,11 @@ function handleSend(payload: { text: string; files: File[] }) {
         <!-- Pinned Composer -->
         <div class="shrink-0 border-t border-border bg-card p-3">
           <MessageComposer
+            v-if="composer"
+            v-bind="composer"
             :sending="sending"
             :disabled-reason="composerDisabledReason"
             class="border-0 p-0"
-            @send="handleSend"
           >
             <template v-if="$slots['composer-actions']" #actions>
               <slot name="composer-actions" />

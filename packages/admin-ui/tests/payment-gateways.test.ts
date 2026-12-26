@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, reactive } from 'vue'
 import { mount } from '@vue/test-utils'
-import { PaymentGatewaysView, type PaymentGatewayItem } from '../src'
+import {
+  PaymentGatewayCredentials,
+  PaymentGatewayCustomization,
+  PaymentGatewaysView,
+  type PaymentGatewayItem,
+} from '../src'
 
 const sampleGateways: PaymentGatewayItem[] = [
   {
@@ -168,5 +173,120 @@ describe('PaymentGatewaysView', () => {
       .find((b) => b.text().includes('Back to Gateway Settings'))!
       .trigger('click')
     expect(onBack).toHaveBeenCalledWith('stripe')
+  })
+})
+
+describe('Gateway refresh and save', () => {
+  it('refreshes untouched public values while preserving edited fields and plan IDs', async () => {
+    const gateway = reactive(structuredClone(sampleGateways[0]!))
+    const live = gateway.credentials.live
+    live.planPrices = [{ key: 'yearly', label: 'Yearly', placeholder: 'price-id' }]
+    live.planPriceValues = { yearly: 'old' }
+    live.values.secret_key = 'must not render'
+    const view = mount(PaymentGatewayCredentials, { props: { gateway } })
+    const key = () => view.get<HTMLInputElement>('input[placeholder="pk_live_..."]')
+    const secret = () => view.get<HTMLInputElement>('input[autocomplete="new-password"]')
+    const plan = () => view.get<HTMLInputElement>('input[placeholder="price-id"]')
+    expect(secret().element.value).toBe('')
+    await plan().setValue('custom')
+    await secret().setValue('draft-secret')
+    live.values.publishable_key = 'new'
+    live.planPriceValues.yearly = 'remote'
+    await nextTick()
+    expect(key().element.value).toBe('new')
+    expect(plan().element.value).toBe('custom')
+    expect(secret().element.value).toBe('draft-secret')
+    await key().setValue('local')
+    live.values.publishable_key = 'newer'
+    await nextTick()
+    expect(key().element.value).toBe('local')
+    await view.get('[aria-label="Show Secret Key"]').trigger('click')
+    await view.findAll('[role=tab]')[1]!.trigger('click')
+    expect(secret().element.type).toBe('password')
+    expect(secret().element.value).toBe('')
+    await secret().setValue('test secret')
+    await view.findAll('[role=tab]')[0]!.trigger('click')
+    expect(secret().element.value).toBe('')
+    await secret().setValue('private')
+    await view.setProps({ gateway: { ...sampleGateways[0]!, id: 'new-account' } })
+    expect(secret().element.value).toBe('')
+    expect(key().element.value).toBe('pk_live_123')
+    view.unmount()
+  })
+
+  it('uses native validation for both save buttons while allowing an unchanged saved secret', async () => {
+    const gateway = structuredClone(sampleGateways[0]!)
+    for (const field of gateway.credentials.live.fields) field.required = true
+    gateway.credentials.live.values.publishable_key = ''
+    const onSaveCredentials = vi.fn()
+    const view = mount(PaymentGatewaysView, {
+      props: { gateways: [gateway], selectedId: gateway.id, onSaveCredentials },
+      attachTo: document.body,
+    })
+    const headerSave = view.findAll('button').find((btn) => btn.text().endsWith('Save'))!
+    await headerSave.trigger('click')
+    await view.get('form').trigger('submit')
+    expect(onSaveCredentials).not.toHaveBeenCalled()
+    await view.get('input[autocomplete="off"]').setValue('new-key')
+    await headerSave.trigger('click')
+    expect(onSaveCredentials).toHaveBeenCalledOnce()
+    view.unmount()
+  })
+
+  it('blocks duplicate credential submits and clears a secret only after success', async () => {
+    const onSave = vi.fn()
+    const view = mount(PaymentGatewayCredentials, {
+      props: { gateway: sampleGateways[0]!, onSave },
+    })
+    const secret = () => view.get<HTMLInputElement>('input[autocomplete="new-password"]')
+    await secret().setValue('retry')
+    const form = view.get('form')
+    await Promise.all([
+      form.trigger('submit'),
+      form.trigger('submit'),
+      view.setProps({ saving: true }),
+    ])
+    await form.trigger('submit')
+    expect(onSave).toHaveBeenCalledOnce()
+    await view.setProps({ saving: false, errors: { secret_key: 'Rejected' } })
+    expect(secret().element.value).toBe('retry')
+    await Promise.all([form.trigger('submit'), view.setProps({ saving: true, errors: {} })])
+    expect(onSave).toHaveBeenCalledTimes(2)
+    expect(secret().element.value).toBe('retry')
+    await view.setProps({ saving: false })
+    expect(secret().element.value).toBe('')
+    view.unmount()
+  })
+
+  it('retains a checkout label across a logo refresh, submits once and resets on account change', async () => {
+    const gateway = sampleGateways[0]!
+    const onSave = vi.fn()
+    const view = mount(PaymentGatewayCustomization, { props: { gateway, onSave } })
+    const label = () => view.get<HTMLInputElement>('input[type="text"]')
+    await label().setValue('Custom')
+    await view.setProps({
+      gateway: {
+        ...gateway,
+        customization: {
+          ...gateway.customization,
+          logoUrl: '/updated.png',
+          checkoutInstructions: 'Updated',
+        },
+      },
+    })
+    expect(label().element.value).toBe('Custom')
+    const form = view.get('form')
+    await Promise.all([form.trigger('submit'), form.trigger('submit')])
+    expect(onSave).toHaveBeenCalledOnce()
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: 'Custom',
+        logoUrl: '/updated.png',
+        checkoutInstructions: 'Updated',
+      }),
+    )
+    await view.setProps({ gateway: sampleGateways[1]! })
+    expect(label().element.value).toBe('PayPal')
+    view.unmount()
   })
 })

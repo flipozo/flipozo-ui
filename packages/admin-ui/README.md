@@ -89,6 +89,45 @@ For folders that can be renamed, bind `v-model:folder-records` to an array of `{
 
 The standalone `MediaUploadDialog` emits a single `{ files, folder }` object and accepts `error`. Both APIs accept `accept` and `maxSizeBytes`. Quota is opt-in via `showQuota`, `usedBytes` and `quotaBytes`.
 
+## Chats and orders
+
+`ChatInboxView` keeps text and attachments in memory per conversation while mounted. Use stable IDs and key the inbox by account when changing accounts. Handle `send` with the supplied `{ conversationId, text, attachments }`. Sending clears that conversation's draft immediately. A standalone `MessageComposer` also accepts `v-model:text` and `v-model:files`.
+
+`OrderDetailsView` closes the notes editor and drops unsaved notes when `order.id` changes. The `update:notes` event passes the note first and the originating order ID second.
+
+A nonblank `paymentStatus` takes precedence. Without one, a missing, negative or nonfinite `totalPaid` shows **Unknown** and hides the paid amount. Zero shows **Unpaid** and the actual zero. A positive payment below the order total shows **Partially paid**. A payment covering the total shows **Paid**. A supplied status never fills in a missing amount.
+
+## Layout storage
+
+`LayoutBuilderView` uses browser storage by default. To persist headers or footers on a server, provide a `BuilderStorage` adapter. The example assumes an endpoint that accepts and returns an array of layouts. A missing collection returns HTTP 404.
+
+```ts
+import { HEADER_BUILDER_CONFIG, type BuilderStorage } from '@flipozo/admin-ui/layout-builder'
+
+const endpoint = (key: string) => '/api/layouts/' + encodeURIComponent(key)
+const storage: BuilderStorage = {
+  async load(key) {
+    const response = await fetch(endpoint(key))
+    if (response.status === 404) return null
+    if (!response.ok) throw new Error('Could not load layouts')
+    return response.json()
+  },
+  async save(key, layouts) {
+    const response = await fetch(endpoint(key), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(layouts),
+    })
+    if (!response.ok) throw new Error('Could not save layouts')
+  },
+}
+const config = { ...HEADER_BUILDER_CONFIG, storageKey: 'store-42:headers', storage }
+```
+
+Use `<LayoutBuilderView :key="config.storageKey" :config="config" />` with a distinct key for each site and layout kind. The server must authorize access and validate writes. Return `null` or an empty array for a new collection. Throw or reject on failure. A failed load blocks writes until a successful retry. A failed save leaves edits available. With `useLayoutBuilder`, check `loading`, `saving`, `loadError` and `saveError`, use `retryLoad()` after a read failure and await write actions.
+
+`parseBuilderLayout(value, config)` returns a detached layout or throws. Imports and storage use the same checks for desktop and mobile rows, columns, catalog elements and IDs. Valid unversioned layouts gain `schemaVersion: 1` and the configured `kind` in memory. Saving or exporting writes that version. Unsupported versions and mismatched kinds are rejected.
+
 ## Settings forms
 
 `SiteSettingsView` and `SocialLoginSettingsView` keep unsaved fields through a refresh. Use a unique Vue `:key` per account or site to start a fresh draft when switching accounts. Provider IDs must be unique and stable within an account.
@@ -98,6 +137,12 @@ Use the form buttons, the `actions` slot's `save` function or the component ref'
 Never supply stored login secrets to the component. Use `hasClientSecret` for existing credentials. A blank `clientSecret` in the payload means keep the existing value. A successful save clears submitted secrets. A failed request preserves them for retry.
 
 Omitted site option lists use the package defaults. An explicit empty list blocks submission until options arrive. Saved choices outside the available lists require a replacement.
+
+## Payment gateway forms
+
+`PaymentGatewayCredentials` and `PaymentGatewayCustomization` follow the same `saving` and `errors` contract as the settings forms. Their exposed `submit()` methods and the header and form buttons share validation and prevent duplicate saves. Refreshes update untouched fields while preserving edits for the active gateway and mode. Switching gateways or credential tabs starts a fresh draft.
+
+Use `saved: true` for an existing secret and omit the secret from `values`. Keep the stored secret when a submitted value is blank. Failed saves retain new secrets for retry. Successful saves clear the submitted secret unless the user has since edited it.
 
 ## Content media and copying
 
@@ -128,7 +173,7 @@ For persistent media, use `<MediaCard managed :model-value="urls" @select="uploa
 - `@flipozo/admin-ui/media-library` — `MediaLibraryView`, `useMediaLibrary`, `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, `MediaUploadDialog` and media types
 - `@flipozo/admin-ui/installer` — `InstallerShell`, `WizardStepper`, `InstallerRequirementsList`, `InstallerTaskList`, `InstallerSummaryCard` and installer types
 - `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, `ProductPicker`, `CustomerPicker`, `OrderItems`, `OrderTotals`, `OrderLabels`, `CouponCode`, `CouponDiscount`, `CouponRestrictions`, `CouponSchedule` and commerce types
-- `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, and types
+- `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, `parseBuilderLayout`, `LAYOUT_SCHEMA_VERSION`, `BuilderStorage` and other types
 - `@flipozo/admin-ui/communication` — `ChatInboxView`, `ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`
 - `@flipozo/admin-ui/workflows` — `FlowBuilderView`, `FlowNodeCard`, `ConditionBuilder`, `VariablePicker`, `ZoomControls`, `autoLayoutFlow`, `bezierPath`, `snapValue`
 - `@flipozo/admin-ui/theme.css` — full Tailwind v4 `@theme inline` + bundled Inter Variable font + tokens + base styles

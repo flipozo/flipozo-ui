@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { Clock, Paperclip, Send } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
@@ -27,8 +27,8 @@ const emit = defineEmits<{
   send: [payload: { text: string; files: File[] }]
 }>()
 
-const text = ref('')
-const files = ref<File[]>([])
+const text = defineModel<string>('text', { default: '' })
+const files = defineModel<File[]>('files', { default: () => [] })
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
@@ -40,6 +40,8 @@ function resizeTextarea() {
   el.style.height = 'auto'
   el.style.height = `${Math.min(el.scrollHeight, 144)}px`
 }
+
+onMounted(resizeTextarea)
 
 function onTextInput(event: Event) {
   text.value = (event.target as HTMLTextAreaElement).value
@@ -72,9 +74,10 @@ function toAttachment(file: File, idx: number): ChatAttachment {
 function submit() {
   const trimmed = text.value.trim()
   if ((!trimmed && files.value.length === 0) || isBlocked.value || props.sending) return
-  emit('send', { text: trimmed, files: [...files.value] })
+  const payload = { text: trimmed, files: [...files.value] }
   text.value = ''
   files.value = []
+  emit('send', payload)
   nextTick(() => {
     if (textareaRef.value) textareaRef.value.style.height = 'auto'
   })

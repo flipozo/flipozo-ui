@@ -110,9 +110,12 @@ function handleMarkRead(id: string | number) {
   if (target) target.unreadCount = 0
 }
 
-function handleSend(payload: { text: string; attachments: File[] }) {
-  if (activeId.value === null) return
-  const key = String(activeId.value)
+function handleSend(payload: {
+  conversationId: string | number
+  text: string
+  attachments: File[]
+}) {
+  const key = String(payload.conversationId)
   const list = threads.value[key] ?? []
   const newMsg: ChatMessage = {
     id: `m-${Date.now()}`,
@@ -128,7 +131,7 @@ function handleSend(payload: { text: string; attachments: File[] }) {
     })),
   }
   threads.value[key] = [...list, newMsg]
-  const target = conversations.value.find((c) => c.id === activeId.value)
+  const target = conversations.value.find((c) => c.id === payload.conversationId)
   if (target) {
     target.lastMessage = newMsg.text ?? ''
     target.lastMessageAt = 'Just now'

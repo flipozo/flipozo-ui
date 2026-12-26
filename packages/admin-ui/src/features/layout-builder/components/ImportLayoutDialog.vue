@@ -13,6 +13,8 @@ import { Textarea } from '@/components/ui/textarea'
 
 const props = defineProps<{
   open: boolean
+  saving: boolean
+  error: string
   singularLabel: string
 }>()
 
@@ -32,7 +34,7 @@ watch(
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="emit('update:open', $event)">
+  <Dialog :open="open" @update:open="!saving && emit('update:open', $event)">
     <DialogContent class="max-w-lg">
       <DialogHeader>
         <DialogTitle>Import {{ singularLabel }} JSON</DialogTitle>
@@ -40,10 +42,15 @@ watch(
           >Paste a previously exported {{ singularLabel }} layout JSON schema.</DialogDescription
         >
       </DialogHeader>
-      <Textarea v-model="jsonText" :rows="10" placeholder="{ ... }" />
+      <Textarea v-model="jsonText" :disabled="saving" :rows="10" placeholder="{ ... }" />
+      <p v-if="error" role="alert">{{ error }}</p>
       <DialogFooter>
-        <Button variant="outline" @click="emit('update:open', false)">Cancel</Button>
-        <Button @click="emit('import', jsonText)">Import</Button>
+        <Button :disabled="saving" variant="outline" @click="emit('update:open', false)"
+          >Cancel</Button
+        >
+        <Button :loading="saving" :disabled="saving" @click="emit('import', jsonText)"
+          >Import</Button
+        >
       </DialogFooter>
     </DialogContent>
   </Dialog>

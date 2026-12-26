@@ -2,6 +2,56 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
+  test('keeps chat text and files with the selected conversation', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/communication')
+    const message = page.locator('textarea')
+    await message.fill('Northwind draft')
+    await page
+      .locator('input[type=file]')
+      .setInputFiles({
+        name: 'northwind.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('draft'),
+      })
+    const file = page.getByText('northwind.txt', { exact: true })
+    await expect(file).toBeVisible()
+    const elena = page.getByRole('button', { name: /@elenavance/ })
+    await elena.click()
+    await expect(message).toHaveValue('')
+    await expect(file).toHaveCount(0)
+    await message.fill('Second draft')
+    await page.getByRole('button', { name: /Northwind Studio/ }).click()
+    await expect(message).toHaveValue('Northwind draft')
+    await expect(file).toBeVisible()
+    await message.press('Enter')
+    await expect(message).toHaveValue('')
+    await elena.click()
+    await expect(message).toHaveValue('Second draft')
+    await expect(file).toHaveCount(0)
+  })
+
+  test('protects unreadable browser layouts and persists a valid edit after recovery', async ({
+    page,
+  }) => {
+    const key = 'flipozo-headers-builder-v2'
+    await page.goto('/header-builder')
+    const edit = page.getByRole('button', { name: 'Edit', exact: true })
+    await expect(edit).toBeVisible()
+    await page.evaluate((k) => localStorage.setItem(k, 'invalid'), key)
+    await page.reload()
+    await expect(page.getByText(/Could not load valid layouts/)).toBeVisible()
+    await expect(edit).toHaveCount(0)
+    expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe('invalid')
+    await page.evaluate((k) => localStorage.removeItem(k), key)
+    await page.getByRole('button', { name: 'Retry', exact: true }).click()
+    await edit.click()
+    await page.getByLabel('Layout name').fill('Store header')
+    await page.getByRole('button', { name: /Save header/i }).click()
+    await page.reload()
+    await expect(page.getByText('Store header', { exact: true })).toBeVisible()
+  })
+
   test('preserves site edits across branding changes and validates the external Save action', async ({
     page,
   }) => {

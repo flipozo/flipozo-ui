@@ -360,10 +360,11 @@ function handleSaveCredentials(id: string, payload: SaveCredentialsPayload) {
   savingGateway.value = true
   setTimeout(() => {
     const modeCfg = gw.credentials[payload.mode]
-    modeCfg.values = { ...modeCfg.values, ...payload.values }
     for (const field of modeCfg.fields) {
-      if (field.type === 'secret' && payload.values[field.key]?.trim()) {
-        field.saved = true
+      if (field.type === 'secret') {
+        if (payload.values[field.key]?.trim()) field.saved = true
+      } else {
+        modeCfg.values[field.key] = payload.values[field.key] ?? ''
       }
     }
     if (payload.planPriceValues) {

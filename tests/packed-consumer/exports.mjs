@@ -4,6 +4,8 @@ import * as table from '@flipozo/admin-ui/data-table'
 import * as installer from '@flipozo/admin-ui/installer'
 import * as media from '@flipozo/admin-ui/media-library'
 import * as commerce from '@flipozo/admin-ui/commerce'
+import * as layouts from '@flipozo/admin-ui/layout-builder'
+import * as communication from '@flipozo/admin-ui/communication'
 import * as content from '@flipozo/admin-ui/content'
 
 for (const name of ['SiteSettingsView', 'SocialLoginSettingsView', 'getSidebarLinkClass']) {
@@ -11,6 +13,8 @@ for (const name of ['SiteSettingsView', 'SocialLoginSettingsView', 'getSidebarLi
 }
 
 for (const [entry, names] of [
+  [layouts, ['LayoutBuilderView', 'parseBuilderLayout', 'LAYOUT_SCHEMA_VERSION']],
+  [communication, ['ChatInboxView', 'MessageComposer']],
   [content, ['EditorLayout', 'PublishingCard', 'MediaCard', 'TaxonomyCard', 'SeoCard']],
   [
     table,
@@ -33,6 +37,8 @@ for (const [entry, names] of [
     [
       'ProductPicker',
       'CustomerPicker',
+      'PaymentGatewaysView',
+      'OrderDetailsView',
       'OrderTotals',
       'OrderItems',
       'OrderLabels',

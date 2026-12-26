@@ -1,3 +1,5 @@
+import { useLayoutStorage } from './useLayoutStorage'
+import { parseBuilderLayout } from '../layoutSchema'
 import { computed, ref, watch } from 'vue'
 import { useToast } from '@/composables/useToast'
 import {
@@ -14,23 +16,10 @@ import {
 export function useLayoutBuilder(config: BuilderConfig) {
   const toast = useToast()
 
-  function loadLayouts(): BuilderLayout[] {
-    try {
-      const raw = localStorage.getItem(config.storageKey)
-      if (raw) {
-        const parsed = JSON.parse(raw) as BuilderLayout[]
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [config.createDefaultLayout()]
-  }
-
-  const layouts = ref<BuilderLayout[]>(loadLayouts())
+  const { layouts, activeLayoutId, loading, saving, loadError, saveError, retryLoad, persist } =
+    useLayoutStorage(config)
   const searchQuery = ref('')
   const mode = ref<BuilderMode>('list')
-  const activeLayoutId = ref(layouts.value[0]?.id ?? '')
   const device = ref<DeviceKey>('desktop')
 
   const addModalOpen = ref(false)
@@ -77,14 +66,6 @@ export function useLayoutBuilder(config: BuilderConfig) {
     return config.catalog.find((e) => e.type === editingElement.value!.type) ?? null
   })
 
-  function persist() {
-    try {
-      localStorage.setItem(config.storageKey, JSON.stringify(layouts.value))
-    } catch {
-      // ignore storage errors
-    }
-  }
-
   function postSchemaToIframe() {
     if (!previewUrl.value.trim() || !iframeRef.value?.contentWindow || !activeLayout.value) return
     try {
@@ -100,66 +81,81 @@ export function useLayoutBuilder(config: BuilderConfig) {
 
   watch(activeLayout, postSchemaToIframe, { deep: true })
 
+  const label = config.singularLabel[0]!.toUpperCase() + config.singularLabel.slice(1)
+  function commitList(next: BuilderLayout[], done: () => void) {
+    return persist(next, () => {
+      layouts.value = next
+      if (!next.some((l) => l.id === activeLayoutId.value)) activeLayoutId.value = next[0]!.id
+      done()
+    })
+  }
+
   function addNewLayout() {
-    const next = config.createDefaultLayout(
-      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} layout ${layouts.value.length + 1}`,
-      false,
-    )
-    layouts.value.push(next)
-    persist()
-    openEditor(next.id)
+    const next = config.createDefaultLayout(label + ' layout ' + (layouts.value.length + 1), false)
+    return commitList([...layouts.value, next], () => openEditor(next.id))
   }
 
   function openEditor(id: string) {
+    if (saving.value || !layouts.value.some((l) => l.id === id)) return
     activeLayoutId.value = id
     device.value = 'desktop'
     mode.value = 'backend'
   }
 
   function setAsDefault(id: string) {
-    layouts.value = layouts.value.map((l) => ({ ...l, isDefault: l.id === id }))
-    persist()
-    toast.success(
-      `Default ${config.singularLabel} updated`,
-      'This layout is now active by default.',
+    if (!layouts.value.some((l) => l.id === id)) return false
+    const next = layouts.value.map((l) => ({ ...l, isDefault: l.id === id }))
+    return commitList(next, () =>
+      toast.success(
+        'Default ' + config.singularLabel + ' updated',
+        'This layout is now active by default.',
+      ),
     )
   }
 
+  function appendCopy(layout: BuilderLayout, action: 'imported' | 'duplicated') {
+    layout.id = builderUid(config.kind === 'header' ? 'hdr' : 'ftr')
+    layout.isDefault = false
+    layout.updatedAt = new Date().toISOString().slice(0, 10)
+    if (action === 'duplicated') layout.name += ' (Copy)'
+    return commitList([...layouts.value, layout], () => {
+      if (action === 'imported') importModalOpen.value = false
+      toast.success(label + ' ' + action, 'Added "' + layout.name + '" to your layouts.')
+    })
+  }
+
   function duplicateLayout(layout: BuilderLayout) {
-    const clone = JSON.parse(JSON.stringify(layout)) as BuilderLayout
-    clone.id = builderUid(config.kind === 'header' ? 'hdr' : 'ftr')
-    clone.name = `${layout.name} (Copy)`
-    clone.isDefault = false
-    clone.updatedAt = new Date().toISOString().slice(0, 10)
-    layouts.value.push(clone)
-    persist()
-    toast.success(
-      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} duplicated`,
-      `Created "${clone.name}".`,
-    )
+    try {
+      return appendCopy(parseBuilderLayout(layout, config), 'duplicated')
+    } catch {
+      toast.error('Cannot duplicate layout', 'Check the layout name and settings.')
+      return false
+    }
   }
 
   function deleteLayout(id: string) {
     if (layouts.value.length <= 1) {
       toast.error(
-        `At least one ${config.singularLabel} layout is required`,
+        'At least one ' + config.singularLabel + ' layout is required',
         'Create another layout before deleting this one.',
       )
-      return
+      return false
     }
-    layouts.value = layouts.value.filter((l) => l.id !== id)
-    if (!layouts.value.some((l) => l.isDefault)) {
-      layouts.value[0]!.isDefault = true
-    }
-    persist()
-    toast.info(
-      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} deleted`,
-      'The layout has been removed.',
-    )
+    const next = layouts.value.filter((l) => l.id !== id)
+    if (next.length === layouts.value.length) return false
+    if (!next.some((l) => l.isDefault)) next[0] = { ...next[0]!, isDefault: true }
+    return commitList(next, () => toast.info(label + ' deleted', 'The layout has been removed.'))
   }
 
   function exportJson(layout: BuilderLayout) {
-    const blob = new Blob([JSON.stringify(layout, null, 2)], { type: 'application/json' })
+    let serialized: string
+    try {
+      serialized = JSON.stringify(parseBuilderLayout(layout, config), null, 2)
+    } catch {
+      toast.error('Cannot export layout', 'Check the layout name and settings.')
+      return
+    }
+    const blob = new Blob([serialized], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -171,40 +167,28 @@ export function useLayoutBuilder(config: BuilderConfig) {
 
   function importJson(raw: string) {
     try {
-      const parsed = JSON.parse(raw) as BuilderLayout
-      if (!parsed.devices?.desktop || !parsed.devices?.mobile) {
-        toast.error(
-          `Invalid ${config.singularLabel} schema JSON`,
-          'Expected desktop and mobile device configurations.',
-        )
-        return false
-      }
-      parsed.id = builderUid(config.kind === 'header' ? 'hdr' : 'ftr')
-      parsed.isDefault = false
-      parsed.name = parsed.name || `Imported ${config.singularLabel}`
-      parsed.updatedAt = new Date().toISOString().slice(0, 10)
-      layouts.value.push(parsed)
-      persist()
-      importModalOpen.value = false
-      toast.success(
-        `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} imported`,
-        `Added "${parsed.name}" to your layouts.`,
-      )
-      return true
-    } catch {
-      toast.error('Could not parse JSON', 'Verify the JSON syntax and try again.')
+      return appendCopy(parseBuilderLayout(JSON.parse(raw), config), 'imported')
+    } catch (error) {
+      saveError.value =
+        error instanceof SyntaxError
+          ? 'Check the JSON syntax.'
+          : error instanceof Error
+            ? error.message
+            : 'Invalid layout.'
+      toast.error('Cannot import layout', saveError.value)
       return false
     }
   }
 
   function saveActive() {
-    if (!activeLayout.value) return
-    activeLayout.value.updatedAt = new Date().toISOString().slice(0, 10)
-    persist()
-    toast.success(
-      `${config.singularLabel[0]!.toUpperCase()}${config.singularLabel.slice(1)} saved`,
-      `Changes to "${activeLayout.value.name}" have been saved.`,
-    )
+    const current = activeLayout.value
+    if (!current) return false
+    const updatedAt = new Date().toISOString().slice(0, 10)
+    const next = layouts.value.map((l) => (l.id === current.id ? { ...l, updatedAt } : l))
+    return persist(next, () => {
+      current.updatedAt = updatedAt
+      toast.success(label + ' saved', 'Changes to "' + current.name + '" have been saved.')
+    })
   }
 
   function openAddModal(rowId: string, colKey: string) {
@@ -278,6 +262,11 @@ export function useLayoutBuilder(config: BuilderConfig) {
   }
 
   return {
+    loading,
+    saving,
+    loadError,
+    saveError,
+    retryLoad,
     layouts,
     filteredLayouts,
     searchQuery,

@@ -2,10 +2,16 @@
 
 ## Unreleased
 
+- **Chat drafts** stay with their conversation while `ChatInboxView` is mounted. Switching back restores text and attachments. The `send` payload now includes `conversationId`, and standalone `MessageComposer` instances support `v-model:text` and `v-model:files`.
+- **Order notes** reset when `order.id` changes, preventing unsaved notes from carrying over to another order. `OrderDetailsView` now emits `update:notes` with the note text first and the originating order ID second.
+- **Order payments** respect an explicit `paymentStatus`. Otherwise, missing or invalid `totalPaid` shows **Unknown**, zero shows **Unpaid**, and positive amounts show **Partially paid** or **Paid** based on the order total. The summary hides missing amounts and displays a reported zero.
+- **Layout storage** defaults to browser storage. Set `BuilderConfig.storage` to a `BuilderStorage` adapter for server persistence. `useLayoutBuilder` confirms saves only after a successful write, keeps edits available after a failure and blocks writes after a failed load until `retryLoad()` succeeds.
+- **Layout validation** uses `parseBuilderLayout` for imports and stored layouts. It checks device rows, columns, element types and IDs, rejects unsupported versions and mismatched layout kinds, and upgrades valid unversioned layouts to schema version 1 on save or export.
+- **Payment gateway forms** preserve edits during refreshes and update untouched fields. Header and form actions share validation and prevent duplicate saves. Failed saves retain new secrets for retry. Switching gateways or live/test tabs clears the credential draft.
 - **Settings forms** now preserve edits during refreshes, keep new login secrets available after failed saves, and use the same validation for all save actions. Site settings respect custom options. Labels identify individual fields and branding actions.
 - **MediaCard** supports parent-managed uploads and removals with `managed`. Local previews release their temporary URLs on removal, replacement and unmount.
 - **CopyButton** and **PublishingCard** report clipboard success only after a completed write. Permalinks support manual copying when the clipboard is unavailable.
-- **Package verification** now checks the content entry point, settings views, their public types and `getSidebarLinkClass` in a separate Vue app.
+- **Package verification** now checks the packed `/communication`, `/layout-builder` and `/content` entry points, order and gateway views, settings views, public types and `getSidebarLinkClass` in a separate Vue app.
 
 - **Settings Views (`@flipozo/admin-ui`)**:
   - Added reusable, backend-agnostic `SiteSettingsView` (`Brand Name`, `Support Email`, Light/Dark logo & Favicon upload/remove, `Checkout Currency`, `Number Format`, `Currency Formatting`, `Content width`) with `SiteSettingsData` and `SaveSiteSettingsPayload` types, configurable props (`contentWidthOptions`, `logoAccept`, `faviconAccept`, `brandNamePlaceholder`, `supportEmailPlaceholder`, `saveLabel`, `showTopActions`), 3-column grid (`md:col-span-2` fields), `flex flex-col gap-4 p-5`, and Reka UI `<Separator />` dividers.

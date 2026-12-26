@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { useDraftField, useSettingsForm } from '../../settings/useSettingsForm'
+import { computed, ref, watch } from 'vue'
 import { ChevronLeft, Image as ImageIcon, Info } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,10 +15,12 @@ const props = withDefaults(
   defineProps<{
     gateway: PaymentGatewayItem
     saving?: boolean
+    errors?: Record<string, string>
     uploadError?: string | null
   }>(),
   {
     saving: false,
+    errors: () => ({}),
     uploadError: null,
   },
 )
@@ -28,34 +31,22 @@ const emit = defineEmits<{
   'upload-logo': [file: File]
 }>()
 
-const label = ref('')
-const logoUrl = ref<string | undefined>(undefined)
-const removeLogo = ref(false)
-const checkoutInstructions = ref('')
-const thankYouInstructions = ref('')
+const gatewayId = () => props.gateway.id
+const label = useDraftField(() => props.gateway.customization.label, gatewayId)
+const checkoutInstructions = useDraftField(
+  () => props.gateway.customization.checkoutInstructions,
+  gatewayId,
+)
+const thankYouInstructions = useDraftField(
+  () => props.gateway.customization.thankYouInstructions,
+  gatewayId,
+)
 const fileInputRef = ref<HTMLInputElement | null>(null)
-
-watch(
-  () => props.gateway,
-  (gw) => {
-    label.value = gw.customization.label
-    logoUrl.value = gw.customization.logoUrl
-    removeLogo.value = false
-    checkoutInstructions.value = gw.customization.checkoutInstructions
-    thankYouInstructions.value = gw.customization.thankYouInstructions
-  },
-  { immediate: true },
-)
-
-watch(
-  () => props.gateway.customization.logoUrl,
-  (nextLogo) => {
-    if (nextLogo) {
-      logoUrl.value = nextLogo
-      removeLogo.value = false
-    }
-  },
-)
+const removeLogo = ref(false)
+const logoUrl = computed(() => (removeLogo.value ? undefined : props.gateway.customization.logoUrl))
+watch([gatewayId, () => props.gateway.customization.logoUrl], () => {
+  removeLogo.value = false
+})
 
 function triggerFilePicker() {
   fileInputRef.value?.click()
@@ -70,25 +61,25 @@ function onFileSelected(event: Event) {
 }
 
 function handleRemoveLogo() {
-  logoUrl.value = undefined
   removeLogo.value = true
 }
 
-function handleSubmit() {
+function submitGateway() {
   emit('save', {
     label: label.value.trim(),
-    logoUrl: removeLogo.value ? undefined : logoUrl.value,
+    logoUrl: logoUrl.value,
     removeLogo: removeLogo.value,
     checkoutInstructions: checkoutInstructions.value,
     thankYouInstructions: thankYouInstructions.value,
   })
 }
 
-defineExpose({ submit: handleSubmit })
+const { form, save, handleSubmit } = useSettingsForm(props, submitGateway)
+defineExpose({ submit: save })
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit">
+  <form ref="form" @submit.prevent="handleSubmit">
     <Card class="border-border/60">
       <CardHeader class="flex flex-row items-center justify-between border-b border-border/60 p-5">
         <CardTitle class="text-base font-semibold">Customization</CardTitle>
@@ -105,11 +96,13 @@ defineExpose({ submit: handleSubmit })
       <CardContent class="space-y-6 p-5">
         <div class="grid gap-2 md:grid-cols-[190px_minmax(0,1fr)] md:items-center md:gap-6">
           <span class="text-sm font-medium text-foreground">Checkout Label</span>
-          <FormField>
-            <template #default="{ id }">
+          <FormField :error="errors[`${gateway.id}.label`] ?? errors.label">
+            <template #default="{ id, invalid, describedBy }">
               <Input
                 :id="id"
                 v-model="label"
+                :invalid="invalid"
+                :aria-describedby="describedBy"
                 placeholder="e.g. Pay with Card"
                 aria-label="Checkout Label"
               />

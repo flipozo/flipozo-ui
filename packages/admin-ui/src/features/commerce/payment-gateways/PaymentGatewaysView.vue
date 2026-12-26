@@ -124,6 +124,7 @@ function triggerActiveSave() {
 
       <PaymentGatewayCredentials
         v-if="subView === 'credentials'"
+        :key="'credentials-' + selectedGateway.id"
         ref="credentialsRef"
         :gateway="selectedGateway"
         :saving="saving"
@@ -134,7 +135,9 @@ function triggerActiveSave() {
 
       <PaymentGatewayCustomization
         v-else
+        :key="selectedGateway.id"
         ref="customizationRef"
+        :errors="errors"
         :gateway="selectedGateway"
         :saving="saving"
         :upload-error="uploadError"

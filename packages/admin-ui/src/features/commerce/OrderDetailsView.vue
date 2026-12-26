@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, Copy, MoreVertical, Pencil } from '@lucide/vue'
+import { Check, Copy, MoreVertical } from '@lucide/vue'
 import { ref, watch } from 'vue'
 import { StatusBadge } from '@/components/admin'
 import { Breadcrumbs } from '@/components/navigation'
@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import OrderItems from './OrderItems.vue'
 import OrderLabels from './OrderLabels.vue'
-import OrderTotals from './OrderTotals.vue'
+import OrderPayment from './OrderPayment.vue'
 import { ActionMenu } from '@/components/ui/dropdown'
-import { Textarea } from '@/components/ui/textarea'
+import OrderNotes from './OrderNotes.vue'
 import { formatCurrency } from '@/lib/formatters'
 import type { OrderDetailsData } from './types'
 
@@ -33,21 +33,11 @@ const emit = defineEmits<{
   resendReceipt: []
   refund: []
   copy: [value: string, label: string]
-  'update:notes': [value: string]
+  'update:notes': [value: string, orderId: string]
   'update:labels': [value: string[]]
 }>()
 
-const editingNotes = ref(false)
-const notesDraft = ref(props.order.notes ?? '')
-
 const labelsDraft = ref<string[]>([...(props.order.labels ?? [])])
-
-watch(
-  () => props.order.notes,
-  (val) => {
-    notesDraft.value = val ?? ''
-  },
-)
 
 watch(
   () => props.order.labels,
@@ -65,13 +55,6 @@ async function copyText(text: string, label: string) {
     await navigator.clipboard.writeText(text)
   }
   emit('copy', text, label)
-}
-
-function toggleNotes() {
-  if (editingNotes.value) {
-    emit('update:notes', notesDraft.value)
-  }
-  editingNotes.value = !editingNotes.value
 }
 
 function updateLabels(next: string[]) {
@@ -129,26 +112,7 @@ function updateLabels(next: string[]) {
           </CardContent>
         </Card>
 
-        <!-- Payment -->
-        <Card>
-          <CardHeader class="flex flex-row items-center gap-2 border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Payment</CardTitle>
-            <Badge :variant="order.paymentStatusVariant ?? 'success'">
-              {{ order.paymentStatus ?? 'Paid' }}
-            </Badge>
-          </CardHeader>
-          <CardContent class="pt-5">
-            <OrderTotals
-              :subtotal="order.subtotal"
-              :total="order.total"
-              :shipping="order.shipping"
-              :paid="order.totalPaid ?? order.total"
-              :item-count="order.items.length"
-              :discount="order.discount"
-              :currency="currency"
-            />
-          </CardContent>
-        </Card>
+        <OrderPayment :order="order" :currency="currency" />
 
         <!-- Transaction Details -->
         <Card v-if="order.transactions && order.transactions.length > 0">
@@ -304,31 +268,12 @@ function updateLabels(next: string[]) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader
-            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
-          >
-            <CardTitle class="text-base">Notes</CardTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-7"
-              aria-label="Edit notes"
-              @click="toggleNotes"
-            >
-              <Pencil class="size-3.5 text-muted-foreground" aria-hidden="true" />
-            </Button>
-          </CardHeader>
-          <CardContent class="pt-5 text-sm">
-            <Textarea
-              v-if="editingNotes"
-              v-model="notesDraft"
-              :rows="3"
-              placeholder="Add internal note..."
-            />
-            <p v-else class="text-muted-foreground">{{ notesDraft || 'No notes' }}</p>
-          </CardContent>
-        </Card>
+        <OrderNotes
+          :key="order.id"
+          :order-id="order.id"
+          :notes="order.notes"
+          @save="(value, id) => emit('update:notes', value, id)"
+        />
 
         <OrderLabels :model-value="labelsDraft" @update:model-value="updateLabels" />
 

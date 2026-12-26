@@ -1,11 +1,18 @@
-import { nextTick, ref, shallowRef, watch, type Ref } from 'vue'
+import { ref, shallowRef, watch, type Ref } from 'vue'
 
 // Primitive snapshots also detect in-place updates to the parent's model.
-export function useDraftField<T extends string | boolean>(source: () => T): Ref<T> {
+export function useDraftField<T extends string | boolean>(
+  source: () => T,
+  recordKey?: () => string,
+): Ref<T> {
   const field = shallowRef(source()) as Ref<T>
   watch(source, (next, previous) => {
     if (field.value === previous) field.value = next
   })
+  if (recordKey)
+    watch(recordKey, () => {
+      field.value = source()
+    })
   return field
 }
 
@@ -14,28 +21,27 @@ export function useSettingsForm(
   submit: () => void | (() => void),
 ) {
   const form = ref<HTMLFormElement>()
-  let pending = false
+  const pending = ref(false)
   let onSuccess: (() => void) | undefined
 
   function save() {
-    if (!pending && !props.saving) form.value?.requestSubmit()
+    if (!pending.value && !props.saving) form.value?.requestSubmit()
   }
 
   function finish() {
-    if (props.saving || !pending) return
-    pending = false
+    if (props.saving || !pending.value) return
+    pending.value = false
     if (!Object.values(props.errors).some(Boolean)) onSuccess?.()
     onSuccess = undefined
   }
 
   function handleSubmit() {
-    if (pending || props.saving || !form.value?.checkValidity()) return
+    if (pending.value || props.saving || !form.value?.checkValidity()) return
     // Give the parent a render to set saving, including for external actions.
-    pending = true
+    pending.value = true
     onSuccess = submit() || undefined
-    void nextTick(finish)
   }
 
-  watch(() => props.saving, finish, { flush: 'post' })
+  watch([pending, () => props.saving], finish, { flush: 'post' })
   return { form, save, handleSubmit }
 }

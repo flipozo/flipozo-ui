@@ -32,6 +32,8 @@ export interface BuilderRow {
 }
 
 export interface BuilderLayout {
+  schemaVersion?: 1
+  kind?: 'header' | 'footer'
   id: string
   name: string
   isDefault: boolean
@@ -40,7 +42,15 @@ export interface BuilderLayout {
   devices: Record<DeviceKey, BuilderRow[]>
 }
 
+export interface BuilderStorage {
+  /** Return a decoded collection or null, directly or via a promise. The builder validates the result. */
+  load(key: string): unknown
+  /** Throw or reject when the write fails. */
+  save(key: string, layouts: BuilderLayout[]): void | Promise<void>
+}
+
 export interface BuilderConfig {
+  storage?: BuilderStorage
   kind: 'header' | 'footer'
   title: string
   singularLabel: string

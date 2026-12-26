@@ -32,6 +32,32 @@ import {
   type InstallerStep,
 } from '@flipozo/admin-ui/installer'
 
+import { ChatInboxView } from '@flipozo/admin-ui/communication'
+import {
+  OrderDetailsView,
+  PaymentGatewaysView,
+  type OrderDetailsData,
+} from '@flipozo/admin-ui/commerce'
+import {
+  LayoutBuilderView,
+  HEADER_BUILDER_CONFIG,
+  parseBuilderLayout,
+  type BuilderStorage,
+  type BuilderConfig,
+} from '@flipozo/admin-ui/layout-builder'
+
+const storage: BuilderStorage = {
+  load: async () => null,
+  async save(_key, layouts) {
+    for (const layout of layouts) parseBuilderLayout(layout, HEADER_BUILDER_CONFIG)
+  },
+}
+const config: BuilderConfig = { ...HEADER_BUILDER_CONFIG, storage }
+const conversation = ref<string | number>()
+const order = ref<OrderDetailsData>()
+function updateNotes(notes: string, orderId: string) {
+  if (order.value?.id === orderId) order.value.notes = notes
+}
 const site: SiteSettingsData = { brandName: 'Example' }
 const providers: SocialProviderConfig[] = []
 const savedSite = ref<SaveSiteSettingsPayload>()
@@ -56,6 +82,15 @@ function upload(files: File[], folder: string) {
 
 <template>
   <a href="/settings" :class="linkClass">Settings</a>
+  <LayoutBuilderView :config="config" />
+  <ChatInboxView
+    :active-conversation-id="null"
+    :conversations="[]"
+    :messages="[]"
+    @send="conversation = $event.conversationId"
+  />
+  <OrderDetailsView v-if="order" :order="order" @update:notes="updateNotes" />
+  <PaymentGatewaysView :gateways="[]" />
   <SiteSettingsView :model-value="site" @save="savedSite = $event" />
   <SocialLoginSettingsView enabled :providers="providers" @save="savedLogin = $event" />
   <EditorLayout>

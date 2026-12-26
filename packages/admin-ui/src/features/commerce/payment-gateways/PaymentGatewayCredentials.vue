@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSettingsForm } from '../../settings/useSettingsForm'
 import { computed, ref, watch } from 'vue'
 import { Eye, EyeOff, Pencil } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
@@ -38,33 +39,63 @@ const revealedSecrets = ref<Record<string, boolean>>({})
 
 const modeConfig = computed(() => props.gateway.credentials[activeTab.value])
 
-function syncTabState(mode: PaymentGatewayMode) {
-  const cfg = props.gateway.credentials[mode]
-  const nextValues: Record<string, string> = {}
-  for (const field of cfg.fields) {
-    // Secret fields always clear to '' so raw secrets are never rendered back
-    nextValues[field.key] = field.type === 'secret' ? '' : (cfg.values[field.key] ?? '')
-  }
-  formValues.value = nextValues
-  planPriceValues.value = { ...(cfg.planPriceValues ?? {}) }
-  revealedSecrets.value = {}
-}
-
 watch(
   () => props.gateway.id,
   () => {
     activeTab.value = props.gateway.mode
-    syncTabState(activeTab.value)
+  },
+)
+
+// Snapshot only public values so in-place refreshes and removed fields reconcile safely.
+const baseline = computed(() => {
+  const config = modeConfig.value
+  return {
+    id: props.gateway.id,
+    mode: activeTab.value,
+    fields: config.fields.map((field) => ({
+      key: field.key,
+      secret: field.type === 'secret',
+      value: field.type === 'secret' ? '' : (config.values[field.key] ?? ''),
+    })),
+    prices:
+      config.planPrices?.map(({ key }) => ({ key, value: config.planPriceValues?.[key] ?? '' })) ??
+      [],
+  }
+})
+
+watch(
+  baseline,
+  (next, previous) => {
+    const same = previous?.id === next.id && previous.mode === next.mode
+    const fields = new Map(previous?.fields.map((field) => [field.key, field]))
+    const prices = new Map(previous?.prices.map((price) => [price.key, price.value]))
+    const values: Record<string, string> = Object.create(null)
+    const plans: Record<string, string> = Object.create(null)
+    const visible: Record<string, boolean> = Object.create(null)
+    for (const field of next.fields) {
+      const last = fields.get(field.key)
+      const current = formValues.value[field.key]
+      const retain = same && last?.secret === field.secret
+      values[field.key] =
+        retain && current !== undefined && current !== last.value ? current : field.value
+      if (retain && field.secret && revealedSecrets.value[field.key]) visible[field.key] = true
+    }
+    for (const { key, value } of next.prices) {
+      const current = planPriceValues.value[key]
+      plans[key] =
+        same && prices.has(key) && current !== undefined && current !== prices.get(key)
+          ? current
+          : value
+    }
+    formValues.value = values
+    planPriceValues.value = plans
+    revealedSecrets.value = visible
   },
   { immediate: true },
 )
 
-watch(activeTab, (nextMode) => {
-  syncTabState(nextMode)
-})
-
 function switchTab(mode: PaymentGatewayMode) {
-  activeTab.value = mode
+  if (!props.saving) activeTab.value = mode
 }
 
 function toggleSecret(key: string) {
@@ -88,19 +119,32 @@ function fieldHelp(field: PaymentGatewayField): string | undefined {
   return field.help
 }
 
-function handleSubmit() {
+function submitGateway() {
+  const gatewayId = props.gateway.id
+  const mode = activeTab.value
+  const values = { ...formValues.value }
   emit('save', {
-    mode: activeTab.value,
-    values: { ...formValues.value },
+    mode,
+    values,
     planPriceValues: modeConfig.value.planPrices?.length ? { ...planPriceValues.value } : undefined,
   })
+  return () => {
+    if (props.gateway.id !== gatewayId || activeTab.value !== mode) return
+    for (const field of modeConfig.value.fields) {
+      if (field.type === 'secret' && formValues.value[field.key] === values[field.key]) {
+        formValues.value[field.key] = ''
+        revealedSecrets.value[field.key] = false
+      }
+    }
+  }
 }
 
-defineExpose({ submit: handleSubmit })
+const { form, save, handleSubmit } = useSettingsForm(props, submitGateway)
+defineExpose({ submit: save })
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit">
+  <form ref="form" @submit.prevent="handleSubmit">
     <Card class="border-border/60">
       <CardHeader class="flex flex-row items-center justify-between border-b border-border/60 p-5">
         <CardTitle class="text-base font-semibold">{{ gateway.name }}</CardTitle>
@@ -128,6 +172,7 @@ defineExpose({ submit: handleSubmit })
           <button
             type="button"
             role="tab"
+            :disabled="saving"
             :aria-selected="activeTab === 'live'"
             :class="
               cn(
@@ -144,6 +189,7 @@ defineExpose({ submit: handleSubmit })
           <button
             type="button"
             role="tab"
+            :disabled="saving"
             :aria-selected="activeTab === 'test'"
             :class="
               cn(
@@ -164,11 +210,11 @@ defineExpose({ submit: handleSubmit })
             v-for="field in modeConfig.fields"
             :key="`${activeTab}-${field.key}`"
             :label="field.label"
-            :required="field.required"
+            :required="field.required && !(field.type === 'secret' && field.saved)"
             :help="fieldHelp(field)"
             :error="errors[`${gateway.id}.${field.key}`] ?? errors[field.key]"
           >
-            <template #default="{ id, invalid, describedBy }">
+            <template #default="{ id, invalid, describedBy, required }">
               <div v-if="field.type === 'secret'" class="relative">
                 <Input
                   :id="id"
@@ -177,6 +223,7 @@ defineExpose({ submit: handleSubmit })
                   autocomplete="new-password"
                   :placeholder="fieldPlaceholder(field)"
                   :invalid="invalid"
+                  :required="required"
                   :aria-describedby="describedBy"
                   class="pr-10"
                 />
@@ -200,6 +247,7 @@ defineExpose({ submit: handleSubmit })
                 autocomplete="off"
                 :placeholder="fieldPlaceholder(field)"
                 :invalid="invalid"
+                :required="required"
                 :aria-describedby="describedBy"
               />
             </template>
@@ -212,11 +260,18 @@ defineExpose({ submit: handleSubmit })
         >
           <p class="text-sm font-medium text-foreground">Plan Price IDs</p>
           <div class="grid gap-3 sm:grid-cols-2">
-            <FormField v-for="price in modeConfig.planPrices" :key="price.key" :label="price.label">
-              <template #default="{ id }">
+            <FormField
+              v-for="price in modeConfig.planPrices"
+              :key="price.key"
+              :label="price.label"
+              :error="errors[`${gateway.id}.${price.key}`] ?? errors[price.key]"
+            >
+              <template #default="{ id, invalid, describedBy }">
                 <Input
                   :id="id"
                   v-model="planPriceValues[price.key]"
+                  :invalid="invalid"
+                  :aria-describedby="describedBy"
                   autocomplete="off"
                   :placeholder="price.placeholder"
                 />
