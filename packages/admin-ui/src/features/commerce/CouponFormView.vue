@@ -1,22 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Check, Copy, Info } from '@lucide/vue'
+import { Check, Copy } from '@lucide/vue'
+import CouponCode from './CouponCode.vue'
+import CouponDiscount from './CouponDiscount.vue'
+import CouponRestrictions from './CouponRestrictions.vue'
+import CouponSchedule from './CouponSchedule.vue'
 import { FormField } from '@/components/admin'
 import { Breadcrumbs } from '@/components/navigation'
 import type { BreadcrumbItem } from '@/types/navigation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+
 import { Textarea } from '@/components/ui/textarea'
 import type { CommerceActivity, CommerceProduct, CouponFormData } from './types'
 
@@ -111,15 +108,6 @@ const resolvedBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     : [{ label: 'Coupons', href: '/coupons' }, { label: 'Add Coupon' }]
 })
 
-function generateRandomCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let out = props.codePrefix
-  for (let i = 0; i < 6; i++) {
-    out += chars[Math.floor(Math.random() * chars.length)]
-  }
-  form.value.code = out
-}
-
 async function copyCode() {
   if (!form.value.code) return
   if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -156,232 +144,35 @@ function handleSave() {
     <div class="grid gap-5 lg:grid-cols-3">
       <!-- Left Main Form -->
       <div class="space-y-5 lg:col-span-2">
-        <!-- Basic Information -->
-        <Card>
-          <CardHeader class="border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Basic Information</CardTitle>
-          </CardHeader>
-          <CardContent class="space-y-4 pt-5">
-            <FormField v-slot="{ id }" label="Title" required>
-              <Input :id="id" v-model="form.title" placeholder="Enter title" />
-            </FormField>
+        <CouponCode
+          v-model:title="form.title"
+          v-model:code="form.code"
+          v-model:priority="form.priority"
+          :code-prefix="codePrefix"
+        />
 
-            <div class="grid gap-4 md:grid-cols-2">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <label for="coupon-code" class="text-sm font-medium text-foreground">
-                    Code <span class="text-destructive">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    class="text-xs font-medium text-muted-foreground underline hover:text-foreground cursor-pointer"
-                    @click="generateRandomCode"
-                  >
-                    Generate Random Code
-                  </button>
-                </div>
-                <Input id="coupon-code" v-model="form.code" placeholder="Eg. COUPON10" />
-                <p class="text-xs text-muted-foreground">
-                  Customers must enter this code at checkout.
-                </p>
-              </div>
+        <CouponDiscount
+          v-model:type="form.type"
+          v-model:amount="form.amount"
+          v-model:max-discount="form.maxDiscount"
+          :currency-symbol="currencySymbol"
+        />
 
-              <FormField v-slot="{ id }" label="Coupon Priority">
-                <Input :id="id" v-model.number="form.priority" type="number" />
-              </FormField>
-            </div>
-          </CardContent>
-        </Card>
-
-        <!-- Discount Details -->
-        <Card>
-          <CardHeader class="border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Discount Details</CardTitle>
-          </CardHeader>
-          <CardContent class="pt-5">
-            <div
-              :class="[
-                'grid gap-4',
-                form.type === 'percentage' ? 'md:grid-cols-3' : 'md:grid-cols-2',
-              ]"
-            >
-              <FormField v-slot="{ id }" label="Type" required>
-                <Select v-model="form.type">
-                  <SelectTrigger :id="id"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fixed">Fixed</SelectItem>
-                    <SelectItem value="percentage">Percentage</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormField>
-
-              <FormField
-                v-slot="{ id }"
-                :label="form.type === 'percentage' ? 'Discount Percentage (%)' : 'Discount Amount'"
-                required
-              >
-                <div class="relative">
-                  <span
-                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
-                  >
-                    {{ form.type === 'percentage' ? '%' : currencySymbol }}
-                  </span>
-                  <Input :id="id" v-model.number="form.amount" type="number" class="pl-7" />
-                </div>
-              </FormField>
-
-              <FormField
-                v-if="form.type === 'percentage'"
-                v-slot="{ id }"
-                label="Max Discount Amount"
-              >
-                <div class="relative">
-                  <span
-                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
-                  >
-                    {{ currencySymbol }}
-                  </span>
-                  <Input
-                    :id="id"
-                    v-model="form.maxDiscount"
-                    type="number"
-                    placeholder="leave empty or 0 for no max limit"
-                    class="pl-7"
-                  />
-                </div>
-              </FormField>
-            </div>
-          </CardContent>
-        </Card>
-
-        <!-- Usage Restrictions -->
-        <Card>
-          <CardHeader class="border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Usage Restrictions</CardTitle>
-          </CardHeader>
-          <CardContent class="space-y-4 pt-5">
-            <div class="grid gap-4 md:grid-cols-2">
-              <FormField v-slot="{ id }" label="Min Spend Amount">
-                <div class="relative">
-                  <span
-                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
-                  >
-                    {{ currencySymbol }}
-                  </span>
-                  <Input
-                    :id="id"
-                    v-model="form.minSpend"
-                    type="number"
-                    placeholder="0.00"
-                    class="pl-7"
-                  />
-                </div>
-              </FormField>
-              <FormField v-slot="{ id }" label="Max Spend Amount">
-                <div class="relative">
-                  <span
-                    class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
-                  >
-                    {{ currencySymbol }}
-                  </span>
-                  <Input
-                    :id="id"
-                    v-model="form.maxSpend"
-                    type="number"
-                    placeholder="leave empty or 0 for no max limit"
-                    class="pl-7"
-                  />
-                </div>
-              </FormField>
-            </div>
-
-            <div class="space-y-2">
-              <p class="inline-flex items-center gap-1 text-sm font-medium text-foreground">
-                Spend Amount Based On
-                <Info class="size-3.5 text-muted-foreground" aria-hidden="true" />
-              </p>
-              <RadioGroup v-model="form.spendBasedOn" class="flex flex-wrap gap-5">
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <RadioGroupItem value="subtotal" />
-                  Subtotal (items only)
-                </label>
-                <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <RadioGroupItem value="total" />
-                  Total (includes shipping &amp; fees)
-                </label>
-              </RadioGroup>
-            </div>
-
-            <div class="grid gap-4 md:grid-cols-2">
-              <FormField v-slot="{ id }" label="Include Categories">
-                <Input :id="id" v-model="form.includeCategories" placeholder="Any Category" />
-              </FormField>
-              <FormField v-slot="{ id }" label="Exclude Categories">
-                <Input :id="id" v-model="form.excludeCategories" placeholder="No Categories" />
-              </FormField>
-            </div>
-
-            <FormField v-slot="{ id }" label="Include Products">
-              <Select v-model="form.includeProducts">
-                <SelectTrigger :id="id"><SelectValue placeholder="Select product" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="p in products" :key="p.id" :value="p.id">
-                    {{ p.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField v-slot="{ id }" label="Excluded Products">
-              <Select v-model="form.excludeProducts">
-                <SelectTrigger :id="id"><SelectValue placeholder="Select product" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="p in products" :key="p.id" :value="p.id">
-                    {{ p.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FormField>
-
-            <FormField v-slot="{ id }" label="By Email Address">
-              <Input
-                :id="id"
-                v-model="form.emailPattern"
-                placeholder="email1@domain.com, *@special.com, ... or regex pattern"
-              />
-            </FormField>
-
-            <div class="space-y-1.5">
-              <p class="text-sm font-medium text-foreground">Recurring Coupon</p>
-              <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                <Checkbox v-model="form.recurring" />
-                Make this coupon recurring
-              </label>
-            </div>
-          </CardContent>
-        </Card>
-
-        <!-- Maximum Discount Uses -->
-        <Card>
-          <CardHeader class="border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Maximum Discount Uses</CardTitle>
-          </CardHeader>
-          <CardContent class="pt-5">
-            <div class="grid gap-4 md:grid-cols-2">
-              <FormField v-slot="{ id }" label="Total Limit">
-                <Input :id="id" v-model="form.usageLimit" type="number" placeholder="Total limit" />
-              </FormField>
-              <FormField v-slot="{ id }" label="Per Logged in User Limit">
-                <Input
-                  :id="id"
-                  v-model="form.perUserLimit"
-                  type="number"
-                  placeholder="Max limit per logged in user"
-                />
-              </FormField>
-            </div>
-          </CardContent>
-        </Card>
+        <CouponRestrictions
+          v-model:min-spend="form.minSpend"
+          v-model:max-spend="form.maxSpend"
+          v-model:spend-based-on="form.spendBasedOn"
+          v-model:include-categories="form.includeCategories"
+          v-model:exclude-categories="form.excludeCategories"
+          v-model:include-products="form.includeProducts"
+          v-model:exclude-products="form.excludeProducts"
+          v-model:email-pattern="form.emailPattern"
+          v-model:recurring="form.recurring"
+          v-model:usage-limit="form.usageLimit"
+          v-model:per-user-limit="form.perUserLimit"
+          :products="products"
+          :currency-symbol="currencySymbol"
+        />
 
         <!-- Additional Information -->
         <Card>
@@ -453,25 +244,11 @@ function handleSave() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader class="border-b border-border/70 pb-3.5">
-            <CardTitle class="text-base">Schedule</CardTitle>
-          </CardHeader>
-          <CardContent class="space-y-3 pt-5">
-            <FormField v-slot="{ id }" label="Start Date & Time">
-              <Input :id="id" v-model="form.startDate" type="datetime-local" />
-            </FormField>
-
-            <label class="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-              <Checkbox v-model="form.hasEndDate" />
-              Set end date &amp; time
-            </label>
-
-            <FormField v-if="form.hasEndDate" v-slot="{ id }" label="End Date & Time">
-              <Input :id="id" v-model="form.endDate" type="datetime-local" />
-            </FormField>
-          </CardContent>
-        </Card>
+        <CouponSchedule
+          v-model:start-date="form.startDate"
+          v-model:has-end-date="form.hasEndDate"
+          v-model:end-date="form.endDate"
+        />
 
         <Card>
           <CardHeader class="border-b border-border/70 pb-3.5">

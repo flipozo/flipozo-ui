@@ -3,3 +3,5 @@ export { default as InstallerRequirementsList } from './InstallerRequirementsLis
 export { default as InstallerTaskList } from './InstallerTaskList.vue'
 export { default as InstallerSummaryCard } from './InstallerSummaryCard.vue'
 export type { InstallerStep, InstallerRequirement, InstallerTask } from './types'
+export { default as WizardStepper } from './WizardStepper.vue'
+export type { InstallerStep as WizardStep } from './types'

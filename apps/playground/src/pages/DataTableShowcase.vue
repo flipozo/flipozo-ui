@@ -13,16 +13,18 @@ import {
 } from '@lucide/vue'
 import {
   ActionMenu,
-  DataTable,
   PageHeader,
   StatsOverview,
   StatusBadge,
   useToast,
+  type StatOverviewItem,
+} from '@flipozo/admin-ui'
+import {
+  DataTable,
   type BulkActionItem,
   type DataTableColumn,
   type DataTableFilter,
-  type StatOverviewItem,
-} from '@flipozo/admin-ui'
+} from '@flipozo/admin-ui/data-table'
 import { INITIAL_USERS, type DemoUserRecord } from '@/mocks/data'
 
 const toast = useToast()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { reactive, watch } from 'vue'
 import { Download } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -21,11 +21,14 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { FormField } from '@/components/admin'
 import { formatFileSize } from '@/lib/formatters'
-import { MEDIA_CHECKER_CLASS, mediaKindIcon } from './helpers'
+import MediaPreview from './MediaPreview.vue'
 import type { MediaAsset } from './types'
 
 const props = withDefaults(
   defineProps<{
+    folderLabels?: ReadonlyMap<string, string>
+    saving?: boolean
+    error?: string
     open: boolean
     asset: MediaAsset | null
     folders?: string[]
@@ -46,39 +49,37 @@ defineSlots<{
   'asset-actions'?: (props: { asset: MediaAsset }) => unknown
 }>()
 
-const editTitle = ref('')
-const editAlt = ref('')
-const editCaption = ref('')
-const editFolder = ref('')
-const imageFailed = ref(false)
-
+const draft = reactive({ title: '', alt: '', caption: '', folder: '' })
+const fields = ['title', 'alt', 'caption', 'folder'] as const
 watch(
-  () => [props.open, props.asset] as const,
-  ([isOpen, asset]) => {
-    if (isOpen && asset) {
-      editTitle.value = asset.title
-      editAlt.value = asset.alt
-      editCaption.value = asset.caption
-      editFolder.value = asset.folder
-      imageFailed.value = false
+  () => {
+    const asset = props.asset
+    if (!props.open || !asset) return null
+    const { id, title, alt, caption, folder } = asset
+    return { id, title, alt, caption, folder }
+  },
+  (asset, previous) => {
+    if (!asset) return
+    for (const field of fields) {
+      if (previous?.id !== asset.id || draft[field] === previous[field]) draft[field] = asset[field]
     }
   },
   { immediate: true },
 )
 
 function save() {
-  if (!props.asset) return
+  if (!props.asset || props.saving) return
   emit('update', {
-    title: editTitle.value.trim() || props.asset.name,
-    alt: editAlt.value.trim(),
-    caption: editCaption.value.trim(),
-    folder: editFolder.value || props.asset.folder,
+    title: draft.title.trim() || props.asset.name,
+    alt: draft.alt.trim(),
+    caption: draft.caption.trim(),
+    folder: draft.folder || props.asset.folder,
   })
 }
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', Boolean($event))">
+  <Sheet :open="open" @update:open="!saving && emit('update:open', Boolean($event))">
     <SheetContent side="right" class="flex w-full flex-col gap-5 overflow-y-auto sm:max-w-md">
       <template v-if="asset">
         <SheetHeader>
@@ -86,28 +87,11 @@ function save() {
           <SheetDescription>{{ asset.name }}</SheetDescription>
         </SheetHeader>
 
-        <div
-          class="flex aspect-video items-center justify-center overflow-hidden rounded-lg border border-border"
-          :class="
-            asset.kind === 'image' && asset.url && !imageFailed
-              ? MEDIA_CHECKER_CLASS
-              : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
-          "
-        >
-          <img
-            v-if="asset.kind === 'image' && asset.url && !imageFailed"
-            :src="asset.url"
-            :alt="asset.alt || asset.name"
-            class="size-full object-contain p-2"
-            @error="imageFailed = true"
-          />
-          <component
-            :is="mediaKindIcon(asset.kind)"
-            v-else
-            class="size-12 text-muted-foreground"
-            aria-hidden="true"
-          />
-        </div>
+        <MediaPreview
+          :asset="asset"
+          variant="inspector"
+          class="aspect-video rounded-lg border border-border"
+        />
 
         <div v-if="asset.url || $slots['asset-actions']" class="flex flex-wrap items-center gap-2">
           <Button
@@ -126,9 +110,7 @@ function save() {
           <slot name="asset-actions" :asset="asset" />
         </div>
 
-        <div
-          class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs"
-        >
+        <div class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs">
           <div>
             <p class="text-muted-foreground">Type</p>
             <p class="font-medium text-foreground">{{ asset.mime }}</p>
@@ -155,17 +137,17 @@ function save() {
 
         <div class="space-y-4">
           <FormField v-slot="{ id }" label="Title">
-            <Input :id="id" v-model="editTitle" />
+            <Input :id="id" v-model="draft.title" :disabled="saving" />
           </FormField>
 
-          <FormField v-if="folders.length > 0" label="Folder">
-            <Select v-model="editFolder">
-              <SelectTrigger>
+          <FormField v-if="folders.length > 0" v-slot="{ id }" label="Folder">
+            <Select v-model="draft.folder" :disabled="saving">
+              <SelectTrigger :id="id">
                 <SelectValue placeholder="Select folder" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="folder in folders" :key="folder" :value="folder">
-                  {{ folder }}
+                  {{ folderLabels?.get(folder) ?? folder }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -174,13 +156,20 @@ function save() {
           <FormField v-slot="{ id }" label="Alt Text">
             <Input
               :id="id"
-              v-model="editAlt"
+              v-model="draft.alt"
+              :disabled="saving"
               placeholder="Describe this asset for accessibility"
             />
           </FormField>
 
           <FormField v-slot="{ id }" label="Caption">
-            <Textarea :id="id" v-model="editCaption" :rows="3" placeholder="Optional caption" />
+            <Textarea
+              :id="id"
+              v-model="draft.caption"
+              :disabled="saving"
+              :rows="3"
+              placeholder="Optional caption"
+            />
           </FormField>
 
           <div v-if="asset.url" class="flex items-center gap-2">
@@ -189,9 +178,12 @@ function save() {
           </div>
         </div>
 
+        <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
         <SheetFooter class="mt-auto flex-row justify-between gap-2 border-t border-border pt-4">
-          <Button variant="destructive" @click="emit('delete', asset.id)">Delete</Button>
-          <Button shortcut="⌘S" @click="save">Save</Button>
+          <Button :disabled="saving" variant="destructive" @click="emit('delete', asset.id)"
+            >Delete</Button
+          >
+          <Button shortcut="⌘S" :loading="saving" @click="save">Save</Button>
         </SheetFooter>
       </template>
     </SheetContent>

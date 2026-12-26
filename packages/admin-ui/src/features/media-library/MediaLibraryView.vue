@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { Copy, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -20,23 +20,27 @@ import MediaList from './MediaList.vue'
 import MediaQuotaBar from './MediaQuotaBar.vue'
 import MediaToolbar from './MediaToolbar.vue'
 import MediaUploadDialog from './MediaUploadDialog.vue'
-import type { MediaAsset, MediaKind, MediaViewMode } from './types'
+import { useMediaLibrary } from './useMediaLibrary'
+import type { MediaAsset, MediaFolder, MediaLibraryServer, MediaMetadata } from './types'
 
 export type { MediaAsset, MediaKind, MediaViewMode } from './types'
 
 const props = withDefaults(
   defineProps<{
     modelValue: MediaAsset[]
-    folders?: string[]
+    server?: MediaLibraryServer
+    onUpload?: (files: File[], folder: string) => void
     title?: string
     showQuota?: boolean
     quotaBytes?: number | null
     usedBytes?: number
     loading?: boolean
     uploading?: boolean
+    uploadError?: string | null
+    accept?: string
+    maxSizeBytes?: number
   }>(),
   {
-    folders: () => ['Brand', 'Marketing', 'Products', 'System'],
     title: 'Media Library',
     showQuota: false,
     quotaBytes: null,
@@ -47,10 +51,9 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   'update:modelValue': [assets: MediaAsset[]]
-  'update:folders': [folders: string[]]
   createFolder: [name: string]
   deleteAssets: [ids: string[]]
-  upload: [files: File[]]
+  upload: [files: File[], folder: string]
 }>()
 
 defineSlots<{
@@ -59,18 +62,42 @@ defineSlots<{
   quota?: (props: { usedBytes: number; quotaBytes: number | null }) => unknown
 }>()
 
-const instance = getCurrentInstance()
 const toast = useToast()
 
-const localCustomFolders = ref<string[]>([...props.folders])
-const kindFilter = ref<MediaKind | 'all'>('all')
-const folderFilter = ref('all')
-const searchQuery = ref('')
-const viewMode = ref<MediaViewMode>('grid')
-const selectedIds = ref<string[]>([])
+const folders = defineModel<string[]>('folders', { default: () => [] })
+const folderRecords = defineModel<MediaFolder[]>('folderRecords', { default: () => [] })
+const {
+  kindFilter,
+  folderFilter,
+  folderSelection,
+  folderLabels,
+  folderList,
+  folderOptions,
+  allFolders,
+  searchQuery,
+  viewMode,
+  selectedIds,
+  kindCounts,
+  filteredAssets,
+  toggleSelect,
+  toggleSelectAll,
+  clearFilters,
+} = useMediaLibrary(
+  () => props.modelValue,
+  () => folders.value,
+  () => folderRecords.value,
+)
+const pending = ref<'save' | 'delete' | 'create' | null>(null)
+const saveError = ref('')
+const deleteError = ref('')
+const missingUpload = ref(false)
 
-const activeAsset = ref<MediaAsset | null>(null)
+const activeId = ref<string | null>(null)
+const activeAsset = computed(() => props.modelValue.find((a) => a.id === activeId.value) ?? null)
 const inspectorOpen = ref(false)
+watch(activeAsset, (asset) => {
+  if (!asset) inspectorOpen.value = false
+})
 
 const uploadDialogOpen = ref(false)
 const uploadDialogRef = ref<InstanceType<typeof MediaUploadDialog> | null>(null)
@@ -82,36 +109,13 @@ const folderError = ref('')
 const deleteDialogOpen = ref(false)
 const deleteTargetIds = ref<string[]>([])
 
-const folderList = computed(() => {
-  const set = new Set([
-    ...props.folders,
-    ...localCustomFolders.value,
-    ...props.modelValue.map((a) => a.folder),
-  ])
-  return ['all', ...Array.from(set).sort()]
-})
-
-const folderOptions = computed(() => folderList.value.filter((f) => f !== 'all'))
-
-const kindCounts = computed<Record<MediaKind | 'all', number>>(() => ({
-  all: props.modelValue.length,
-  image: props.modelValue.filter((a) => a.kind === 'image').length,
-  video: props.modelValue.filter((a) => a.kind === 'video').length,
-  document: props.modelValue.filter((a) => a.kind === 'document').length,
-  audio: props.modelValue.filter((a) => a.kind === 'audio').length,
-}))
-
-const filteredAssets = computed(() => {
-  const q = searchQuery.value.trim().toLowerCase()
-  return props.modelValue.filter((asset) => {
-    if (kindFilter.value !== 'all' && asset.kind !== kindFilter.value) return false
-    if (folderFilter.value !== 'all' && asset.folder !== folderFilter.value) return false
-    if (q) {
-      const hay = `${asset.name} ${asset.title} ${asset.folder} ${asset.alt}`.toLowerCase()
-      if (!hay.includes(q)) return false
-    }
-    return true
-  })
+watch(filteredAssets, (assets) => {
+  if (!deleteDialogOpen.value || pending.value === 'delete') return
+  const visible = new Set(assets.map((a) => a.id))
+  if (deleteTargetIds.value.some((id) => !visible.has(id))) {
+    deleteDialogOpen.value = false
+    deleteTargetIds.value = []
+  }
 })
 
 const resolvedUsedBytes = computed(() =>
@@ -120,36 +124,30 @@ const resolvedUsedBytes = computed(() =>
     : props.modelValue.reduce((sum, a) => sum + a.size, 0),
 )
 
-function toggleSelect(id: string) {
-  if (selectedIds.value.includes(id)) {
-    selectedIds.value = selectedIds.value.filter((item) => item !== id)
-  } else {
-    selectedIds.value = [...selectedIds.value, id]
-  }
-}
-
-function toggleSelectAll(checked: boolean) {
-  if (checked) {
-    selectedIds.value = filteredAssets.value.map((a) => a.id)
-  } else {
-    selectedIds.value = []
-  }
-}
-
 function openInspector(asset: MediaAsset) {
-  activeAsset.value = asset
+  saveError.value = ''
+  activeId.value = asset.id
   inspectorOpen.value = true
 }
 
-function handleInspectorUpdate(
-  patch: Partial<Pick<MediaAsset, 'title' | 'alt' | 'caption' | 'folder'>>,
-) {
-  if (!activeAsset.value) return
-  const targetId = activeAsset.value.id
-  const updated = props.modelValue.map((a) => (a.id === targetId ? { ...a, ...patch } : a))
-  emit('update:modelValue', updated)
-  toast.success('Asset updated', `Saved metadata for ${activeAsset.value.name}.`)
-  inspectorOpen.value = false
+async function handleInspectorUpdate(patch: Partial<MediaMetadata>) {
+  const asset = activeAsset.value
+  if (!asset || pending.value) return
+  pending.value = 'save'
+  saveError.value = ''
+  try {
+    const saved = props.server ? await props.server.save(asset.id, patch) : { ...asset, ...patch }
+    emit(
+      'update:modelValue',
+      props.modelValue.map((a) => (a.id === asset.id ? saved : a)),
+    )
+    toast.success('Asset updated', `Saved metadata for ${asset.name}.`)
+    inspectorOpen.value = false
+  } catch {
+    saveError.value = 'Could not save the changes. Please try again.'
+  } finally {
+    pending.value = null
+  }
 }
 
 async function copyAssetUrl(url: string) {
@@ -162,75 +160,50 @@ async function copyAssetUrl(url: string) {
 }
 
 function requestDelete(ids: string[]) {
-  deleteTargetIds.value = ids
+  deleteError.value = ''
+  deleteTargetIds.value = [...ids]
   deleteDialogOpen.value = true
 }
 
-function confirmDelete() {
+async function confirmDelete() {
+  if (pending.value || !deleteTargetIds.value.length) return
+  pending.value = 'delete'
+  deleteError.value = ''
   const toRemove = new Set(deleteTargetIds.value)
-  emit(
-    'update:modelValue',
-    props.modelValue.filter((a) => !toRemove.has(a.id)),
-  )
-  emit('deleteAssets', Array.from(toRemove))
-  selectedIds.value = selectedIds.value.filter((id) => !toRemove.has(id))
-  if (activeAsset.value && toRemove.has(activeAsset.value.id)) {
-    activeAsset.value = null
-    inspectorOpen.value = false
+  try {
+    if (props.server) await props.server.delete([...toRemove])
+    emit(
+      'update:modelValue',
+      props.modelValue.filter((a) => !toRemove.has(a.id)),
+    )
+    if (!props.server) emit('deleteAssets', Array.from(toRemove))
+    selectedIds.value = selectedIds.value.filter((id) => !toRemove.has(id))
+    if (activeAsset.value && toRemove.has(activeAsset.value.id)) {
+      activeId.value = null
+      inspectorOpen.value = false
+    }
+    toast.success(
+      'Deleted',
+      `Removed ${toRemove.size} media ${toRemove.size === 1 ? 'asset' : 'assets'}.`,
+    )
+    deleteTargetIds.value = []
+    deleteDialogOpen.value = false
+  } catch {
+    deleteError.value = 'Could not delete the selected files. Please try again.'
+  } finally {
+    pending.value = null
   }
-  toast.success(
-    'Deleted',
-    `Removed ${toRemove.size} media ${toRemove.size === 1 ? 'asset' : 'assets'}.`,
-  )
-  deleteTargetIds.value = []
 }
 
-function detectKind(mime: string, name: string): MediaKind {
-  if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(name)) return 'image'
-  if (mime.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(name)) return 'video'
-  if (mime.startsWith('audio/') || /\.(mp3|wav|ogg)$/i.test(name)) return 'audio'
-  return 'document'
-}
-
-async function handleUpload(payload: { files: File[]; folder: string }) {
-  const { files, folder } = payload
-  emit('upload', files)
-
-  const hasUploadListener = Boolean(instance?.vnode.props?.onUpload)
-  if (hasUploadListener) {
-    await nextTick()
-    if (!props.uploading) {
-      uploadDialogRef.value?.clearPending()
-      uploadDialogOpen.value = false
-    }
-    return
+async function handleUpload({ files, folder }: { files: File[]; folder: string }) {
+  missingUpload.value = !props.onUpload
+  if (missingUpload.value) return
+  emit('upload', files, folder)
+  await nextTick()
+  if (!props.uploading && !props.uploadError) {
+    uploadDialogRef.value?.clearPending()
+    uploadDialogOpen.value = false
   }
-
-  const created: MediaAsset[] = files.map((file, idx) => {
-    const kind = detectKind(file.type, file.name)
-    return {
-      id: `med-${Date.now()}-${idx}`,
-      name: file.name,
-      title: file.name.replace(/\.[^.]+$/, ''),
-      kind,
-      mime: file.type || 'application/octet-stream',
-      size: file.size,
-      folder: folder || (folderOptions.value[0] ?? 'General'),
-      alt: '',
-      caption: '',
-      url: '',
-      uploadedAt: new Date().toISOString().slice(0, 10),
-      accent: 'from-slate-100 to-slate-200',
-    }
-  })
-
-  emit('update:modelValue', [...created, ...props.modelValue])
-  toast.success(
-    'Upload complete',
-    `Added ${created.length} ${created.length === 1 ? 'file' : 'files'} to ${props.title}.`,
-  )
-  uploadDialogRef.value?.clearPending()
-  uploadDialogOpen.value = false
 }
 
 function openCreateFolderDialog() {
@@ -239,29 +212,39 @@ function openCreateFolderDialog() {
   folderDialogOpen.value = true
 }
 
-function createFolder() {
+async function createFolder() {
+  if (pending.value) return
   const trimmed = newFolderName.value.trim()
   if (!trimmed) {
     folderError.value = 'Folder name is required.'
     return
   }
-  const exists = folderOptions.value.some((f) => f.toLowerCase() === trimmed.toLowerCase())
+  const exists = folderOptions.value.some(
+    (f) => (folderLabels.value.get(f) ?? f).toLowerCase() === trimmed.toLowerCase(),
+  )
   if (exists) {
     folderError.value = 'A folder with this name already exists.'
     return
   }
-  localCustomFolders.value.push(trimmed)
-  emit('update:folders', Array.from(new Set([...props.folders, ...localCustomFolders.value])))
-  emit('createFolder', trimmed)
-  folderFilter.value = trimmed
-  folderDialogOpen.value = false
-  toast.success('Folder created', `Created "${trimmed}" folder category.`)
-}
-
-function clearFilters() {
-  kindFilter.value = 'all'
-  folderFilter.value = 'all'
-  searchQuery.value = ''
+  pending.value = 'create'
+  folderError.value = ''
+  try {
+    if (props.server) {
+      const folder = await props.server.createFolder(trimmed)
+      folderRecords.value = [...folderRecords.value.filter((f) => f.id !== folder.id), folder]
+      folderFilter.value = folder.id
+    } else {
+      folders.value = [...folders.value, trimmed]
+      emit('createFolder', trimmed)
+      folderFilter.value = trimmed
+    }
+    folderDialogOpen.value = false
+    toast.success('Folder created', `Created "${trimmed}" folder category.`)
+  } catch {
+    folderError.value = 'Could not create this folder. Please try again.'
+  } finally {
+    pending.value = null
+  }
 }
 </script>
 
@@ -286,8 +269,10 @@ function clearFilters() {
         <MediaToolbar
           v-model:kind="kindFilter"
           v-model:search="searchQuery"
-          v-model:folder="folderFilter"
+          v-model:folder="folderSelection"
           v-model:view-mode="viewMode"
+          :folder-labels="folderLabels"
+          :all-folders="allFolders"
           :folders="folderList"
           :counts="kindCounts"
         >
@@ -307,6 +292,13 @@ function clearFilters() {
       </CardContent>
     </Card>
 
+    <p role="status" aria-atomic="true" class="sr-only">
+      <template v-if="!loading">
+        {{ filteredAssets.length }} media {{ filteredAssets.length === 1 ? 'asset' : 'assets' }},
+        {{ selectedIds.length }} selected
+      </template>
+    </p>
+
     <Card v-if="loading && filteredAssets.length === 0" class="p-4">
       <LoadingState :rows="5" />
     </Card>
@@ -324,6 +316,7 @@ function clearFilters() {
 
     <MediaGrid
       v-else-if="viewMode === 'grid'"
+      :folder-labels="folderLabels"
       :assets="filteredAssets"
       :selected-ids="selectedIds"
       @select="openInspector"
@@ -332,6 +325,7 @@ function clearFilters() {
 
     <MediaList
       v-else
+      :folder-labels="folderLabels"
       :assets="filteredAssets"
       :selected-ids="selectedIds"
       @select="openInspector"
@@ -344,7 +338,7 @@ function clearFilters() {
             v-if="asset.url"
             variant="ghost"
             size="sm"
-            aria-label="Copy asset URL"
+            :aria-label="`Copy asset URL for ${asset.name}`"
             @click="copyAssetUrl(asset.url)"
           >
             <Copy class="size-4" aria-hidden="true" />
@@ -352,7 +346,7 @@ function clearFilters() {
           <Button
             variant="ghost"
             size="sm"
-            aria-label="Delete asset"
+            :aria-label="`Delete asset ${asset.name}`"
             @click="requestDelete([asset.id])"
           >
             <Trash2 class="size-4 text-destructive" aria-hidden="true" />
@@ -363,7 +357,10 @@ function clearFilters() {
 
     <MediaInspectorSheet
       v-model:open="inspectorOpen"
+      :folder-labels="folderLabels"
       :asset="activeAsset"
+      :saving="pending === 'save'"
+      :error="saveError"
       :folders="folderOptions"
       @update="handleInspectorUpdate"
       @delete="(id) => requestDelete([id])"
@@ -377,13 +374,24 @@ function clearFilters() {
     <MediaUploadDialog
       ref="uploadDialogRef"
       v-model:open="uploadDialogOpen"
+      :folder-labels="folderLabels"
       :folders="folderOptions"
-      :default-folder="folderFilter !== 'all' ? folderFilter : folderOptions[0]"
+      :default-folder="folderFilter ?? folderOptions[0]"
       :uploading="uploading"
+      :error="
+        missingUpload && !onUpload
+          ? 'Uploads are not configured. Contact your administrator.'
+          : uploadError
+      "
+      :accept="accept"
+      :max-size-bytes="maxSizeBytes"
       @upload="handleUpload"
     />
 
-    <Dialog :open="folderDialogOpen" @update:open="folderDialogOpen = Boolean($event)">
+    <Dialog
+      :open="folderDialogOpen"
+      @update:open="pending !== 'create' && (folderDialogOpen = Boolean($event))"
+    >
       <DialogContent class="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Create Folder</DialogTitle>
@@ -396,15 +404,21 @@ function clearFilters() {
             <Input
               :id="id"
               v-model="newFolderName"
+              :disabled="pending === 'create'"
               placeholder="e.g. Campaigns"
               @input="folderError = ''"
             />
           </FormField>
           <DialogFooter>
-            <Button type="button" variant="outline" @click="folderDialogOpen = false">
+            <Button
+              type="button"
+              variant="outline"
+              :disabled="pending === 'create'"
+              @click="folderDialogOpen = false"
+            >
               Cancel
             </Button>
-            <Button type="submit">Create Folder</Button>
+            <Button type="submit" :loading="pending === 'create'">Create Folder</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -412,12 +426,19 @@ function clearFilters() {
 
     <ConfirmDialog
       :open="deleteDialogOpen"
+      :close-on-confirm="false"
+      :loading="pending === 'delete'"
       title="Delete media asset(s)"
       :description="`Are you sure you want to permanently delete ${deleteTargetIds.length} selected ${deleteTargetIds.length === 1 ? 'asset' : 'assets'}?`"
       confirm-label="Delete"
       variant="destructive"
       @update:open="deleteDialogOpen = Boolean($event)"
+      @cancel="deleteError = ''"
       @confirm="confirmDelete"
-    />
+    >
+      <p v-if="deleteError" role="alert" class="text-sm text-destructive">
+        {{ deleteError }}
+      </p>
+    </ConfirmDialog>
   </div>
 </template>

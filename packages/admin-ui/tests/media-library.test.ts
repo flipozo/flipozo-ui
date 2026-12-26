@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import {
   AdminUiProvider,
+  FileUpload,
   MediaGrid,
   MediaInspectorSheet,
   MediaLibraryView,
   MediaList,
   MediaQuotaBar,
+  MediaToolbar,
+  MediaUploadDialog,
   type MediaAsset,
 } from '../src'
 
@@ -123,7 +126,59 @@ describe('Modular media-library components', () => {
     expect(list.text()).toContain('Private Contract')
     expect(list.text()).toContain('Legal')
     expect(list.text()).toContain('2026-12-21')
+    await list.get('[aria-label="Select all media assets"]').trigger('click')
+    expect(onToggleAll).toHaveBeenCalledWith(true)
     list.unmount()
+  })
+
+  it('drops hidden selections and tracks folder and asset changes from the parent', async () => {
+    const folders = ref(['Archive'])
+    const assets = ref(sampleAssets)
+    const wrapper = mountInProvider(() =>
+      h(MediaLibraryView, { modelValue: assets.value, folders: folders.value }),
+    )
+    const grid = wrapper.getComponent(MediaGrid)
+    const toolbar = wrapper.getComponent(MediaToolbar)
+    grid.vm.$emit('toggle-select', 'm1')
+    await nextTick()
+    expect(wrapper.text()).toContain('Delete Selected (1)')
+    toolbar.vm.$emit('update:kind', 'document')
+    await nextTick()
+    expect(wrapper.text()).not.toContain('Delete Selected')
+    grid.vm.$emit('select', sampleAssets[1]!)
+    await nextTick()
+    expect(wrapper.getComponent(MediaInspectorSheet).props('open')).toBe(true)
+    assets.value = []
+    folders.value = ['Shared']
+    await nextTick()
+    expect(wrapper.getComponent(MediaInspectorSheet).props('open')).toBe(false)
+    expect(toolbar.props('folders')).toEqual(['all', 'Shared'])
+    wrapper.unmount()
+  })
+
+  it('retains failed uploads for retry and discards cancelled files', async () => {
+    const file = new File(['data'], 'new.pdf', { type: 'application/pdf' })
+    const wrapper = mount(MediaUploadDialog, {
+      props: { open: true, folders: ['Brand', 'Legal'], defaultFolder: 'Legal' },
+    })
+    await nextTick()
+    wrapper.getComponent(FileUpload).vm.$emit('update:modelValue', [{ id: 'file', file }])
+    await nextTick()
+    const submit = () =>
+      Array.from(document.body.querySelectorAll('button')).find((button) =>
+        button.textContent?.includes('Upload (1)'),
+      )
+    submit()!.click()
+    expect(wrapper.emitted('upload')).toEqual([[{ files: [file], folder: 'Legal' }]])
+    await wrapper.setProps({ uploading: true })
+    await wrapper.setProps({ uploading: false, error: 'Upload failed' })
+    expect(wrapper.emitted('update:open')).toBeUndefined()
+    expect(document.body.textContent).toContain('Upload failed')
+    expect(submit()?.disabled).toBe(false)
+    await wrapper.setProps({ open: false })
+    await wrapper.setProps({ open: true, error: null })
+    expect(wrapper.getComponent(FileUpload).props('modelValue')).toEqual([])
+    wrapper.unmount()
   })
 
   it('MediaInspectorSheet hides download and URL copy controls when asset.url is empty', async () => {

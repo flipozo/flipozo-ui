@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { Check, Copy, MoreVertical, Pencil } from '@lucide/vue'
 import { ref, watch } from 'vue'
-import { Check, Copy, MoreVertical, Package, Pencil } from '@lucide/vue'
 import { StatusBadge } from '@/components/admin'
 import { Breadcrumbs } from '@/components/navigation'
 import type { BreadcrumbItem } from '@/types/navigation'
@@ -8,8 +8,10 @@ import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import OrderItems from './OrderItems.vue'
+import OrderLabels from './OrderLabels.vue'
+import OrderTotals from './OrderTotals.vue'
 import { ActionMenu } from '@/components/ui/dropdown'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { formatCurrency } from '@/lib/formatters'
 import type { OrderDetailsData } from './types'
@@ -37,8 +39,7 @@ const emit = defineEmits<{
 
 const editingNotes = ref(false)
 const notesDraft = ref(props.order.notes ?? '')
-const editingLabels = ref(false)
-const labelInput = ref('')
+
 const labelsDraft = ref<string[]>([...(props.order.labels ?? [])])
 
 watch(
@@ -73,16 +74,11 @@ function toggleNotes() {
   editingNotes.value = !editingNotes.value
 }
 
-function addLabel() {
-  const val = labelInput.value.trim()
-  if (val && !labelsDraft.value.includes(val)) {
-    labelsDraft.value.push(val)
-    emit('update:labels', [...labelsDraft.value])
-  }
-  labelInput.value = ''
+function updateLabels(next: string[]) {
+  labelsDraft.value = next
+  emit('update:labels', next)
 }
 </script>
-
 <template>
   <div class="space-y-5">
     <!-- Top Header -->
@@ -129,28 +125,7 @@ function addLabel() {
             <CardTitle class="text-base">Order items</CardTitle>
           </CardHeader>
           <CardContent class="divide-y divide-border pt-2">
-            <div
-              v-for="item in order.items"
-              :key="item.id"
-              class="flex items-center justify-between gap-4 py-3 text-sm"
-            >
-              <div class="flex min-w-0 items-center gap-3">
-                <div
-                  class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 text-muted-foreground"
-                >
-                  <Package class="size-4" aria-hidden="true" />
-                </div>
-                <span class="truncate font-medium text-foreground">{{ item.name }}</span>
-              </div>
-              <div class="flex shrink-0 items-center gap-6 text-right">
-                <span class="text-muted-foreground">
-                  {{ fmt(item.price) }} × {{ item.quantity }}
-                </span>
-                <span class="w-20 font-medium text-foreground">
-                  {{ fmt(item.price * item.quantity) }}
-                </span>
-              </div>
-            </div>
+            <OrderItems :items="order.items" :currency="currency" />
           </CardContent>
         </Card>
 
@@ -163,29 +138,15 @@ function addLabel() {
             </Badge>
           </CardHeader>
           <CardContent class="pt-5">
-            <div class="space-y-2.5 rounded-lg border border-border p-4 text-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-foreground">Subtotal</span>
-                <span class="text-muted-foreground">{{ order.items.length }} item(s)</span>
-                <span class="font-medium text-foreground">{{ fmt(order.subtotal) }}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-foreground">Shipping</span>
-                <span class="font-medium text-foreground">{{ fmt(order.shipping) }}</span>
-              </div>
-              <div
-                class="flex items-center justify-between border-t border-border pt-2.5 font-semibold text-title"
-              >
-                <span>Total</span>
-                <span>{{ fmt(order.total) }}</span>
-              </div>
-              <div
-                class="flex items-center justify-between border-t border-border pt-2.5 text-muted-foreground"
-              >
-                <span>Total Paid</span>
-                <span>{{ fmt(order.totalPaid ?? order.total) }}</span>
-              </div>
-            </div>
+            <OrderTotals
+              :subtotal="order.subtotal"
+              :total="order.total"
+              :shipping="order.shipping"
+              :paid="order.totalPaid ?? order.total"
+              :item-count="order.items.length"
+              :discount="order.discount"
+              :currency="currency"
+            />
           </CardContent>
         </Card>
 
@@ -369,39 +330,7 @@ function addLabel() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader
-            class="flex flex-row items-center justify-between border-b border-border/70 pb-3.5"
-          >
-            <CardTitle class="text-base">Labels</CardTitle>
-            <Button
-              variant="ghost"
-              size="icon"
-              class="size-7"
-              aria-label="Edit labels"
-              @click="editingLabels = !editingLabels"
-            >
-              <Pencil class="size-3.5 text-muted-foreground" aria-hidden="true" />
-            </Button>
-          </CardHeader>
-          <CardContent class="space-y-2.5 pt-5">
-            <Input
-              v-if="editingLabels"
-              v-model="labelInput"
-              placeholder="Press Enter to add..."
-              class="h-9"
-              @keyup.enter="addLabel"
-            />
-            <div
-              class="min-h-[36px] flex flex-wrap items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5"
-            >
-              <Badge v-for="lbl in labelsDraft" :key="lbl" variant="info">{{ lbl }}</Badge>
-              <span v-if="labelsDraft.length === 0" class="text-xs text-muted-foreground"
-                >No labels</span
-              >
-            </div>
-          </CardContent>
-        </Card>
+        <OrderLabels :model-value="labelsDraft" @update:model-value="updateLabels" />
 
         <Card>
           <CardHeader class="border-b border-border/70 pb-3.5">

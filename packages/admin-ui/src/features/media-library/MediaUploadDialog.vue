@@ -20,10 +20,13 @@ import { FileUpload, FormField, type UploadedFileItem } from '@/components/admin
 
 const props = withDefaults(
   defineProps<{
+    folderLabels?: ReadonlyMap<string, string>
     open: boolean
     folders: string[]
     defaultFolder?: string
     uploading?: boolean
+    error?: string | null
+    maxSizeBytes?: number
     accept?: string
   }>(),
   {
@@ -38,13 +41,27 @@ const emit = defineEmits<{
 }>()
 
 const pendingUploads = ref<UploadedFileItem[]>([])
-const targetFolder = ref(props.defaultFolder ?? props.folders[0] ?? '')
+function initialFolder() {
+  return props.defaultFolder && props.folders.includes(props.defaultFolder)
+    ? props.defaultFolder
+    : (props.folders[0] ?? '')
+}
+const targetFolder = ref(initialFolder())
+
+watch(
+  () => props.folders.slice(),
+  (folders) => {
+    if (!folders.includes(targetFolder.value)) targetFolder.value = initialFolder()
+  },
+)
 
 watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
-      targetFolder.value = props.defaultFolder ?? props.folders[0] ?? ''
+      targetFolder.value = initialFolder()
+    } else {
+      clearPending()
     }
   },
 )
@@ -52,7 +69,7 @@ watch(
 watch(
   () => props.uploading,
   (isUploading, wasUploading) => {
-    if (wasUploading && !isUploading && props.open) {
+    if (wasUploading && !isUploading && props.open && !props.error) {
       pendingUploads.value = []
       emit('update:open', false)
     }
@@ -75,24 +92,24 @@ defineExpose({ clearPending })
 </script>
 
 <template>
-  <Dialog :open="open" @update:open="emit('update:open', Boolean($event))">
+  <Dialog :open="open" @update:open="!uploading && emit('update:open', Boolean($event))">
     <DialogContent class="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle>Upload Media Files</DialogTitle>
         <DialogDescription>
-          Drag and drop images, videos, audio, or PDF documents to add them to your library.
+          Drag and drop files or browse your device to add them to your library.
         </DialogDescription>
       </DialogHeader>
 
       <div class="space-y-4">
-        <FormField v-if="folders.length > 0" label="Destination Folder">
+        <FormField v-if="folders.length > 0" v-slot="{ id }" label="Destination Folder">
           <Select v-model="targetFolder" :disabled="uploading">
-            <SelectTrigger>
+            <SelectTrigger :id="id">
               <SelectValue placeholder="Select folder" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="folder in folders" :key="folder" :value="folder">
-                {{ folder }}
+                {{ folderLabels?.get(folder) ?? folder }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -103,7 +120,9 @@ defineExpose({ clearPending })
           multiple
           :disabled="uploading"
           :accept="accept"
+          :max-size-bytes="maxSizeBytes"
         />
+        <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
       </div>
 
       <DialogFooter>

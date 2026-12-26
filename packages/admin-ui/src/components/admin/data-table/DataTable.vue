@@ -5,7 +5,6 @@ import type {
   DataTableColumn,
   DataTableFilter,
   DataTableQueryState,
-  SortDirection,
 } from '@/types/table'
 import DataTableToolbar, { type ColumnVisibilityOption } from './DataTableToolbar.vue'
 import DataTablePagination from './DataTablePagination.vue'
@@ -73,10 +72,6 @@ const emit = defineEmits<{
 
 const hiddenColumns = ref<Set<string>>(new Set())
 
-let onBeforeServerQuery: () => void = () => {}
-let onPersistPageSize: (pageSize: number) => void = () => {}
-let onPersistSort: (sortBy?: string, sortDir?: SortDirection) => void = () => {}
-
 const query = useDataTableQuery<TData>({
   rows: () => props.rows,
   columns: () => props.columns,
@@ -85,42 +80,40 @@ const query = useDataTableQuery<TData>({
   page: () => props.page,
   pageSize: () => props.pageSize,
   pageSizeOptions: () => props.pageSizeOptions,
-  onBeforeServerQuery: () => onBeforeServerQuery(),
+  onBeforeServerQuery: () => selection.clearSelectionOnServerQuery(),
   onUpdatePage: (page) => emit('update:page', page),
   onUpdatePageSize: (pageSize) => emit('update:pageSize', pageSize),
   onQueryChange: (q) => emit('query-change', q),
-  onPersistPageSize: (pageSize) => onPersistPageSize(pageSize),
-  onPersistSort: (sortBy, sortDir) => onPersistSort(sortBy, sortDir),
+  onPersistPageSize: (pageSize) => persistence.savePageSize(pageSize),
+  onPersistSort: (sortBy, sortDir) => persistence.saveSort(sortBy, sortDir),
 })
 
 const selection = useDataTableSelection<TData>({
   rows: () => props.rows,
+  page: () => props.page,
+  pageSize: () => props.pageSize,
   clientFilteredRows: query.clientFilteredRows,
   displayedRows: query.displayedRows,
   getRowId: (row) => props.getRowId(row),
   mode: () => props.mode,
   selectable: () => props.selectable,
 })
-onBeforeServerQuery = selection.clearSelectionOnServerQuery
 
 const persistence = useDataTablePersistence<TData>({
   storageKey: () => props.storageKey,
   persistColumns: () => props.persistColumns,
   persistSort: () => props.persistSort,
-  mode: () => props.mode,
   columns: () => props.columns,
   defaultPageSize: () => props.pageSize,
   pageSizeOptions: () => props.pageSizeOptions,
-  internalPage: query.internalPage,
   internalPageSize: query.internalPageSize,
   hiddenColumns,
   sortBy: query.sortBy,
   sortDir: query.sortDir,
   onRestorePageSize: (pageSize) => emit('update:pageSize', pageSize),
-  onQueryDirty: query.emitQuery,
+  onQueryDirty: query.onRestorePreferences,
+  onKeyChange: selection.clearSelection,
 })
-onPersistPageSize = persistence.savePageSize
-onPersistSort = persistence.saveSort
 
 const visibleColumns = computed(() =>
   props.columns.filter((col) => !hiddenColumns.value.has(col.id)),

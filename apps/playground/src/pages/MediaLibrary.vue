@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { MediaLibraryView, type MediaAsset } from '@flipozo/admin-ui/media-library'
+import { MediaLibraryView, type MediaAsset, type MediaKind } from '@flipozo/admin-ui/media-library'
 
 const folders = ref(['Brand', 'Marketing', 'Products', 'System'])
 
@@ -125,8 +125,36 @@ const assets = ref<MediaAsset[]>([
     accent: 'from-zinc-100 to-slate-200',
   },
 ])
+function detectKind(mime: string, name: string): MediaKind {
+  if (mime.startsWith('image/') || /\.(png|jpe?g|webp|gif|svg)$/i.test(name)) return 'image'
+  if (mime.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(name)) return 'video'
+  if (mime.startsWith('audio/') || /\.(mp3|wav|ogg)$/i.test(name)) return 'audio'
+  return 'document'
+}
+
+function demoUpload(files: File[], folder: string) {
+  const created: MediaAsset[] = files.map((file, idx) => {
+    const kind = detectKind(file.type, file.name)
+    return {
+      id: `med-${Date.now()}-${idx}`,
+      name: file.name,
+      title: file.name.replace(/\.[^.]+$/, ''),
+      kind,
+      mime: file.type || 'application/octet-stream',
+      size: file.size,
+      folder: folder || 'General',
+      alt: '',
+      caption: '',
+      url: '',
+      uploadedAt: new Date().toISOString().slice(0, 10),
+      accent: 'from-slate-100 to-slate-200',
+    }
+  })
+
+  assets.value = [...created, ...assets.value]
+}
 </script>
 
 <template>
-  <MediaLibraryView v-model="assets" v-model:folders="folders" />
+  <MediaLibraryView v-model="assets" v-model:folders="folders" @upload="demoUpload" />
 </template>

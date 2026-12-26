@@ -12,6 +12,8 @@ import type { MediaKind, MediaViewMode } from './types'
 
 withDefaults(
   defineProps<{
+    folderLabels?: ReadonlyMap<string, string>
+    allFolders?: string
     kind: MediaKind | 'all'
     search: string
     folder: string
@@ -21,6 +23,7 @@ withDefaults(
     searchPlaceholder?: string
   }>(),
   {
+    allFolders: 'all',
     searchPlaceholder: 'Search files...',
   },
 )
@@ -43,17 +46,12 @@ const tabs: ReadonlyArray<{ id: MediaKind | 'all'; label: string }> = [
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <div
-      class="flex flex-wrap items-center gap-1.5"
-      role="tablist"
-      aria-label="Filter by media type"
-    >
+    <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by media type">
       <button
         v-for="tab in tabs"
         :key="tab.id"
         type="button"
-        role="tab"
-        :aria-selected="kind === tab.id"
+        :aria-pressed="kind === tab.id"
         class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
         :class="
           kind === tab.id
@@ -89,7 +87,7 @@ const tabs: ReadonlyArray<{ id: MediaKind | 'all'; label: string }> = [
           </SelectTrigger>
           <SelectContent>
             <SelectItem v-for="item in folders" :key="item" :value="item">
-              {{ item === 'all' ? 'All Folders' : item }}
+              {{ item === allFolders ? 'All Folders' : (folderLabels?.get(item) ?? item) }}
             </SelectItem>
           </SelectContent>
         </Select>

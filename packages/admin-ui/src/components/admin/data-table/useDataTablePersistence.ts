@@ -7,17 +7,16 @@ export interface UseDataTablePersistenceOptions<TData> {
   storageKey: () => string | undefined
   persistColumns: () => boolean
   persistSort: () => boolean
-  mode: () => 'client' | 'server'
   columns: () => DataTableColumn<TData>[]
   defaultPageSize: () => number
   pageSizeOptions: () => number[]
-  internalPage: Ref<number>
   internalPageSize: Ref<number>
   hiddenColumns: Ref<Set<string>>
   sortBy: Ref<string | undefined>
   sortDir: Ref<SortDirection | undefined>
   onRestorePageSize: (pageSize: number) => void
   onQueryDirty: () => void
+  onKeyChange: () => void
 }
 
 function getFullStorageKey(key?: string): string | null {
@@ -58,7 +57,7 @@ export function useDataTablePersistence<TData>(options: UseDataTablePersistenceO
   }
 
   function isValidPersistedPageSize(value: unknown): value is number {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return false
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) return false
     const allowed = options.pageSizeOptions()
     if (allowed && allowed.length > 0) {
       return allowed.includes(value)
@@ -84,28 +83,26 @@ export function useDataTablePersistence<TData>(options: UseDataTablePersistenceO
     return valid
   }
 
-  function hydrateFromStorage(key?: string, resetWhenMissing = false) {
-    const fullKey = getFullStorageKey(key)
-    if (!fullKey) return
-
+  let waitingForColumns = false
+  function hydrateFromStorage(key?: string, resetWhenMissing = false, columnsOnly = false) {
     const saved = readPersistedState(key)
     let queryDirty = false
 
-    if (saved && isValidPersistedPageSize(saved.pageSize)) {
-      if (saved.pageSize !== options.internalPageSize.value) {
-        options.internalPageSize.value = saved.pageSize
-        options.internalPage.value = 1
-        options.onRestorePageSize(saved.pageSize)
+    if (!columnsOnly) {
+      if (saved && isValidPersistedPageSize(saved.pageSize)) {
+        if (saved.pageSize !== options.internalPageSize.value) {
+          options.internalPageSize.value = saved.pageSize
+          options.onRestorePageSize(saved.pageSize)
+          queryDirty = true
+        }
+      } else if (resetWhenMissing && options.internalPageSize.value !== options.defaultPageSize()) {
+        const fallback = options.defaultPageSize()
+        options.internalPageSize.value = fallback
+        options.onRestorePageSize(fallback)
         queryDirty = true
       }
-    } else if (resetWhenMissing && options.internalPageSize.value !== options.defaultPageSize()) {
-      const fallback = options.defaultPageSize()
-      options.internalPageSize.value = fallback
-      options.internalPage.value = 1
-      options.onRestorePageSize(fallback)
-      queryDirty = true
     }
-
+    waitingForColumns = options.columns().length === 0 && !!saved
     if (options.persistColumns()) {
       options.hiddenColumns.value = saved ? sanitizeHiddenColumns(saved.hiddenColumns) : new Set()
     }
@@ -123,7 +120,6 @@ export function useDataTablePersistence<TData>(options: UseDataTablePersistenceO
         if (options.sortBy.value !== validSortCol || options.sortDir.value !== validSortDir) {
           options.sortBy.value = validSortCol
           options.sortDir.value = validSortDir
-          options.internalPage.value = 1
           queryDirty = true
         }
       } else if (
@@ -132,15 +128,34 @@ export function useDataTablePersistence<TData>(options: UseDataTablePersistenceO
       ) {
         options.sortBy.value = undefined
         options.sortDir.value = undefined
-        options.internalPage.value = 1
         queryDirty = true
       }
     }
 
-    if (queryDirty && options.mode() === 'server') {
-      options.onQueryDirty()
-    }
+    if (queryDirty) options.onQueryDirty()
   }
+
+  watch(
+    () =>
+      JSON.stringify(
+        options.columns().map(({ id, sortable, hideable }) => [id, sortable, hideable]),
+      ),
+    () => {
+      if (waitingForColumns && options.columns().length) {
+        hydrateFromStorage(options.storageKey(), false, true)
+        return
+      }
+      options.hiddenColumns.value = sanitizeHiddenColumns([...options.hiddenColumns.value])
+      if (
+        options.sortBy.value &&
+        !options.columns().some((c) => c.id === options.sortBy.value && c.sortable)
+      ) {
+        options.sortBy.value = undefined
+        options.sortDir.value = undefined
+        options.onQueryDirty()
+      }
+    },
+  )
 
   function savePageSize(pageSize: number) {
     if (options.storageKey()) {
@@ -168,7 +183,8 @@ export function useDataTablePersistence<TData>(options: UseDataTablePersistenceO
   })
 
   watch(options.storageKey, (nextKey, prevKey) => {
-    if (nextKey !== prevKey && nextKey) {
+    if (getFullStorageKey(nextKey) !== getFullStorageKey(prevKey)) {
+      options.onKeyChange()
       hydrateFromStorage(nextKey, true)
     }
   })

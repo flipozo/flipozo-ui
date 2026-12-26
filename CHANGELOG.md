@@ -2,21 +2,39 @@
 
 ## 0.1.9 (2026-12-25)
 
-- **Media Library Modularization (`@flipozo/admin-ui/media-library`)**:
+- **Media Library (`@flipozo/admin-ui/media-library`)**:
+  - **Upload integration required.** `MediaLibraryView` now shows a configuration error when no `@upload` handler is connected. Supply starter folders from your application. The handler receives `(files, folder)` and existing files-only handlers still work. Set `uploadError` before clearing `uploading` to keep files available for retry.
+  - Added the optional `server` prop for saving metadata, deleting assets and creating folders. The library waits for each operation to succeed before updating the model. Failed requests keep the dialog open for retry.
+  - Added `v-model:folder-records` for stable folder IDs. Renaming a folder preserves the selection, and a folder named “All” can be selected independently. Existing name-based `v-model:folders` bindings still work.
+  - Exported `useMediaLibrary` for reusable search, filtering and selection. Filtering removes hidden assets from bulk actions. Refreshing an asset preserves unsaved edits in the inspector.
   - Split `MediaLibraryView` into focused, backend-agnostic components: `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, and `MediaUploadDialog` with shared `types.ts` (`MediaKind`, `MediaAsset`, `MediaViewMode`) and `helpers.ts`.
   - Refactored `MediaLibraryView` to hide the storage quota bar by default (`showQuota: false`, `quotaBytes: null`), support optional server-provided `usedBytes` and `loading`, and expose `#toolbar-extra`, `#quota`, and `#asset-actions` slots.
   - Added private-asset handling in `MediaInspectorSheet` (hiding Download, Copy, and URL input when `asset.url` is empty) and added destination folder selection in `MediaUploadDialog`.
   - Added `tests/media-library.test.ts` and documented `@flipozo/admin-ui/media-library` usage in `SKILL.md`.
-- **Installer Primitives (`@flipozo/admin-ui/installer`)**:
-  - Replaced mock-coupled `ScriptInstallerView` with composable, zero-mock, backend-agnostic primitives: `InstallerShell`, `InstallerRequirementsList`, `InstallerTaskList`, and `InstallerSummaryCard`.
-  - Exported `InstallerStep`, `InstallerRequirement` (adding `'failed'`), and `InstallerTask` (adding `'failed'`, optional `duration`, and optional `error`) from `features/installer/types.ts`.
-  - Moved all demo defaults and `setTimeout` / `setInterval` simulation out of `@flipozo/admin-ui` and into `apps/playground/src/pages/ScriptInstaller.vue`.
-  - Updated `new-components.test.ts` and documented `@flipozo/admin-ui/installer` usage in `SKILL.md`.
-- **DataTable Preference Persistence & Modular Refactor**:
+- **DataTable (`@flipozo/admin-ui/data-table`)**:
+  - Added a dedicated entry point for the table, toolbar, pagination and table types. Exported `DataTableFilterTabs`, `DataTableSort` and `DataTableColumns` for custom toolbar layouts.
+  - Client-side tables now move to the nearest valid page when the requested page is out of range. Server-side tables clear stale selections when the parent changes the page or page size.
+  - Restored saved visibility and sorting when columns load asynchronously. The table drops invalid preferences when the column definitions change and synchronizes restored settings with server queries.
   - Added optional client-side preference persistence (`storageKey`, `persistColumns` default `true`, `persistSort` default `false`) stored in `localStorage` under `flipozo:datatable:${storageKey}` with SSR/error guards, `pageSizeOptions` validation, column/sort sanitization, `server`-mode `query-change` sync, and dynamic `storageKey` re-hydration (`DataTablePersistedState`).
   - Refactored `DataTable` into a self-contained module at `packages/admin-ui/src/components/admin/data-table/` (`DataTable.vue`, `DataTableToolbar.vue`, `DataTablePagination.vue`, `useDataTableQuery.ts`, `useDataTableSelection.ts`, `useDataTablePersistence.ts`, `index.ts`) with zero breaking changes to public exports.
   - Added 8 persistence tests in `tests/datatable-persistence.test.ts`, documented `storage-key` usage in `packages/admin-ui/README.md`, and wired `storage-key` into `DataTableShowcase.vue`.
   - Fixed the initial mount animation on the `DataTableToolbar` sliding active filter pill by styling the active tab immediately until measured, gating `transition-[transform,width,height,opacity] duration-200 ease-out motion-reduce:transition-none` behind `indicatorReady` (flipped on `requestAnimationFrame` only after measuring an active button), switching to GPU-composited `transform: translate3d(...)`, and tracking container resizes with `ResizeObserver`.
+- **Installer (`@flipozo/admin-ui/installer`)**:
+  - Exported `WizardStepper` and `WizardStep` for reuse in other wizards. The stepper keeps the current step in range when steps change and blocks navigation while busy.
+  - `InstallerShell` now shows an empty state when no steps are available and uses the full width when the summary slot is omitted.
+  - Replaced mock-coupled `ScriptInstallerView` with composable, zero-mock, backend-agnostic primitives: `InstallerShell`, `InstallerRequirementsList`, `InstallerTaskList`, and `InstallerSummaryCard`.
+  - Exported `InstallerStep`, `InstallerRequirement` (adding `'failed'`), and `InstallerTask` (adding `'failed'`, optional `duration`, and optional `error`) from `features/installer/types.ts`.
+  - Moved all demo defaults and `setTimeout` / `setInterval` simulation out of `@flipozo/admin-ui` and into `apps/playground/src/pages/ScriptInstaller.vue`.
+  - Updated `new-components.test.ts` and documented `@flipozo/admin-ui/installer` usage in `SKILL.md`.
+- **Commerce (`@flipozo/admin-ui/commerce`)**:
+  - Added `ProductPicker` and `CustomerPicker` with local filtering, remote search and loading states.
+  - Shared `OrderItems`, `OrderTotals` and `OrderLabels` across order creation and details. Both views use the same rules for adding and removing labels and preventing duplicates.
+  - Exported `CouponCode`, `CouponDiscount`, `CouponRestrictions` and `CouponSchedule` so applications can compose their own coupon forms.
+- **Navigation, Editing & Accessibility**:
+  - `AppSidebar` now shares menu links and group behavior across desktop and mobile. Open groups follow route and permission changes.
+  - Added a `#toolbar` slot and `EditorControls` type to `TextEditor`. Link and color actions preserve the text selection. Pasted HTML and source edits follow the same formatting, link and image rules.
+  - Added `closeOnConfirm` to `ConfirmDialog`. Set it to `false` to let the application close the dialog after a successful request.
+  - Added screen reader announcements for table pagination, wizard steps and installation task status. Added accessible names for progress bars and associated media fields with their labels.
 - **Tailwind v4 Class Cleanup**:
   - Merged 318 equal `h-* w-*` / `w-* h-*` utility pairs into Tailwind v4 `size-*` shorthands across 82 components in `@flipozo/admin-ui` (including `Alert` `size-4`/`size-6` and `Button` `size-9`).
   - Removed redundant `flex-row` fallback in `MessageBubble.vue` while preserving intentional overrides on `CardHeader`, `SheetFooter`, and `<svg>`.

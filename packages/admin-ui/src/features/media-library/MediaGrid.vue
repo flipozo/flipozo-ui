@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatFileSize } from '@/lib/formatters'
-import { MEDIA_CHECKER_CLASS, mediaKindIcon } from './helpers'
+import MediaPreview from './MediaPreview.vue'
 import type { MediaAsset } from './types'
 
 const props = withDefaults(
   defineProps<{
+    folderLabels?: ReadonlyMap<string, string>
     assets: MediaAsset[]
     selectedIds: string[]
     selectable?: boolean
@@ -22,29 +23,10 @@ const emit = defineEmits<{
   'toggle-select': [id: string]
 }>()
 
-const failedIds = ref<Set<string>>(new Set())
-
-function markImageFailed(id: string) {
-  const next = new Set(failedIds.value)
-  next.add(id)
-  failedIds.value = next
-}
-
-watch(
-  () => props.assets,
-  () => {
-    if (failedIds.value.size > 0) {
-      failedIds.value = new Set()
-    }
-  },
-)
-
-function hasPreviewImage(asset: MediaAsset): boolean {
-  return asset.kind === 'image' && Boolean(asset.url) && !failedIds.value.has(asset.id)
-}
+const selected = computed(() => new Set(props.selectedIds))
 
 function isSelected(id: string): boolean {
-  return props.selectedIds.includes(id)
+  return selected.value.has(id)
 }
 </script>
 
@@ -60,29 +42,12 @@ function isSelected(id: string): boolean {
           : 'border-border hover:border-foreground/30'
       "
     >
-      <div
-        class="relative flex aspect-4/3 cursor-pointer items-center justify-center overflow-hidden"
-        :class="
-          hasPreviewImage(asset)
-            ? MEDIA_CHECKER_CLASS
-            : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
-        "
+      <MediaPreview
+        :asset="asset"
+        variant="grid"
+        class="relative aspect-4/3 cursor-pointer"
         @click="emit('select', asset)"
       >
-        <img
-          v-if="hasPreviewImage(asset)"
-          :src="asset.url"
-          :alt="asset.alt || asset.name"
-          class="size-full object-contain p-2 transition-transform duration-200 group-hover:scale-105"
-          @error="markImageFailed(asset.id)"
-        />
-        <component
-          :is="mediaKindIcon(asset.kind)"
-          v-else
-          class="size-10 text-muted-foreground transition-transform duration-200 group-hover:scale-105"
-          aria-hidden="true"
-        />
-
         <div
           v-if="selectable"
           class="absolute top-2.5 left-2.5 inline-flex items-center justify-center rounded-md bg-card/90 p-1 shadow-xs"
@@ -98,7 +63,7 @@ function isSelected(id: string): boolean {
         <Badge variant="outline" class="absolute right-2.5 bottom-2.5 bg-card/90 uppercase">
           {{ asset.kind }}
         </Badge>
-      </div>
+      </MediaPreview>
 
       <button
         type="button"
@@ -113,7 +78,9 @@ function isSelected(id: string): boolean {
           class="flex items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums"
         >
           <span>{{ formatFileSize(asset.size) }}</span>
-          <span>{{ asset.dimensions ?? asset.duration ?? asset.folder }}</span>
+          <span>{{
+            asset.dimensions ?? asset.duration ?? folderLabels?.get(asset.folder) ?? asset.folder
+          }}</span>
         </div>
       </button>
     </div>

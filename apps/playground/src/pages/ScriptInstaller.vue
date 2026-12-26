@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { Database, Server, ShieldCheck } from '@lucide/vue'
 import {
@@ -117,8 +117,20 @@ const seedDemoData = ref(true)
 const enableTelemetry = ref(false)
 
 let installTimer: ReturnType<typeof setInterval> | undefined
+let connectionTimer: ReturnType<typeof setTimeout> | undefined
+let requirementsTimer: ReturnType<typeof setTimeout> | undefined
+
+function invalidateConnection() {
+  clearTimeout(connectionTimer)
+  testingConnection.value = false
+  connectionVerified.value = false
+}
+
+watch([dbDriver, dbHost, dbPort, dbName, dbUser, dbPassword], invalidateConnection)
 
 onBeforeUnmount(() => {
+  clearTimeout(connectionTimer)
+  clearTimeout(requirementsTimer)
   if (installTimer) clearInterval(installTimer)
 })
 
@@ -128,14 +140,13 @@ const installProgress = computed(() => {
 })
 
 const overallProgress = computed(() => {
-  if (installCompleted.value) return 100
   if (currentStep.value === 4) return Math.max(75, Math.round(75 + installProgress.value * 0.25))
   return currentStep.value * 25
 })
 
 function recheckRequirements() {
   checkingRequirements.value = true
-  setTimeout(() => {
+  requirementsTimer = setTimeout(() => {
     checkingRequirements.value = false
     toast.success('Environment re-checked', 'All required extensions and permissions are ready.')
   }, 400)
@@ -147,7 +158,7 @@ function testDatabaseConnection() {
     return
   }
   testingConnection.value = true
-  setTimeout(() => {
+  connectionTimer = setTimeout(() => {
     testingConnection.value = false
     connectionVerified.value = true
     toast.success(
@@ -166,7 +177,9 @@ function resetWizard() {
   installing.value = false
   installCompleted.value = false
   installError.value = null
-  connectionVerified.value = false
+  invalidateConnection()
+  clearTimeout(requirementsTimer)
+  checkingRequirements.value = false
   requirements.value = initialRequirements()
   installTasks.value = initialTasks()
 }
@@ -215,7 +228,7 @@ function startInstallation() {
     <template #actions>
       <Button variant="outline" :disabled="installing" @click="resetWizard">Reset</Button>
       <Button :loading="installing" @click="startInstallation">
-        {{ installCompleted ? 'Re-run Installer' : 'Run Installer' }}
+        {{ installCompleted ? 'Run demo again' : 'Run demo without checks' }}
       </Button>
     </template>
 
@@ -239,14 +252,15 @@ function startInstallation() {
       <CardHeader>
         <CardTitle>Database Configuration</CardTitle>
         <CardDescription>
-          Configure the primary database connection used during schema migration.
+          This demo allows you to continue without testing. Verify the connection before a real
+          installation.
         </CardDescription>
       </CardHeader>
       <CardContent class="space-y-4">
         <div class="grid gap-4 sm:grid-cols-2">
-          <FormField label="Driver" required>
+          <FormField v-slot="{ id }" label="Driver" required>
             <Select v-model="dbDriver">
-              <SelectTrigger>
+              <SelectTrigger :id="id">
                 <SelectValue placeholder="Select driver" />
               </SelectTrigger>
               <SelectContent>
@@ -278,7 +292,9 @@ function startInstallation() {
     <template v-else-if="currentStep === 3">
       <CardHeader>
         <CardTitle>Application &amp; Admin Account</CardTitle>
-        <CardDescription>Set workspace metadata and create the initial administrator.</CardDescription>
+        <CardDescription
+          >Set workspace metadata and create the initial administrator.</CardDescription
+        >
       </CardHeader>
       <CardContent class="space-y-4">
         <div class="grid gap-4 sm:grid-cols-2">
@@ -304,7 +320,9 @@ function startInstallation() {
         </div>
 
         <div class="space-y-3 pt-2">
-          <div class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
+          <div
+            class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5"
+          >
             <div>
               <p class="text-sm font-medium text-foreground">Seed Demo Data</p>
               <p class="text-xs text-muted-foreground">
@@ -313,7 +331,9 @@ function startInstallation() {
             </div>
             <Switch v-model="seedDemoData" aria-label="Seed Demo Data" />
           </div>
-          <div class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
+          <div
+            class="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5"
+          >
             <div>
               <p class="text-sm font-medium text-foreground">Anonymous Diagnostics</p>
               <p class="text-xs text-muted-foreground">Send anonymized installer error reports.</p>
@@ -337,7 +357,11 @@ function startInstallation() {
         </div>
       </CardHeader>
       <CardContent>
-        <InstallerTaskList :tasks="installTasks" :progress="installProgress" :error="installError" />
+        <InstallerTaskList
+          :tasks="installTasks"
+          :progress="installProgress"
+          :error="installError"
+        />
       </CardContent>
     </template>
 

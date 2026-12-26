@@ -46,8 +46,13 @@ jobs:
       - name: Build Storybook
         run: pnpm build:storybook
 
-      - name: Pack tarball smoke check
-        run: pnpm --filter @flipozo/admin-ui pack --pack-destination /tmp
+      - name: Verify packed package in an independent Vue app
+        run: |
+          pnpm --filter @flipozo/admin-ui pack --pack-destination "$RUNNER_TEMP"
+          cp -R tests/packed-consumer "$RUNNER_TEMP/consumer"
+          npm install --prefix "$RUNNER_TEMP/consumer" --ignore-scripts --no-save "$RUNNER_TEMP"/flipozo-admin-ui-*.tgz
+          pnpm exec vue-tsc --noEmit -p "$RUNNER_TEMP/consumer/tsconfig.json"
+          node "$RUNNER_TEMP/consumer/exports.mjs"
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium

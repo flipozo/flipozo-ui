@@ -1,6 +1,8 @@
 import { computed, ref, watch, type Ref } from 'vue'
 
 export interface UseDataTableSelectionOptions<TData> {
+  page: () => number
+  pageSize: () => number
   rows: () => TData[]
   clientFilteredRows: Ref<TData[]>
   displayedRows: Ref<TData[]>
@@ -38,22 +40,29 @@ export function useDataTableSelection<TData>(options: UseDataTableSelectionOptio
 
   const selectedIdsList = computed(() => selectedRowsList.value.map((row) => options.getRowId(row)))
 
-  watch(options.clientFilteredRows, (visibleRows) => {
-    if (options.mode() !== 'client' || selectedIds.value.size === 0) return
-    const visibleIds = new Set(visibleRows.map((row) => options.getRowId(row)))
-    let changed = false
-    const next = new Set<string>()
-    for (const id of selectedIds.value) {
-      if (visibleIds.has(id)) {
-        next.add(id)
-      } else {
-        changed = true
+  watch([options.page, options.pageSize], clearSelectionOnServerQuery)
+  watch(options.mode, clearSelection)
+
+  // A refresh can replace row objects. Retain only IDs still present in the result.
+  watch(
+    () => (selectedIds.value.size ? options.clientFilteredRows.value.map(options.getRowId) : []),
+    (ids) => {
+      if (!selectedIds.value.size) return
+      const visibleIds = new Set(ids)
+      let changed = false
+      const next = new Set<string>()
+      for (const id of selectedIds.value) {
+        if (visibleIds.has(id)) {
+          next.add(id)
+        } else {
+          changed = true
+        }
       }
-    }
-    if (changed) {
-      selectedIds.value = next
-    }
-  })
+      if (changed) {
+        selectedIds.value = next
+      }
+    },
+  )
 
   function clearSelection() {
     selectedIds.value = new Set()

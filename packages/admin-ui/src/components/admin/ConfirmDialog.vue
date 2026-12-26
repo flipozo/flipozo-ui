@@ -20,6 +20,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: string
   variant?: 'default' | 'destructive'
   loading?: boolean
+  closeOnConfirm?: boolean
 }
 
 const props = withDefaults(defineProps<ConfirmDialogProps>(), {
@@ -27,6 +28,7 @@ const props = withDefaults(defineProps<ConfirmDialogProps>(), {
   cancelLabel: 'Cancel',
   variant: 'destructive',
   loading: false,
+  closeOnConfirm: true,
 })
 
 const emit = defineEmits<{
@@ -37,6 +39,7 @@ const emit = defineEmits<{
 async function confirm() {
   if (props.loading) return
   emit('confirm')
+  if (!props.closeOnConfirm) return
   // Let the parent enter its pending state before auto-closing synchronous actions.
   await nextTick()
   if (props.open && !props.loading) emit('update:open', false)

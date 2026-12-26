@@ -15,7 +15,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('/reka-ui/') || id.includes('\\reka-ui\\')) return 'vendor-reka'
             if (id.includes('/@lucide/') || id.includes('\\@lucide\\')) return 'vendor-lucide'
             if (
               id.includes('/vue-router/') ||
@@ -25,9 +24,6 @@ export default defineConfig({
             ) {
               return 'vendor-vue'
             }
-          }
-          if (id.includes('packages/admin-ui/dist') || id.includes('packages\\admin-ui\\dist')) {
-            return 'flipozo-admin-ui'
           }
           return undefined
         },

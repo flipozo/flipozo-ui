@@ -29,7 +29,7 @@ const storagePercent = computed(() =>
       <span v-else>used</span>
     </div>
     <div v-if="hasQuota" class="flex w-48 items-center gap-2">
-      <Progress :model-value="storagePercent" class="h-1.5" />
+      <Progress :model-value="storagePercent" aria-label="Storage used" class="h-1.5" />
       <span class="tabular-nums">{{ storagePercent }}%</span>
     </div>
   </div>

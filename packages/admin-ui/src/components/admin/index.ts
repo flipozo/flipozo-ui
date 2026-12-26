@@ -14,6 +14,9 @@ export { default as BulkActions } from './BulkActions.vue'
 export {
   DataTable,
   DataTableToolbar,
+  DataTableColumns,
+  DataTableSort,
+  DataTableFilterTabs,
   DataTablePagination,
   type ColumnVisibilityOption,
 } from './data-table'

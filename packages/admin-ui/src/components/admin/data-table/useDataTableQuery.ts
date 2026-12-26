@@ -121,20 +121,36 @@ export function useDataTableQuery<TData>(options: UseDataTableQueryOptions<TData
       : clientFilteredRows.value.length,
   )
 
-  const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / internalPageSize.value)))
+  const totalPages = computed(() =>
+    Math.max(1, Math.ceil(totalCount.value / internalPageSize.value)),
+  )
 
-  watch(totalPages, (tp) => {
-    if (options.mode() === 'client' && internalPage.value > tp) {
-      internalPage.value = tp
-      options.onUpdatePage(tp)
-    }
-  })
+  watch(
+    [internalPage, totalPages, options.mode],
+    ([page, last, mode]) => {
+      if (mode !== 'client') return
+      const valid = Number.isFinite(page) ? Math.min(last, Math.max(1, Math.trunc(page))) : 1
+      if (page !== valid) {
+        internalPage.value = valid
+        options.onUpdatePage(valid)
+      }
+    },
+    { immediate: true },
+  )
 
   const displayedRows = computed(() => {
     if (options.mode() === 'server') return options.rows()
     const start = (internalPage.value - 1) * internalPageSize.value
     return clientFilteredRows.value.slice(start, start + internalPageSize.value)
   }) as Ref<TData[]>
+
+  function onRestorePreferences() {
+    const pageChanged = internalPage.value !== 1
+    internalPage.value = 1
+    options.onBeforeServerQuery?.()
+    if (pageChanged) options.onUpdatePage(1)
+    if (options.mode() === 'server') emitQuery()
+  }
 
   function onSearchChange(value: string) {
     search.value = value
@@ -222,7 +238,7 @@ export function useDataTableQuery<TData>(options: UseDataTableQueryOptions<TData
     totalCount,
     totalPages,
     displayedRows,
-    emitQuery,
+    onRestorePreferences,
     onSearchChange,
     onFilterChange,
     onResetFilters,

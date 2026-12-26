@@ -17,17 +17,25 @@ defineProps<{
       {{ error }}
     </Alert>
 
-    <Progress v-if="typeof progress === 'number'" :model-value="progress" />
+    <Progress
+      v-if="typeof progress === 'number'"
+      :model-value="Math.min(100, Math.max(0, progress))"
+      aria-label="Installation tasks"
+    />
 
     <div class="space-y-2">
       <div
         v-for="task in tasks"
         :key="task.id"
         class="rounded-lg border px-3.5 py-2.5"
-        :class="task.status === 'failed' ? 'border-destructive/40 bg-destructive-subtle/30' : 'border-border'"
+        :class="
+          task.status === 'failed'
+            ? 'border-destructive/40 bg-destructive-subtle/30'
+            : 'border-border'
+        "
       >
         <div class="flex items-center justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-2.5">
+          <div role="status" aria-atomic="true" class="flex min-w-0 items-center gap-2.5">
             <CheckCircle2
               v-if="task.status === 'completed'"
               class="size-4 shrink-0 text-primary"
@@ -45,16 +53,17 @@ defineProps<{
             />
             <Circle v-else class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span class="truncate text-sm font-medium text-foreground">{{ task.label }}</span>
+            <span class="sr-only">, {{ task.status }}</span>
           </div>
-          <span
-            v-if="task.duration"
-            class="shrink-0 text-xs text-muted-foreground tabular-nums"
-          >
+          <span v-if="task.duration" class="shrink-0 text-xs text-muted-foreground tabular-nums">
             {{ task.duration }}
           </span>
         </div>
 
-        <p v-if="task.status === 'failed' && task.error" class="mt-1.5 pl-6.5 text-xs text-destructive">
+        <p
+          v-if="task.status === 'failed' && task.error"
+          class="mt-1.5 pl-6.5 text-xs text-destructive"
+        >
           {{ task.error }}
         </p>
       </div>

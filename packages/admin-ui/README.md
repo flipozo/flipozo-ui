@@ -63,14 +63,55 @@ Pass an optional `storage-key` to `<DataTable>` to persist user preferences in `
 - `persist-columns` (`boolean`, default `true`): Persists hidden column IDs when `storage-key` is set.
 - `persist-sort` (`boolean`, default `false`): Persists `sortBy` and `sortDir` when enabled and the column has `sortable: true`.
 
+Use a distinct key per application, account and table when dashboards share an origin. In server mode a restored size or sort resets the page to 1 and emits one `query-change`. Use that event to load rows and bind `v-model:page` and `v-model:page-size` to keep parent controls in sync.
+
+## Media Library
+
+Wrap `MediaLibraryView` in `AdminUiProvider`. Supply folders and assets from the application. The wrapper also discovers folders from existing assets. Filtering clears selections that leave the results.
+
+```vue
+<MediaLibraryView
+  v-model="assets"
+  v-model:folders="folders"
+  :uploading="uploading"
+  :upload-error="uploadError"
+  :max-size-bytes="25 * 1024 * 1024"
+  @upload="handleUpload"
+  @delete-assets="handleDelete"
+/>
+```
+
+The wrapper calls `handleUpload(files: File[], folder: string)`. Existing handlers that only take files still work. An empty folder means there is no destination configured. Set `uploading` immediately, clear the previous error, then update assets from the backend. On failure set `uploadError` before clearing `uploading` to keep files ready for retry. Without an upload listener the dialog reports that uploads are unavailable. To simulate uploads in a demo, supply a local handler like the one in the playground.
+
+By default, edits, folder creation and deletion update local state. Pass a `MediaLibraryServer` as the `server` prop to wait for persistence. Its `save(id, patch)` returns the saved asset, `createFolder(name)` returns a folder, and `delete(ids)` resolves after deletion. Reject the promise to keep the dialog open for retry. In server mode these methods replace the local `createFolder` and `deleteAssets` events.
+
+For folders that can be renamed, bind `v-model:folder-records` to an array of `{ id, name }` and use the ID in `asset.folder` and upload handlers. Existing name-based `v-model:folders` still works.
+
+The standalone `MediaUploadDialog` emits a single `{ files, folder }` object and accepts `error`. Both APIs accept `accept` and `maxSizeBytes`. Quota is opt-in via `showQuota`, `usedBytes` and `quotaBytes`.
+
+## Migrating the installer
+
+`ScriptInstallerView` and `InstallerConfig` have been removed. Keep credentials, validation, requests and the configuration type in the application. Compose the wizard with the installer exports. The application controls the 1-based step and progress from 0 to 100. The optional summary slot adds a sidebar.
+
+```vue
+<InstallerShell v-model:current-step="step" :steps="steps" :progress="progress" :busy="running">
+  <InstallerRequirementsList v-if="step === 1" :items="checks" @recheck="checkRequirements" />
+  <InstallerTaskList v-else :tasks="tasks" :error="error" />
+  <template #footer>
+    <Button :loading="running" @click="continueSetup">Continue</Button>
+  </template>
+</InstallerShell>
+```
+
 ## Exports & Subpath Entry Points
 
 - `@flipozo/admin-ui` — full barrel (UI primitives, layouts, features, composables, formatters, and types)
 - `@flipozo/admin-ui/layouts` — `AdminLayout`, `AuthLayout`, `SettingsLayout`
 - `@flipozo/admin-ui/charts` — `LineChart`, `BarChart`, `DonutChart`, `FunnelChart`, `SparklineChart`
-- `@flipozo/admin-ui/media-library` — `MediaLibraryView` and media types
-- `@flipozo/admin-ui/installer` — `ScriptInstallerView` and installer types
-- `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, and commerce types
+- `@flipozo/admin-ui/data-table` — `DataTable`, `DataTableToolbar`, `DataTableFilterTabs`, `DataTableColumns`, `DataTableSort`, `DataTablePagination` and table types
+- `@flipozo/admin-ui/media-library` — `MediaLibraryView`, `useMediaLibrary`, `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, `MediaUploadDialog` and media types
+- `@flipozo/admin-ui/installer` — `InstallerShell`, `WizardStepper`, `InstallerRequirementsList`, `InstallerTaskList`, `InstallerSummaryCard` and installer types
+- `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, `ProductPicker`, `CustomerPicker`, `OrderItems`, `OrderTotals`, `OrderLabels`, `CouponCode`, `CouponDiscount`, `CouponRestrictions`, `CouponSchedule` and commerce types
 - `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, and types
 - `@flipozo/admin-ui/communication` — `ChatInboxView`, `ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`
 - `@flipozo/admin-ui/workflows` — `FlowBuilderView`, `FlowNodeCard`, `ConditionBuilder`, `VariablePicker`, `ZoomControls`, `autoLayoutFlow`, `bezierPath`, `snapValue`

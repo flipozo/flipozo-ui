@@ -13,6 +13,7 @@ const ALLOWED_TAGS = new Set([
   'H5',
   'H6',
   'I',
+  'IMG',
   'LI',
   'OL',
   'P',
@@ -39,6 +40,7 @@ const DROP_WITH_CONTENT_TAGS = new Set([
 
 const ALLOWED_ATTRS: Record<string, Set<string>> = {
   A: new Set(['href', 'title', 'target', 'rel']),
+  IMG: new Set(['src', 'alt', 'title']),
 }
 
 const SAFE_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
@@ -66,6 +68,17 @@ export function sanitizeUrl(raw: string): string | null {
   }
 }
 
+export function sanitizeImageUrl(raw: string): string | null {
+  const url = sanitizeUrl(raw)
+  if (!url || url.startsWith('#')) return null
+  try {
+    const parsed = new URL(url, 'https://editor.invalid/')
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? url : null
+  } catch {
+    return null
+  }
+}
+
 function cleanNode(node: Node): void {
   const children = Array.from(node.childNodes)
   for (const child of children) {
@@ -85,6 +98,15 @@ function cleanNode(node: Node): void {
         continue
       }
 
+      if (tag === 'IMG') {
+        const src = sanitizeImageUrl(el.getAttribute('src') ?? '')
+        if (!src) {
+          el.remove()
+          continue
+        }
+        el.setAttribute('src', src)
+        if (!el.hasAttribute('alt')) el.setAttribute('alt', '')
+      }
       const alignment = (
         (el as HTMLElement).style?.textAlign || el.getAttribute('align')
       )?.toLowerCase()

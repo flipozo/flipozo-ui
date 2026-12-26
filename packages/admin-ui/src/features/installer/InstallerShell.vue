@@ -1,20 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Check } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
+import { Card, CardFooter } from '@/components/ui/card'
 import { PageHeader } from '@/components/admin'
+import WizardStepper from './WizardStepper.vue'
 import type { InstallerStep } from './types'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     title?: string
     steps: InstallerStep[]
@@ -33,20 +23,6 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:currentStep': [step: number]
 }>()
-
-const clampedProgress = computed(() => Math.min(100, Math.max(0, Math.round(props.progress))))
-
-const activeStep = computed(() => props.steps[props.currentStep - 1])
-
-function canJumpTo(stepNumber: number): boolean {
-  return !props.busy && props.allowStepJump && stepNumber < props.currentStep
-}
-
-function handleStepClick(stepNumber: number) {
-  if (canJumpTo(stepNumber)) {
-    emit('update:currentStep', stepNumber)
-  }
-}
 </script>
 
 <template>
@@ -57,63 +33,19 @@ function handleStepClick(stepNumber: number) {
       </template>
     </PageHeader>
 
-    <Card>
-      <CardHeader class="pb-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle>Setup Wizard</CardTitle>
-            <CardDescription v-if="activeStep" class="tabular-nums">
-              Step {{ currentStep }} of {{ steps.length }} — {{ activeStep.description }}
-            </CardDescription>
-          </div>
-          <Badge :variant="clampedProgress >= 100 ? 'default' : 'outline'" class="tabular-nums">
-            {{ clampedProgress }}% Complete
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent class="space-y-4">
-        <Progress :model-value="clampedProgress" />
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <button
-            v-for="(step, idx) in steps"
-            :key="step.id"
-            type="button"
-            :disabled="!canJumpTo(idx + 1)"
-            :aria-current="currentStep === idx + 1 ? 'step' : undefined"
-            class="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors disabled:cursor-default"
-            :class="
-              currentStep === idx + 1
-                ? 'border-primary bg-muted/50 text-foreground'
-                : idx + 1 < currentStep
-                  ? canJumpTo(idx + 1)
-                    ? 'cursor-pointer border-border bg-card text-muted-foreground hover:bg-muted/30 hover:text-foreground'
-                    : 'border-border bg-card text-muted-foreground'
-                  : 'border-border bg-card text-muted-foreground opacity-80'
-            "
-            @click="handleStepClick(idx + 1)"
-          >
-            <span
-              class="flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
-              :class="
-                currentStep === idx + 1 || idx + 1 < currentStep || clampedProgress >= 100
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground'
-              "
-            >
-              <Check v-if="idx + 1 < currentStep" class="size-3.5" aria-hidden="true" />
-              <template v-else>{{ idx + 1 }}</template>
-            </span>
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-title">{{ step.title }}</p>
-              <p class="truncate text-xs text-muted-foreground">{{ step.description }}</p>
-            </div>
-          </button>
-        </div>
-      </CardContent>
-    </Card>
-
-    <div class="grid gap-6 lg:grid-cols-3">
-      <Card class="lg:col-span-2">
+    <WizardStepper
+      progress-label="Setup progress"
+      :steps="steps"
+      :current-step="currentStep"
+      :progress="progress"
+      :busy="busy"
+      :allow-step-jump="allowStepJump"
+      @update:current-step="emit('update:currentStep', $event)"
+    >
+      <template #empty><slot name="empty">No setup steps available.</slot></template>
+    </WizardStepper>
+    <div v-if="steps.length" class="grid gap-6" :class="{ 'lg:grid-cols-3': $slots.summary }">
+      <Card :class="$slots.summary ? 'lg:col-span-2' : undefined">
         <slot />
         <CardFooter
           v-if="$slots.footer"

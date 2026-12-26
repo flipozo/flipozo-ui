@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { visibleNavigation, matchesPath, hasActiveRoute, navigationHref } from '@/lib/navigation'
-import { computed, ref, watch } from 'vue'
-import { ChevronRight, PanelLeft } from '@lucide/vue'
+import { navigationHref } from '@/lib/navigation'
+import { watch } from 'vue'
+import { PanelLeft } from '@lucide/vue'
 import type { NavItem } from '@/types/navigation'
 import { useAdminUi } from '@/composables/useAdminUi'
-import { Badge } from '@/components/ui/badge'
+
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+
 import { cn } from '@/lib/cn'
-import SidebarSubMenu from './SidebarSubMenu.vue'
+import SidebarGroup from './SidebarGroup.vue'
+import SidebarLink from './SidebarLink.vue'
+import { useSidebarNavigation } from './useSidebarNavigation'
 
 const props = withDefaults(
   defineProps<{
@@ -26,92 +28,19 @@ const emit = defineEmits<{
 
 const { config, sidebar } = useAdminUi()
 
-const navItems = computed(() => visibleNavigation(props.navigation ?? config.value.navigation))
-
-interface NavSectionGroup {
-  title?: string
-  items: NavItem[]
-}
-
-const sections = computed<NavSectionGroup[]>(() => {
-  const result: NavSectionGroup[] = []
-  for (const item of navItems.value) {
-    const title = item.section
-    const last = result[result.length - 1]
-    if (!last || last.title !== title) {
-      result.push({ title, items: [item] })
-    } else {
-      last.items.push(item)
-    }
-  }
-  return result
-})
-
-const openGroups = ref<string[]>([])
-
-function collectActiveGroupIds(items: NavItem[]): string[] {
-  const ids: string[] = []
-  for (const item of items) {
-    if (item.children && item.children.length > 0) {
-      if (item.children.some((c) => hasActiveRoute(props.currentPath, c))) {
-        ids.push(item.id)
-      }
-      ids.push(...collectActiveGroupIds(item.children))
-    }
-  }
-  return ids
-}
-
-function syncOpenGroupsWithRoute() {
-  openGroups.value = collectActiveGroupIds(navItems.value)
-}
-
+const { sections, openGroups, toggleGroup, isGroupOpen, isHrefActive, isItemActive } =
+  useSidebarNavigation(
+    () => props.navigation ?? config.value.navigation,
+    () => props.currentPath,
+  )
 watch(
   () => props.currentPath,
   () => sidebar.setMobileOpen(false),
 )
-watch(() => props.currentPath, syncOpenGroupsWithRoute, { immediate: true })
-
-function findAncestorPath(
-  items: NavItem[],
-  targetId: string,
-  path: string[] = [],
-): string[] | null {
-  for (const item of items) {
-    const nextPath = [...path, item.id]
-    if (item.id === targetId) return nextPath
-    if (item.children && item.children.length > 0) {
-      const found = findAncestorPath(item.children, targetId, nextPath)
-      if (found) return found
-    }
-  }
-  return null
-}
-
-function toggleGroup(id: string) {
-  const path = findAncestorPath(navItems.value, id)
-  if (openGroups.value.includes(id)) {
-    openGroups.value = path ? path.slice(0, -1) : []
-  } else {
-    openGroups.value = path ?? [id]
-  }
-}
 
 function expandGroup(item: NavItem) {
   sidebar.setCollapsed(false)
   if (!isGroupOpen(item)) toggleGroup(item.id)
-}
-
-function isGroupOpen(item: NavItem): boolean {
-  return openGroups.value.includes(item.id)
-}
-
-function isHrefActive(href?: string): boolean {
-  return matchesPath(props.currentPath, href)
-}
-
-function isItemActive(item: NavItem): boolean {
-  return item.children?.length ? hasActiveRoute(props.currentPath, item) : isHrefActive(item.href)
 }
 
 function handleLinkClick(item: NavItem, event: MouseEvent) {
@@ -174,180 +103,30 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
 
         <ul class="flex flex-col gap-1.5">
           <li v-for="item in section.items" :key="item.id" class="relative">
-            <!-- Collapsible Group -->
-            <template v-if="item.children && item.children.length > 0">
-              <Tooltip v-if="sidebar.collapsed.value">
-                <TooltipTrigger>
-                  <button
-                    type="button"
-                    :aria-label="item.label"
-                    :class="
-                      cn(
-                        'flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors cursor-pointer',
-                        isItemActive(item)
-                          ? 'bg-sidebar-accent font-semibold text-foreground'
-                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                      )
-                    "
-                    @click="expandGroup(item)"
-                  >
-                    <component :is="item.icon" v-if="item.icon" class="size-4" aria-hidden="true" />
-                    <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent side="right" :side-offset="16">{{ item.label }}</TooltipContent>
-              </Tooltip>
-
-              <div v-else>
-                <button
-                  type="button"
-                  :aria-expanded="isGroupOpen(item)"
-                  :class="
-                    cn(
-                      'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors cursor-pointer',
-                      isItemActive(item)
-                        ? 'bg-sidebar-accent font-semibold text-foreground'
-                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                    )
-                  "
-                  @click="toggleGroup(item.id)"
-                >
-                  <component
-                    :is="item.icon"
-                    v-if="item.icon"
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span class="flex-1 truncate text-left">{{ item.label }}</span>
-                  <ChevronRight
-                    :class="
-                      cn(
-                        'size-3.5 shrink-0 transition-transform duration-200',
-                        isGroupOpen(item) && 'rotate-90',
-                      )
-                    "
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <div
-                  :inert="!isGroupOpen(item)"
-                  :class="
-                    cn(
-                      'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
-                      isGroupOpen(item)
-                        ? 'grid-rows-[1fr] opacity-100'
-                        : 'pointer-events-none grid-rows-[0fr] opacity-0',
-                    )
-                  "
-                >
-                  <div class="min-h-0 overflow-hidden">
-                    <div class="mt-1.5 ml-4 border-l border-sidebar-border pl-3">
-                      <SidebarSubMenu
-                        :items="item.children"
-                        :open-groups="openGroups"
-                        :is-href-active="isHrefActive"
-                        :is-item-active="isItemActive"
-                        @toggle="toggleGroup"
-                        @navigate="handleLinkClick"
-                      >
-                        <template #nav-link="slotProps">
-                          <slot name="nav-link" v-bind="slotProps" />
-                        </template>
-                      </SidebarSubMenu>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </template>
-
-            <!-- Direct Nav Link -->
-            <template v-else>
-              <Tooltip v-if="sidebar.collapsed.value">
-                <TooltipTrigger>
-                  <slot
-                    name="nav-link"
-                    :item="item"
-                    :active="isItemActive(item)"
-                    :collapsed="true"
-                    :mobile="false"
-                  >
-                    <a
-                      :aria-label="item.label"
-                      :href="item.disabled ? undefined : item.href"
-                      :aria-current="isItemActive(item) ? 'page' : undefined"
-                      :aria-disabled="item.disabled ? 'true' : undefined"
-                      :target="item.external ? '_blank' : undefined"
-                      :rel="item.external ? 'noopener noreferrer' : undefined"
-                      :class="
-                        cn(
-                          'flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors',
-                          isItemActive(item)
-                            ? 'bg-sidebar-accent font-semibold text-foreground'
-                            : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                          item.disabled && 'pointer-events-none opacity-50',
-                        )
-                      "
-                      @click="handleLinkClick(item, $event)"
-                    >
-                      <component
-                        :is="item.icon"
-                        v-if="item.icon"
-                        class="size-4"
-                        aria-hidden="true"
-                      />
-                      <span v-else class="text-xs">{{ item.label.slice(0, 2) }}</span>
-                    </a>
-                  </slot>
-                </TooltipTrigger>
-                <TooltipContent side="right" :side-offset="16">{{ item.label }}</TooltipContent>
-              </Tooltip>
-
-              <div v-else>
-                <slot
-                  name="nav-link"
-                  :item="item"
-                  :active="isItemActive(item)"
-                  :collapsed="false"
-                  :mobile="false"
-                >
-                  <a
-                    :href="item.disabled ? undefined : item.href"
-                    :aria-current="isItemActive(item) ? 'page' : undefined"
-                    :aria-disabled="item.disabled ? 'true' : undefined"
-                    :target="item.external ? '_blank' : undefined"
-                    :rel="item.external ? 'noopener noreferrer' : undefined"
-                    :class="
-                      cn(
-                        'flex h-9 items-center justify-between gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors',
-                        isItemActive(item)
-                          ? 'bg-sidebar-accent font-semibold text-foreground'
-                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                        item.disabled && 'pointer-events-none opacity-50',
-                      )
-                    "
-                    @click="handleLinkClick(item, $event)"
-                  >
-                    <span class="flex min-w-0 items-center gap-2.5">
-                      <component
-                        :is="item.icon"
-                        v-if="item.icon"
-                        class="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span class="truncate">{{ item.label }}</span>
-                    </span>
-                    <Badge
-                      v-if="item.badge !== undefined"
-                      :variant="isItemActive(item) ? 'default' : 'outline'"
-                      class="px-1.5 py-0 text-[10px]"
-                    >
-                      {{ item.badge }}
-                    </Badge>
-                  </a>
-                </slot>
-              </div>
-            </template>
+            <SidebarGroup
+              v-if="item.children?.length"
+              :item="item"
+              :collapsed="sidebar.collapsed.value"
+              :open-groups="openGroups"
+              :is-item-active="isItemActive"
+              :is-href-active="isHrefActive"
+              @toggle="toggleGroup"
+              @expand="expandGroup"
+              @navigate="handleLinkClick"
+            >
+              <template v-if="$slots['nav-link']" #nav-link="slotProps"
+                ><slot name="nav-link" v-bind="slotProps" /></template
+            ></SidebarGroup>
+            <SidebarLink
+              v-else
+              :item="item"
+              :collapsed="sidebar.collapsed.value"
+              :active="isItemActive(item)"
+              @navigate="handleLinkClick"
+            >
+              <template v-if="$slots['nav-link']" #nav-link="slotProps"
+                ><slot name="nav-link" v-bind="slotProps" /></template
+            ></SidebarLink>
           </li>
         </ul>
       </div>
@@ -385,111 +164,30 @@ function handleLinkClick(item: NavItem, event: MouseEvent) {
           </div>
           <ul class="space-y-1">
             <li v-for="item in section.items" :key="item.id">
-              <template v-if="item.children && item.children.length > 0">
-                <button
-                  type="button"
-                  :aria-expanded="isGroupOpen(item)"
-                  :class="
-                    cn(
-                      'flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 text-sm font-medium transition-colors',
-                      isItemActive(item)
-                        ? 'bg-sidebar-accent font-semibold text-foreground'
-                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                    )
-                  "
-                  @click="toggleGroup(item.id)"
-                >
-                  <component
-                    :is="item.icon"
-                    v-if="item.icon"
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span class="flex-1 truncate text-left">{{ item.label }}</span>
-                  <ChevronRight
-                    :class="
-                      cn(
-                        'size-3.5 shrink-0 transition-transform duration-200',
-                        isGroupOpen(item) && 'rotate-90',
-                      )
-                    "
-                    aria-hidden="true"
-                  />
-                </button>
-                <div
-                  :inert="!isGroupOpen(item)"
-                  :class="
-                    cn(
-                      'grid transition-[grid-template-rows,opacity] duration-200 ease-out',
-                      isGroupOpen(item)
-                        ? 'grid-rows-[1fr] opacity-100'
-                        : 'pointer-events-none grid-rows-[0fr] opacity-0',
-                    )
-                  "
-                >
-                  <div class="min-h-0 overflow-hidden">
-                    <div class="mt-1.5 ml-4 border-l border-sidebar-border pl-3">
-                      <SidebarSubMenu
-                        :items="item.children"
-                        :open-groups="openGroups"
-                        :is-href-active="isHrefActive"
-                        :is-item-active="isItemActive"
-                        :show-active-indicator="false"
-                        compact
-                        @toggle="toggleGroup"
-                        @navigate="handleLinkClick"
-                      >
-                        <template #nav-link="slotProps">
-                          <slot name="nav-link" v-bind="slotProps" />
-                        </template>
-                      </SidebarSubMenu>
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <slot
-                v-else
-                name="nav-link"
+              <SidebarGroup
+                v-if="item.children?.length"
                 :item="item"
-                :active="isItemActive(item)"
-                :collapsed="false"
-                :mobile="true"
+                mobile
+                :open-groups="openGroups"
+                :is-item-active="isItemActive"
+                :is-href-active="isHrefActive"
+                @toggle="toggleGroup"
+                @expand="expandGroup"
+                @navigate="handleLinkClick"
               >
-                <a
-                  :href="item.disabled ? undefined : item.href"
-                  :aria-current="isItemActive(item) ? 'page' : undefined"
-                  :aria-disabled="item.disabled ? 'true' : undefined"
-                  :target="item.external ? '_blank' : undefined"
-                  :rel="item.external ? 'noopener noreferrer' : undefined"
-                  :class="
-                    cn(
-                      'flex h-9 items-center justify-between gap-2 rounded-lg px-2 text-sm font-medium transition-colors',
-                      isItemActive(item)
-                        ? 'bg-sidebar-accent font-semibold text-foreground'
-                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                      item.disabled && 'pointer-events-none opacity-50',
-                    )
-                  "
-                  @click="handleLinkClick(item, $event)"
-                >
-                  <span class="flex min-w-0 items-center gap-2.5">
-                    <component
-                      :is="item.icon"
-                      v-if="item.icon"
-                      class="size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span class="truncate">{{ item.label }}</span>
-                  </span>
-                  <Badge
-                    v-if="item.badge !== undefined"
-                    :variant="isItemActive(item) ? 'default' : 'outline'"
-                    class="px-1.5 py-0 text-[10px]"
-                  >
-                    {{ item.badge }}
-                  </Badge>
-                </a>
-              </slot>
+                <template v-if="$slots['nav-link']" #nav-link="slotProps"
+                  ><slot name="nav-link" v-bind="slotProps" /></template
+              ></SidebarGroup>
+              <SidebarLink
+                v-else
+                :item="item"
+                mobile
+                :active="isItemActive(item)"
+                @navigate="handleLinkClick"
+              >
+                <template v-if="$slots['nav-link']" #nav-link="slotProps"
+                  ><slot name="nav-link" v-bind="slotProps" /></template
+              ></SidebarLink>
             </li>
           </ul>
         </div>

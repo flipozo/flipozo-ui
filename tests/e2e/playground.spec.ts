@@ -2,6 +2,43 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
+  test('preserves selected editor text for links and colors and sanitizes pasted HTML', async ({
+    page,
+  }) => {
+    await page.goto('/pages/create')
+    const editor = page.getByRole('textbox', { name: 'Rich text editor' })
+    await editor.fill('Read more')
+    await editor.press('Home')
+    await editor.press('Control+Shift+ArrowRight')
+    page.once('dialog', (dialog) => dialog.accept('https://example.com/'))
+    await page.getByRole('button', { name: 'Insert link' }).click()
+    await expect(editor.locator('a')).toHaveText('Read')
+    await editor.press('End')
+    await editor.press('Control+Shift+ArrowLeft')
+    await page.getByRole('button', { name: 'Text color', exact: true }).click()
+    await page.getByRole('button', { name: 'Set text color #3b82f6' }).click()
+    await expect(editor.locator('[style*="color"]')).toHaveText('more')
+    await editor.press('End')
+    await editor.evaluate((element) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData(
+        'text/html',
+        '<strong>Safe</strong><img src="/photo.png" alt="Photo" onerror="bad"><script>bad</script>',
+      )
+      element.dispatchEvent(
+        new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }),
+      )
+    })
+    await expect(editor).toContainText('Safe')
+    await page.getByRole('button', { name: 'Toggle HTML source' }).click()
+    const source = page.getByRole('textbox', { name: 'HTML source' })
+    await expect(source).toHaveValue(/photo\.png/)
+    await expect(source).not.toHaveValue(/onerror|<script>/)
+    await page.getByRole('button', { name: 'Toggle HTML source' }).click()
+    await expect(editor.locator('img')).toHaveAttribute('alt', 'Photo')
+    await expect(editor.locator('a')).toHaveAttribute('href', 'https://example.com/')
+  })
+
   test('renders dashboard and does not expose dark mode', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
@@ -110,6 +147,71 @@ test.describe('Playground E2E', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Order ' + orderNumber)
   })
 
+  test('restores the table page size after reloading the showcase', async ({ page }) => {
+    await page.goto('/datatables')
+    await expect(page.getByRole('status').filter({ hasText: 'Page 1 of' })).toBeVisible()
+    await page.getByLabel('Rows per page').click()
+    await page.getByRole('option', { name: '20 / page', exact: true }).click()
+    await expect(page.getByLabel('Rows per page')).toHaveText('20 / page')
+    await page.reload()
+    await expect(page.getByLabel('Rows per page')).toHaveText('20 / page')
+  })
+
+  test('uploads to a chosen folder and excludes filtered media from bulk deletion', async ({
+    page,
+  }) => {
+    await page.goto('/media')
+    await page.getByRole('button', { name: 'Upload Files' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Upload Media Files' })
+    await dialog.getByLabel('Destination Folder').click()
+    await page.getByRole('option', { name: 'Products', exact: true }).click()
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: 'catalog.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('sample'),
+    })
+    await dialog.getByRole('button', { name: 'Upload (1)' }).click()
+    await expect(dialog).toBeHidden()
+    await page.getByRole('button', { name: 'List view' }).click()
+    const row = page.getByRole('row').filter({ hasText: 'catalog.pdf' })
+    await expect(row).toContainText('Products')
+    await expect(row.getByRole('button', { name: 'Delete asset catalog.pdf' })).toBeVisible()
+    await row.getByRole('checkbox', { name: 'Select catalog.pdf' }).click()
+    const deleteSelected = page.getByRole('button', { name: 'Delete Selected (1)' })
+    await expect(deleteSelected).toHaveCSS('background-color', 'rgb(240, 68, 56)')
+    await expect(page.getByRole('status').filter({ hasText: '1 selected' })).toHaveCount(1)
+    const filters = page.getByRole('group', { name: 'Filter by media type' })
+    await filters.getByRole('button', { name: /Images/ }).press('Space')
+    await expect(filters.getByRole('button', { name: /Images/, pressed: true })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: '0 selected' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /Delete Selected/ })).toHaveCount(0)
+  })
+
+  test('invalidates changed connection details and guards steps while installing', async ({
+    page,
+  }) => {
+    await page.goto('/installer/script')
+    await expect(page.getByRole('progressbar', { name: 'Setup progress' })).toBeVisible()
+    await page.getByRole('button', { name: 'Continue to Database' }).click()
+    await expect(page.getByRole('status').filter({ hasText: 'Step 2 of 4' })).toBeVisible()
+    await page.getByRole('button', { name: 'Test Connection' }).click()
+    await expect(page.getByText('Verified', { exact: true })).toBeVisible()
+    await page.getByRole('textbox', { name: 'Host', exact: true }).fill('localhost')
+    await expect(page.getByText('Verified', { exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Continue to Application' }).click()
+    await page.getByRole('button', { name: 'Install Now' }).click()
+    await expect(page.getByRole('progressbar', { name: 'Installation tasks' })).toBeVisible()
+    const checks = page.getByRole('button', { name: /Requirements.*Runtime/ })
+    await expect(checks).toBeDisabled()
+    await expect(page.getByText('100% Complete')).toBeVisible()
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Write environment configuration' }),
+    ).toContainText('completed')
+    await expect(checks).toBeEnabled()
+    await page.getByRole('button', { name: 'Reset', exact: true }).click()
+    await expect(page.getByText('System Requirements', { exact: true })).toBeVisible()
+  })
+
   test('opens and dismisses the offcanvas drawer', async ({ page }) => {
     await page.goto('/ui/offcanvas')
     await page.getByRole('button', { name: /Open right/i }).click()
@@ -182,6 +284,9 @@ test.describe('Playground E2E', () => {
   for (const path of [
     '/components',
     '/extended-ui/ratings',
+    '/datatables',
+    '/media',
+    '/installer/script',
     '/orders',
     '/ui/buttons',
     '/ui/badges',

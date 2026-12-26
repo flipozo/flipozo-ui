@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { Users } from '@lucide/vue'
 import {
   Button,
-  DataTable,
   EmptyState,
   ErrorState,
   FileUpload,
@@ -14,9 +13,11 @@ import {
   PageHeader,
   StatsCard,
   StatusBadge,
-  type DataTableColumn,
   type UploadedFileItem,
 } from '@flipozo/admin-ui'
+import { DataTable, type DataTableColumn } from '@flipozo/admin-ui/data-table'
+import { InstallerShell, InstallerTaskList } from '@flipozo/admin-ui/installer'
+import { MediaQuotaBar, MediaUploadDialog } from '@flipozo/admin-ui/media-library'
 
 const meta: Meta = {
   title: 'Admin/Patterns',
@@ -24,6 +25,48 @@ const meta: Meta = {
 }
 
 export default meta
+
+export const InstallerWithoutSummary: StoryObj = {
+  render: () => ({
+    components: { InstallerShell, InstallerTaskList },
+    template: `
+      <InstallerShell
+        :steps="[{ id: 'install', title: 'Installation', description: 'Create the workspace' }]"
+        :current-step="1"
+        :progress="50"
+        busy
+      >
+        <InstallerTaskList class="p-5" :tasks="[
+          { id: 'config', label: 'Write configuration', status: 'completed' },
+          { id: 'setup', label: 'Create workspace', status: 'running' },
+        ]" />
+      </InstallerShell>
+    `,
+  }),
+}
+
+export const MediaDestination: StoryObj = {
+  render: () => ({
+    components: { Button, MediaQuotaBar, MediaUploadDialog },
+    setup() {
+      const open = ref(false)
+      const destination = ref('')
+      function selectFolder({ folder }: { folder: string }) {
+        destination.value = folder
+        open.value = false
+      }
+      return { open, destination, selectFolder }
+    },
+    template: `
+      <div class="space-y-4">
+        <MediaQuotaBar :used-bytes="12582912" :quota-bytes="52428800" />
+        <Button @click="open = true">Choose files</Button>
+        <MediaUploadDialog v-model:open="open" :folders="['Products', 'Brand']" @upload="selectFolder" />
+        <p v-if="destination">Selected destination: {{ destination }}</p>
+      </div>
+    `,
+  }),
+}
 
 interface Row {
   id: string

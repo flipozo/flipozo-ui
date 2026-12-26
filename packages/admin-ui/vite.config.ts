@@ -61,6 +61,7 @@ export default defineConfig({
         index: resolve(import.meta.dirname, 'src/index.ts'),
         layouts: resolve(import.meta.dirname, 'src/layouts/index.ts'),
         charts: resolve(import.meta.dirname, 'src/components/charts/index.ts'),
+        'data-table': resolve(import.meta.dirname, 'src/components/admin/data-table/index.ts'),
         'media-library': resolve(import.meta.dirname, 'src/features/media-library/index.ts'),
         installer: resolve(import.meta.dirname, 'src/features/installer/index.ts'),
         commerce: resolve(import.meta.dirname, 'src/features/commerce/index.ts'),

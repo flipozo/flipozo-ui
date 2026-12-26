@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { Folder } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatFileSize } from '@/lib/formatters'
-import { MEDIA_CHECKER_SM_CLASS, mediaKindIcon } from './helpers'
+import MediaPreview from './MediaPreview.vue'
 import type { MediaAsset } from './types'
 
 const props = withDefaults(
   defineProps<{
+    folderLabels?: ReadonlyMap<string, string>
     assets: MediaAsset[]
     selectedIds: string[]
     selectable?: boolean
@@ -29,29 +30,10 @@ defineSlots<{
   'row-actions'?: (props: { asset: MediaAsset }) => unknown
 }>()
 
-const failedIds = ref<Set<string>>(new Set())
-
-function markImageFailed(id: string) {
-  const next = new Set(failedIds.value)
-  next.add(id)
-  failedIds.value = next
-}
-
-watch(
-  () => props.assets,
-  () => {
-    if (failedIds.value.size > 0) {
-      failedIds.value = new Set()
-    }
-  },
-)
-
-function hasPreviewImage(asset: MediaAsset): boolean {
-  return asset.kind === 'image' && Boolean(asset.url) && !failedIds.value.has(asset.id)
-}
+const selected = computed(() => new Set(props.selectedIds))
 
 function isSelected(id: string): boolean {
-  return props.selectedIds.includes(id)
+  return selected.value.has(id)
 }
 
 const allSelected = computed(
@@ -88,11 +70,7 @@ const someSelected = computed(() => {
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
-          <tr
-            v-for="asset in assets"
-            :key="asset.id"
-            class="transition-colors hover:bg-muted/40"
-          >
+          <tr v-for="asset in assets" :key="asset.id" class="transition-colors hover:bg-muted/40">
             <td v-if="selectable" class="w-10 px-4 py-3">
               <Checkbox
                 :model-value="isSelected(asset.id)"
@@ -102,28 +80,7 @@ const someSelected = computed(() => {
             </td>
             <td class="px-4 py-3">
               <div class="flex min-w-0 items-center gap-3">
-                <div
-                  class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg"
-                  :class="
-                    hasPreviewImage(asset)
-                      ? ['border border-border', MEDIA_CHECKER_SM_CLASS]
-                      : ['bg-gradient-to-br', asset.accent ?? 'from-slate-100 to-slate-200']
-                  "
-                >
-                  <img
-                    v-if="hasPreviewImage(asset)"
-                    :src="asset.url"
-                    :alt="asset.alt || asset.name"
-                    class="size-full object-contain p-1"
-                    @error="markImageFailed(asset.id)"
-                  />
-                  <component
-                    :is="mediaKindIcon(asset.kind)"
-                    v-else
-                    class="size-4 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </div>
+                <MediaPreview :asset="asset" variant="list" class="size-10 shrink-0 rounded-lg" />
                 <button
                   type="button"
                   class="min-w-0 cursor-pointer text-left"
@@ -142,7 +99,7 @@ const someSelected = computed(() => {
             <td class="px-4 py-3">
               <Badge variant="outline" class="gap-1">
                 <Folder class="size-3" aria-hidden="true" />
-                {{ asset.folder }}
+                {{ folderLabels?.get(asset.folder) ?? asset.folder }}
               </Badge>
             </td>
             <td class="px-4 py-3 text-right text-xs text-muted-foreground tabular-nums">

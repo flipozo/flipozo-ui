@@ -417,7 +417,7 @@ describe('Audit enhancements & new components', () => {
 
     // Filter to Images only
     await wrapper
-      .findAll('[role="tab"]')
+      .findAll('[aria-label="Filter by media type"] button')
       .find((t) => t.text().includes('Images'))!
       .trigger('click')
     expect(wrapper.text()).toContain('Hero Banner')
@@ -425,7 +425,7 @@ describe('Audit enhancements & new components', () => {
 
     // Switch to List view
     await wrapper.find('button[aria-label="List view"]').trigger('click')
-    expect(wrapper.find('button[aria-label="Copy asset URL"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Copy asset URL for banner.png"]').exists()).toBe(true)
 
     wrapper.unmount()
   })
@@ -528,7 +528,7 @@ describe('Audit enhancements & new components', () => {
     ) as HTMLButtonElement
     uploadConfirm.click()
     await wrapper.vm.$nextTick()
-    expect(onUpload).toHaveBeenCalledWith([testFile])
+    expect(onUpload).toHaveBeenCalledWith([testFile], 'Brand')
 
     wrapper.unmount()
   })
@@ -561,7 +561,12 @@ describe('Audit enhancements & new components', () => {
                   items: [
                     { id: 'r1', label: 'Node.js', detail: 'v22', status: 'passed' },
                     { id: 'r2', label: 'Queue', detail: 'Optional', status: 'warning' },
-                    { id: 'r3', label: 'Writable .env', detail: 'Permission denied', status: 'failed' },
+                    {
+                      id: 'r3',
+                      label: 'Writable .env',
+                      detail: 'Permission denied',
+                      status: 'failed',
+                    },
                   ],
                   onRecheck,
                 }),
@@ -582,10 +587,8 @@ describe('Audit enhancements & new components', () => {
                 }),
               ],
               summary: () =>
-                h(
-                  InstallerSummaryCard,
-                  { title: 'Summary', description: 'Current config' },
-                  () => h('p', 'Custom summary slot'),
+                h(InstallerSummaryCard, { title: 'Summary', description: 'Current config' }, () =>
+                  h('p', 'Custom summary slot'),
                 ),
             },
           ),
@@ -608,7 +611,9 @@ describe('Audit enhancements & new components', () => {
     expect(onRecheck).toHaveBeenCalledTimes(1)
 
     // Clicking completed step 1 jumps back; future step 3 is disabled
-    const stepButtons = wrapper.findAll('button[type="button"]').filter((b) => b.text().includes('Verify environment') || b.text().includes('Run tasks'))
+    const stepButtons = wrapper
+      .findAll('button[type="button"]')
+      .filter((b) => b.text().includes('Verify environment') || b.text().includes('Run tasks'))
     const step1Btn = stepButtons.find((b) => b.text().includes('Verify environment'))!
     const step3Btn = stepButtons.find((b) => b.text().includes('Run tasks'))!
     expect(step3Btn.attributes('disabled')).toBeDefined()

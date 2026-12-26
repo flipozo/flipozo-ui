@@ -73,6 +73,7 @@ export interface OrderDetailsData {
   createdAt: string
   meta?: string
   subtotal: number
+  discount?: number
   shipping: number
   total: number
   totalPaid?: number

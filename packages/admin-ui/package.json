@@ -25,6 +25,10 @@
       "types": "./dist/components/charts/index.d.ts",
       "import": "./dist/charts.js"
     },
+    "./data-table": {
+      "types": "./dist/components/admin/data-table/index.d.ts",
+      "import": "./dist/data-table.js"
+    },
     "./media-library": {
       "types": "./dist/features/media-library/index.d.ts",
       "import": "./dist/media-library.js"
