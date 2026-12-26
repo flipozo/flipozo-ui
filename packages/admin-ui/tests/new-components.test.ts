@@ -16,10 +16,13 @@ import {
   FunnelChart,
   Grid,
   LineChart,
+  InstallerRequirementsList,
+  InstallerShell,
+  InstallerSummaryCard,
+  InstallerTaskList,
   MediaLibraryView,
   MessageBubble,
   MessageComposer,
-  ScriptInstallerView,
   SparklineChart,
   Stack,
   Textarea,
@@ -529,45 +532,88 @@ describe('Audit enhancements & new components', () => {
     wrapper.unmount()
   })
 
-  it('ScriptInstallerView navigates steps and emits complete after installation', async () => {
-    vi.useFakeTimers()
-    try {
-      const onComplete = vi.fn()
-      const wrapper = mount(AdminUiProvider, {
-        props: {
-          config: { appName: 'Test', storageKey: 'test-installer', navigation: [] },
-        },
-        slots: {
-          default: () =>
-            h(ScriptInstallerView, {
-              defaultAppName: 'Test Portal',
-              onComplete,
-            }),
-        },
-      })
+  it('Installer primitives compose cleanly with failed states and guarded step jumping', async () => {
+    const onStepChange = vi.fn()
+    const onRecheck = vi.fn()
+    const wrapper = mount(AdminUiProvider, {
+      props: {
+        config: { appName: 'Test', storageKey: 'test-installer', navigation: [] },
+      },
+      slots: {
+        default: () =>
+          h(
+            InstallerShell,
+            {
+              title: 'Setup',
+              steps: [
+                { id: 1, title: 'Checks', description: 'Verify environment' },
+                { id: 2, title: 'Database', description: 'Connect DB' },
+                { id: 3, title: 'Install', description: 'Run tasks' },
+              ],
+              currentStep: 2,
+              progress: 60,
+              'onUpdate:currentStep': onStepChange,
+            },
+            {
+              default: () => [
+                h(InstallerRequirementsList, {
+                  items: [
+                    { id: 'r1', label: 'Node.js', detail: 'v22', status: 'passed' },
+                    { id: 'r2', label: 'Queue', detail: 'Optional', status: 'warning' },
+                    { id: 'r3', label: 'Writable .env', detail: 'Permission denied', status: 'failed' },
+                  ],
+                  onRecheck,
+                }),
+                h(InstallerTaskList, {
+                  progress: 50,
+                  error: 'Migration failed',
+                  tasks: [
+                    { id: 't1', label: 'Write config', status: 'completed', duration: '0.2s' },
+                    {
+                      id: 't2',
+                      label: 'Migrate schema',
+                      status: 'failed',
+                      duration: '1.1s',
+                      error: 'Connection refused',
+                    },
+                    { id: 't3', label: 'Warm cache', status: 'pending' },
+                  ],
+                }),
+              ],
+              summary: () =>
+                h(
+                  InstallerSummaryCard,
+                  { title: 'Summary', description: 'Current config' },
+                  () => h('p', 'Custom summary slot'),
+                ),
+            },
+          ),
+      },
+    })
 
-      expect(wrapper.text()).toContain('System Requirements')
-      await wrapper
-        .findAll('button')
-        .find((b) => b.text().includes('Continue to Database'))!
-        .trigger('click')
-      expect(wrapper.text()).toContain('Database Configuration')
+    expect(wrapper.text()).toContain('60% Complete')
+    expect(wrapper.text()).toContain('Passed')
+    expect(wrapper.text()).toContain('Warning')
+    expect(wrapper.text()).toContain('Failed')
+    expect(wrapper.text()).toContain('Migration failed')
+    expect(wrapper.text()).toContain('Connection refused')
+    expect(wrapper.text()).toContain('Custom summary slot')
 
-      await wrapper
-        .findAll('button')
-        .find((b) => b.text().includes('Run Installer'))!
-        .trigger('click')
-      expect(wrapper.text()).toContain('Installation Progress')
+    // Re-check emits cleanly
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text().includes('Re-check'))!
+      .trigger('click')
+    expect(onRecheck).toHaveBeenCalledTimes(1)
 
-      vi.advanceTimersByTime(3000)
-      expect(onComplete).toHaveBeenCalledWith(
-        expect.objectContaining({
-          appName: 'Test Portal',
-        }),
-      )
-      wrapper.unmount()
-    } finally {
-      vi.useRealTimers()
-    }
+    // Clicking completed step 1 jumps back; future step 3 is disabled
+    const stepButtons = wrapper.findAll('button[type="button"]').filter((b) => b.text().includes('Verify environment') || b.text().includes('Run tasks'))
+    const step1Btn = stepButtons.find((b) => b.text().includes('Verify environment'))!
+    const step3Btn = stepButtons.find((b) => b.text().includes('Run tasks'))!
+    expect(step3Btn.attributes('disabled')).toBeDefined()
+    await step1Btn.trigger('click')
+    expect(onStepChange).toHaveBeenCalledWith(1)
+
+    wrapper.unmount()
   })
 })

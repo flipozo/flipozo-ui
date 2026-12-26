@@ -1,6 +1,5 @@
-export { default as ScriptInstallerView } from './ScriptInstallerView.vue'
-export type {
-  InstallerConfig,
-  InstallerRequirement,
-  InstallerTask,
-} from './ScriptInstallerView.vue'
+export { default as InstallerShell } from './InstallerShell.vue'
+export { default as InstallerRequirementsList } from './InstallerRequirementsList.vue'
+export { default as InstallerTaskList } from './InstallerTaskList.vue'
+export { default as InstallerSummaryCard } from './InstallerSummaryCard.vue'
+export type { InstallerStep, InstallerRequirement, InstallerTask } from './types'

@@ -71,6 +71,30 @@ In a consumer CSS entry (e.g. `src/styles/app.css` or `resources/css/app.css`):
   - Wrap inputs in `<FormField label="..." :required="..." :error="...">`.
   - Sign-in forms (`Login.vue`): include `name`, `autocomplete="username"` + `spellcheck="false"` on email, and `autocomplete="current-password"` on password.
 
+## Installer (`@flipozo/admin-ui/installer`)
+
+Compose multi-step setup wizards using zero-mock, backend-agnostic primitives:
+
+- `InstallerShell`: `PageHeader`, Setup Wizard `Progress` + stepper grid, main `Card` with default + `#footer` slots, and `#summary` sidebar slot. Supports `v-model:current-step` (1-indexed), controlled `progress` (0–100), `busy`, and `allowStepJump` (previous/completed steps only).
+- `InstallerRequirementsList`: Renders `InstallerRequirement[]` (`passed` | `warning` | `failed`) with icons, badges, and `@recheck` emit.
+- `InstallerTaskList`: Renders `InstallerTask[]` (`pending` | `running` | `completed` | `failed`) with optional `duration`, `progress` bar, and inline `error` messages.
+- `InstallerSummaryCard`: `Card` wrapper with `title` (default `'Summary'`), `description`, and default slot.
+
+```vue
+<InstallerShell v-model:current-step="step" :steps="steps" :progress="progress" :busy="running">
+  <InstallerRequirementsList v-if="step === 1" :items="reqs" :loading="checking" @recheck="runCheck" />
+  <InstallerTaskList v-else-if="step === 4" :tasks="tasks" :progress="taskProgress" :error="error" />
+  <template #footer>
+    <Button @click="next">Continue</Button>
+  </template>
+  <template #summary>
+    <InstallerSummaryCard title="Deployment Summary">
+      <!-- Consumer-owned summary rows -->
+    </InstallerSummaryCard>
+  </template>
+</InstallerShell>
+```
+
 ## Verification
 
 After editing `packages/admin-ui`, always build it before running workspace `typecheck` or `apps/playground` build:

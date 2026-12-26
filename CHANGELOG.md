@@ -2,6 +2,11 @@
 
 ## 0.1.9 (2026-12-25)
 
+- **Installer Primitives (`@flipozo/admin-ui/installer`)**:
+  - Replaced mock-coupled `ScriptInstallerView` with composable, zero-mock, backend-agnostic primitives: `InstallerShell`, `InstallerRequirementsList`, `InstallerTaskList`, and `InstallerSummaryCard`.
+  - Exported `InstallerStep`, `InstallerRequirement` (adding `'failed'`), and `InstallerTask` (adding `'failed'`, optional `duration`, and optional `error`) from `features/installer/types.ts`.
+  - Moved all demo defaults and `setTimeout` / `setInterval` simulation out of `@flipozo/admin-ui` and into `apps/playground/src/pages/ScriptInstaller.vue`.
+  - Updated `new-components.test.ts` and documented `@flipozo/admin-ui/installer` usage in `SKILL.md`.
 - **DataTable Preference Persistence & Modular Refactor**:
   - Added optional client-side preference persistence (`storageKey`, `persistColumns` default `true`, `persistSort` default `false`) stored in `localStorage` under `flipozo:datatable:${storageKey}` with SSR/error guards, `pageSizeOptions` validation, column/sort sanitization, `server`-mode `query-change` sync, and dynamic `storageKey` re-hydration (`DataTablePersistedState`).
   - Refactored `DataTable` into a self-contained module at `packages/admin-ui/src/components/admin/data-table/` (`DataTable.vue`, `DataTableToolbar.vue`, `DataTablePagination.vue`, `useDataTableQuery.ts`, `useDataTableSelection.ts`, `useDataTablePersistence.ts`, `index.ts`) with zero breaking changes to public exports.
