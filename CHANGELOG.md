@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Site settings** (`@flipozo/admin-ui`) now include three standalone forms. `BrandingSettings`, `StoreFormattingSettings` and `ContentWidthSettings` each emit `save` with only their own fields. `SiteSettingsView` keeps its combined save payload. Light logos, dark logos and favicons share one image field and use the existing `upload-asset` and `remove-asset` events.
+- **Media library** (`@flipozo/admin-ui/media-library`) now exports `useMediaOperations` for pickers and editors. It combines filtering and selection with `saveAsset`, `deleteAssets` and `createFolder` without requiring `MediaLibraryView` or `AdminUiProvider`. It tracks pending requests, blocks overlapping operations and exposes errors for retry. Server-backed changes apply only after confirmation. Late responses are ignored when the server adapter changes or the calling scope is disposed.
+- **Dashboard locale** now updates date and time controls, chart labels and tooltips, and order dates and amounts when `AdminUiConfig.locale` changes. A component’s `locale` takes precedence. Invalid or unsupported tags fall back to the dashboard locale, then `en-US`. Order details format ISO dates and timestamps while preserving custom labels such as “Yesterday”.
+- **LineChart and BarChart** (`@flipozo/admin-ui/charts`) now share headers, loading and empty states, axis formatting, escaped tooltips and screen reader tables. Each chart keeps its own drawing logic.
 - **Workflow builder (`@flipozo/admin-ui/workflows`)**
   - **Navigation.** Panning, zooming, Fit view, visible nodes and the minimap now share one viewport module. Wheel zoom keeps the point under the cursor fixed. Fit view can zoom below 25% to show large workflows.
   - **Gestures.** Escape, pointer cancellation or loss of window focus cancels a drag, box selection or unfinished connection. Dragging one or more nodes previews their positions and emits a single `update:modelValue` on release.

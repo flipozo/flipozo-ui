@@ -1,20 +1,23 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { Package, Trash2 } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatNumber } from '@/lib/formatters'
 import type { OrderDetailsItem } from './types'
 const props = withDefaults(
   defineProps<{
     items: (OrderDetailsItem & { sku?: string })[]
     editable?: boolean
     currency?: string
+    locale?: string
   }>(),
   { currency: 'USD' },
 )
 const emit = defineEmits<{ quantity: [id: string, quantity: number]; remove: [id: string] }>()
+const resolvedLocale = useAdminLocale(() => props.locale)
 function fmt(amount: number) {
-  return formatCurrency(amount, props.currency)
+  return formatCurrency(amount, props.currency, resolvedLocale.value)
 }
 function changeQuantity(id: string, raw: string | number) {
   const value = Number(raw)
@@ -59,7 +62,7 @@ function changeQuantity(id: string, raw: string | number) {
           @update:model-value="changeQuantity(item.id, $event)"
         />
         <span v-else class="text-muted-foreground"
-          >{{ fmt(item.price) }} × {{ item.quantity }}</span
+          >{{ fmt(item.price) }} × {{ formatNumber(item.quantity, resolvedLocale) }}</span
         >
         <span class="w-20 text-right font-medium text-foreground">{{
           fmt(item.price * item.quantity)

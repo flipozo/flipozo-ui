@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import OrderTotals from './OrderTotals.vue'
 import type { OrderDetailsData } from './types'
-const props = defineProps<{ order: OrderDetailsData; currency: string }>()
+const props = defineProps<{ order: OrderDetailsData; currency: string; locale?: string }>()
 const paid = computed(() => {
   const value = props.order.totalPaid
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined
@@ -46,6 +46,7 @@ const variant = computed(() => {
         :item-count="order.items.length"
         :discount="order.discount"
         :currency="currency"
+        :locale="locale"
       />
     </CardContent>
   </Card>

@@ -12,6 +12,10 @@ import {
 import {
   Button,
   SiteSettingsView,
+  BrandingSettings,
+  StoreFormattingSettings,
+  ContentWidthSettings,
+  type SaveBrandingSettingsPayload,
   SocialLoginSettingsView,
   getSidebarLinkClass,
   type SiteSettingsData,
@@ -24,7 +28,12 @@ import {
   type DataTableColumn,
   type DataTableQueryState,
 } from '@flipozo/admin-ui/data-table'
-import { MediaLibraryView, type MediaAsset } from '@flipozo/admin-ui/media-library'
+import { LineChart, BarChart, type ChartDatum } from '@flipozo/admin-ui/charts'
+import {
+  MediaLibraryView,
+  useMediaOperations,
+  type MediaAsset,
+} from '@flipozo/admin-ui/media-library'
 import {
   InstallerShell,
   InstallerRequirementsList,
@@ -101,6 +110,9 @@ const groups: TaxonomyGroup[] = []
 const media = ref<string[]>([])
 const linkClass: string = getSidebarLinkClass({ active: true, submenu: true })
 const assets = ref<MediaAsset[]>([])
+const { filteredAssets } = useMediaOperations(assets)
+const series: ChartDatum[] = [{ label: 'First', value: 1234.5 }]
+const savedBranding = ref<SaveBrandingSettingsPayload>()
 const columns: DataTableColumn<MediaAsset>[] = [{ id: 'name', header: 'File', accessorKey: 'name' }]
 const query = ref<DataTableQueryState>()
 const destination = ref('')
@@ -133,8 +145,13 @@ function upload(files: File[], folder: string) {
   />
   <MessageComposer :send-message="sendStandalone" />
   <CouponFormView :coupon-id="0" :initial-value="{ id: 0, code: 'SAVE' }" />
-  <OrderDetailsView v-if="order" :order="order" @update:notes="updateNotes" />
+  <OrderDetailsView v-if="order" :order="order" locale="de-DE" @update:notes="updateNotes" />
   <PaymentGatewaysView :gateways="[]" />
+  <BrandingSettings :model-value="site" @save="savedBranding = $event" />
+  <StoreFormattingSettings :model-value="site" />
+  <ContentWidthSettings :model-value="site" />
+  <LineChart :data="series" locale="fr-FR" />
+  <BarChart :data="series" :loading="!filteredAssets.length" />
   <SiteSettingsView :model-value="site" @save="savedSite = $event" />
   <SocialLoginSettingsView enabled :providers="providers" @save="savedLogin = $event" />
   <EditorLayout>

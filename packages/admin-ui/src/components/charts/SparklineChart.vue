@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
 import VisArea from '@unovis/vue/components/area'
 import VisLine from '@unovis/vue/components/line'
 import { CurveType } from '@unovis/ts/types/curve'
+import { formatNumber } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
 
 const props = withDefaults(
   defineProps<{
+    locale?: string
     data: number[]
     label?: string
     color?: string
@@ -21,6 +24,8 @@ const props = withDefaults(
     showArea: true,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const x = (_d: number, i: number) => i
 const y = (d: number) => d
@@ -51,6 +56,8 @@ const y = (d: number) => d
         />
       </VisXYContainer>
     </div>
-    <span class="sr-only"> {{ label }}: {{ data.join(', ') }} </span>
+    <span class="sr-only">
+      {{ label }}: {{ data.map((value) => formatNumber(value, resolvedLocale)).join(', ') }}
+    </span>
   </div>
 </template>

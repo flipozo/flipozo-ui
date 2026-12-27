@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { computed } from 'vue'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatNumber } from '@/lib/formatters'
-import type { ChartDatum } from './LineChart.vue'
+import { formatNumber, formatPercent } from '@/lib/formatters'
+import type { ChartDatum } from './xyChart'
 
 const props = withDefaults(
   defineProps<{
@@ -16,10 +17,11 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    locale: 'en-US',
     valuePrefix: '',
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const maxValue = computed(() => Math.max(...props.data.map((d) => d.value), 0))
 
@@ -34,7 +36,7 @@ const stages = computed(() => {
       index: idx,
       widthPct,
       conversionPct,
-      formattedValue: `${props.valuePrefix}${formatNumber(d.value, props.locale)}`,
+      formattedValue: `${props.valuePrefix}${formatNumber(d.value, resolvedLocale.value)}`,
     }
   })
 })
@@ -61,7 +63,9 @@ const stages = computed(() => {
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="font-medium text-foreground">{{ stage.label }}</span>
             <span class="text-muted-foreground tabular-nums">
-              {{ stage.formattedValue }} ({{ stage.conversionPct }}%)
+              {{ stage.formattedValue }} ({{
+                formatPercent(stage.conversionPct, resolvedLocale, 0)
+              }})
             </span>
           </div>
           <div class="h-6 w-full overflow-hidden rounded-md bg-muted">
@@ -92,7 +96,7 @@ const stages = computed(() => {
             <tr v-for="stage in stages" :key="`sr-${stage.label}-${stage.index}`">
               <td>{{ stage.label }}</td>
               <td>{{ stage.formattedValue }}</td>
-              <td>{{ stage.conversionPct }}%</td>
+              <td>{{ formatPercent(stage.conversionPct, resolvedLocale, 0) }}</td>
             </tr>
           </tbody>
         </table>

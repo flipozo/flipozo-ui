@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { computed } from 'vue'
 import { parseIsoDate } from '@/lib/dates'
 import type { DateValue } from 'reka-ui/date'
@@ -34,8 +35,9 @@ export interface DatePickerProps {
 
 const props = withDefaults(defineProps<DatePickerProps>(), {
   disabled: false,
-  locale: 'en-US',
 })
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
@@ -52,7 +54,7 @@ function onUpdate(val: DateValue | undefined) {
   <DatePickerRoot
     :model-value="parsedValue"
     :disabled="disabled"
-    :locale="locale"
+    :locale="resolvedLocale"
     @update:model-value="onUpdate"
   >
     <DatePickerField

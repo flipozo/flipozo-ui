@@ -42,3 +42,22 @@ export interface SaveSiteSettingsPayload {
   currencyFormat: CurrencyFormatMode
   containerWidth: ContentWidthOption
 }
+
+export type BrandingSettingsData = Pick<
+  SiteSettingsData,
+  'brandName' | 'supportEmail' | 'logoUrl' | 'logoDarkUrl' | 'faviconUrl'
+>
+export type SaveBrandingSettingsPayload = Pick<
+  SaveSiteSettingsPayload,
+  'brandName' | 'supportEmail'
+>
+export type StoreFormattingSettingsData = Pick<
+  SiteSettingsData,
+  'checkoutCurrency' | 'numberFormat' | 'currencyFormat'
+>
+export type SaveStoreFormattingSettingsPayload = Pick<
+  SaveSiteSettingsPayload,
+  keyof StoreFormattingSettingsData
+>
+export type ContentWidthSettingsData = Pick<SiteSettingsData, 'containerWidth'>
+export type SaveContentWidthSettingsPayload = Pick<SaveSiteSettingsPayload, 'containerWidth'>

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import * as ui from '@flipozo/admin-ui'
+import * as charts from '@flipozo/admin-ui/charts'
 import * as table from '@flipozo/admin-ui/data-table'
 import * as installer from '@flipozo/admin-ui/installer'
 import * as media from '@flipozo/admin-ui/media-library'
@@ -9,7 +10,14 @@ import * as workflows from '@flipozo/admin-ui/workflows'
 import * as communication from '@flipozo/admin-ui/communication'
 import * as content from '@flipozo/admin-ui/content'
 
-for (const name of ['SiteSettingsView', 'SocialLoginSettingsView', 'getSidebarLinkClass']) {
+for (const name of [
+  'SiteSettingsView',
+  'BrandingSettings',
+  'StoreFormattingSettings',
+  'ContentWidthSettings',
+  'SocialLoginSettingsView',
+  'getSidebarLinkClass',
+]) {
   assert.ok(ui[name], name)
 }
 
@@ -46,7 +54,8 @@ for (const [entry, names] of [
     installer,
     ['WizardStepper', 'InstallerShell', 'InstallerTaskList', 'InstallerRequirementsList'],
   ],
-  [media, ['MediaLibraryView', 'useMediaLibrary', 'MediaUploadDialog']],
+  [charts, ['LineChart', 'BarChart', 'TimelineChart']],
+  [media, ['MediaLibraryView', 'useMediaOperations', 'useMediaLibrary', 'MediaUploadDialog']],
   [
     commerce,
     [

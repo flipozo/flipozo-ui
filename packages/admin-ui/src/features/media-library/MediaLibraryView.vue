@@ -20,7 +20,7 @@ import MediaList from './MediaList.vue'
 import MediaQuotaBar from './MediaQuotaBar.vue'
 import MediaToolbar from './MediaToolbar.vue'
 import MediaUploadDialog from './MediaUploadDialog.vue'
-import { useMediaLibrary } from './useMediaLibrary'
+import { useMediaOperations } from './useMediaOperations'
 import type { MediaAsset, MediaFolder, MediaLibraryServer, MediaMetadata } from './types'
 
 export type { MediaAsset, MediaKind, MediaViewMode } from './types'
@@ -66,7 +66,18 @@ const toast = useToast()
 
 const folders = defineModel<string[]>('folders', { default: () => [] })
 const folderRecords = defineModel<MediaFolder[]>('folderRecords', { default: () => [] })
+const assets = computed({
+  get: () => props.modelValue,
+  set: (value: MediaAsset[]) => emit('update:modelValue', value),
+})
 const {
+  pending,
+  saveError,
+  deleteError,
+  folderError,
+  saveAsset,
+  deleteAssets,
+  createFolder: addFolder,
   kindFilter,
   folderFilter,
   folderSelection,
@@ -82,14 +93,13 @@ const {
   toggleSelect,
   toggleSelectAll,
   clearFilters,
-} = useMediaLibrary(
-  () => props.modelValue,
-  () => folders.value,
-  () => folderRecords.value,
-)
-const pending = ref<'save' | 'delete' | 'create' | null>(null)
-const saveError = ref('')
-const deleteError = ref('')
+} = useMediaOperations(assets, {
+  folders,
+  folderRecords,
+  server: () => props.server,
+  onDeleteAssets: (ids) => emit('deleteAssets', ids),
+  onCreateFolder: (name) => emit('createFolder', name),
+})
 const missingUpload = ref(false)
 
 const activeId = ref<string | null>(null)
@@ -104,7 +114,6 @@ const uploadDialogRef = ref<InstanceType<typeof MediaUploadDialog> | null>(null)
 
 const folderDialogOpen = ref(false)
 const newFolderName = ref('')
-const folderError = ref('')
 
 const deleteDialogOpen = ref(false)
 const deleteTargetIds = ref<string[]>([])
@@ -132,22 +141,9 @@ function openInspector(asset: MediaAsset) {
 
 async function handleInspectorUpdate(patch: Partial<MediaMetadata>) {
   const asset = activeAsset.value
-  if (!asset || pending.value) return
-  pending.value = 'save'
-  saveError.value = ''
-  try {
-    const saved = props.server ? await props.server.save(asset.id, patch) : { ...asset, ...patch }
-    emit(
-      'update:modelValue',
-      props.modelValue.map((a) => (a.id === asset.id ? saved : a)),
-    )
-    toast.success('Asset updated', `Saved metadata for ${asset.name}.`)
-    inspectorOpen.value = false
-  } catch {
-    saveError.value = 'Could not save the changes. Please try again.'
-  } finally {
-    pending.value = null
-  }
+  if (!asset || !(await saveAsset(asset.id, patch))) return
+  toast.success('Asset updated', `Saved metadata for ${asset.name}.`)
+  if (activeId.value === asset.id) inspectorOpen.value = false
 }
 
 async function copyAssetUrl(url: string) {
@@ -166,33 +162,15 @@ function requestDelete(ids: string[]) {
 }
 
 async function confirmDelete() {
-  if (pending.value || !deleteTargetIds.value.length) return
-  pending.value = 'delete'
-  deleteError.value = ''
-  const toRemove = new Set(deleteTargetIds.value)
-  try {
-    if (props.server) await props.server.delete([...toRemove])
-    emit(
-      'update:modelValue',
-      props.modelValue.filter((a) => !toRemove.has(a.id)),
-    )
-    if (!props.server) emit('deleteAssets', Array.from(toRemove))
-    selectedIds.value = selectedIds.value.filter((id) => !toRemove.has(id))
-    if (activeAsset.value && toRemove.has(activeAsset.value.id)) {
-      activeId.value = null
-      inspectorOpen.value = false
-    }
-    toast.success(
-      'Deleted',
-      `Removed ${toRemove.size} media ${toRemove.size === 1 ? 'asset' : 'assets'}.`,
-    )
-    deleteTargetIds.value = []
-    deleteDialogOpen.value = false
-  } catch {
-    deleteError.value = 'Could not delete the selected files. Please try again.'
-  } finally {
-    pending.value = null
+  const ids = await deleteAssets(deleteTargetIds.value)
+  if (!ids) return
+  if (activeId.value && ids.includes(activeId.value)) {
+    activeId.value = null
+    inspectorOpen.value = false
   }
+  toast.success('Deleted', `Removed ${ids.length} media ${ids.length === 1 ? 'asset' : 'assets'}.`)
+  deleteTargetIds.value = []
+  deleteDialogOpen.value = false
 }
 
 async function handleUpload({ files, folder }: { files: File[]; folder: string }) {
@@ -213,38 +191,10 @@ function openCreateFolderDialog() {
 }
 
 async function createFolder() {
-  if (pending.value) return
-  const trimmed = newFolderName.value.trim()
-  if (!trimmed) {
-    folderError.value = 'Folder name is required.'
-    return
-  }
-  const exists = folderOptions.value.some(
-    (f) => (folderLabels.value.get(f) ?? f).toLowerCase() === trimmed.toLowerCase(),
-  )
-  if (exists) {
-    folderError.value = 'A folder with this name already exists.'
-    return
-  }
-  pending.value = 'create'
-  folderError.value = ''
-  try {
-    if (props.server) {
-      const folder = await props.server.createFolder(trimmed)
-      folderRecords.value = [...folderRecords.value.filter((f) => f.id !== folder.id), folder]
-      folderFilter.value = folder.id
-    } else {
-      folders.value = [...folders.value, trimmed]
-      emit('createFolder', trimmed)
-      folderFilter.value = trimmed
-    }
-    folderDialogOpen.value = false
-    toast.success('Folder created', `Created "${trimmed}" folder category.`)
-  } catch {
-    folderError.value = 'Could not create this folder. Please try again.'
-  } finally {
-    pending.value = null
-  }
+  const folder = await addFolder(newFolderName.value)
+  if (!folder) return
+  folderDialogOpen.value = false
+  toast.success('Folder created', `Created "${folder.name}" folder category.`)
 }
 </script>
 

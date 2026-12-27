@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { ref } from 'vue'
 import { Input } from '@/components/ui/input'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatNumber } from '@/lib/formatters'
 const props = withDefaults(
   defineProps<{
     subtotal: number
@@ -10,14 +11,16 @@ const props = withDefaults(
     paid?: number
     itemCount?: number
     currency?: string
+    locale?: string
     editable?: boolean
   }>(),
   { currency: 'USD' },
 )
 const discountAmount = defineModel<number>('discount', { default: 0 })
 const editingDiscount = ref(false)
+const resolvedLocale = useAdminLocale(() => props.locale)
 function fmt(amount: number) {
-  return formatCurrency(amount, props.currency)
+  return formatCurrency(amount, props.currency, resolvedLocale.value)
 }
 </script>
 <template>
@@ -25,7 +28,7 @@ function fmt(amount: number) {
     <div class="flex items-center justify-between">
       <span>Subtotal</span
       ><span v-if="itemCount !== undefined" class="text-muted-foreground"
-        >{{ itemCount }} item(s)</span
+        >{{ formatNumber(itemCount, resolvedLocale) }} item(s)</span
       ><span>{{ fmt(subtotal) }}</span>
     </div>
     <div v-if="editable || discountAmount" class="flex items-center justify-between gap-4">

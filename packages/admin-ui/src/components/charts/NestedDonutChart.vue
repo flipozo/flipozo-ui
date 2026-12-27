@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { escapeHtml } from '@/lib/escapeHtml'
 import { computed } from 'vue'
 import VisSingleContainer from '@unovis/vue/containers/single-container'
@@ -34,13 +35,14 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    locale: 'en-US',
     height: 220,
     gradient: true,
     cornerRadius: 2,
     layerPadding: 2,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const palette = [
   'var(--vis-color0)',
@@ -73,7 +75,7 @@ function segmentColor(seg: NestedDonutSegment<NestedDonutDatum>): string {
 
 const tooltipTriggers = {
   [NestedDonut.selectors.segment]: (seg: NestedDonutSegment<NestedDonutDatum>) =>
-    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(seg.data.key ?? '')}</strong>: ${escapeHtml(formatNumber(seg.value ?? 0, props.locale))}</div>`,
+    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(seg.data.key ?? '')}</strong>: ${escapeHtml(formatNumber(seg.value ?? 0, resolvedLocale.value))}</div>`,
 }
 </script>
 
@@ -96,7 +98,7 @@ const tooltipTriggers = {
 
       <div v-else class="relative">
         <div role="img" :aria-label="title || 'Nested donut chart'">
-          <VisSingleContainer :data="data" :height="height">
+          <VisSingleContainer :key="resolvedLocale" :data="data" :height="height">
             <VisNestedDonut
               :value="value"
               :layers="layers"
@@ -104,7 +106,7 @@ const tooltipTriggers = {
               :gradient="gradient"
               :corner-radius="cornerRadius"
               :layer-padding="layerPadding"
-              :central-label="centralLabel ?? formatNumber(total, locale)"
+              :central-label="centralLabel ?? formatNumber(total, resolvedLocale)"
               :central-sub-label="centralSubLabel"
             />
             <VisTooltip :triggers="tooltipTriggers" />
@@ -128,7 +130,7 @@ const tooltipTriggers = {
             <tr v-for="(d, idx) in data" :key="`${d.group}-${d.subgroup ?? idx}`">
               <td>{{ d.group }}</td>
               <td>{{ d.subgroup ?? '-' }}</td>
-              <td>{{ formatNumber(d.value, locale) }}</td>
+              <td>{{ formatNumber(d.value, resolvedLocale) }}</td>
             </tr>
           </tbody>
         </table>

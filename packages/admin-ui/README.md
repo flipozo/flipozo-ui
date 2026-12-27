@@ -65,6 +65,12 @@ Pass an optional `storage-key` to `<DataTable>` to persist user preferences in `
 
 Use a distinct key per application, account and table when dashboards share an origin. In server mode a restored size or sort resets the page to 1 and emits one `query-change`. Use that event to load rows and bind `v-model:page` and `v-model:page-size` to keep parent controls in sync.
 
+## Dashboard locale
+
+Set `locale` on the configuration passed to `AdminUiProvider` to format dates, times, chart values and order amounts across the dashboard. Pass a component-level `locale` to override it. Unsupported or invalid locale tags fall back to the next available setting, then `en-US`. The currency code remains separate. For example, `currency="EUR" locale="de-DE"` displays 1234.5 as 1.234,50 €.
+
+Order details format ISO dates and timestamps, preserving custom text such as “Yesterday”. Date-only strings use the local calendar day. Locale changes affect presentation and leave input values intact.
+
 ## Media Library
 
 Wrap `MediaLibraryView` in `AdminUiProvider`. Supply folders and assets from the application. The wrapper also discovers folders from existing assets. Filtering clears selections that leave the results.
@@ -88,6 +94,19 @@ By default, edits, folder creation and deletion update local state. Pass a `Medi
 For folders that can be renamed, bind `v-model:folder-records` to an array of `{ id, name }` and use the ID in `asset.folder` and upload handlers. Existing name-based `v-model:folders` still works.
 
 The standalone `MediaUploadDialog` emits a single `{ files, folder }` object and accepts `error`. Both APIs accept `accept` and `maxSizeBytes`. Quota is opt-in via `showQuota`, `usedBytes` and `quotaBytes`.
+
+For a compact picker, `useMediaOperations` includes the filters, selection and view state of `useMediaLibrary`. It works without a page or provider.
+
+```ts
+import { ref } from 'vue'
+import { useMediaOperations, type MediaAsset } from '@flipozo/admin-ui/media-library'
+
+const assets = ref<MediaAsset[]>([])
+const picker = useMediaOperations(assets)
+const { filteredAssets, selectedIds, pending, saveError, deleteError, folderError } = picker
+```
+
+Use `picker.saveAsset(id, patch)`, `picker.deleteAssets(ids)` or `picker.createFolder(name)`. Each resolves to the saved asset, removed IDs or created folder on success, and `null` if skipped or unsuccessful. Only one operation can run at a time. Pass `{ server, folders, folderRecords }` as the second argument to supply a stable server adapter and writable folder refs. Replacing the adapter or disposing the calling scope discards late results. Local mode also accepts `onDeleteAssets` and `onCreateFolder` callbacks.
 
 ## Chats, coupons and orders
 
@@ -191,6 +210,19 @@ Never supply stored login secrets to the component. Use `hasClientSecret` for ex
 
 Omitted site option lists use the package defaults. An explicit empty list blocks submission until options arrive. Saved choices outside the available lists require a replacement.
 
+For an individual settings page, import `BrandingSettings`, `StoreFormattingSettings` or `ContentWidthSettings` from `@flipozo/admin-ui`. Each has its own form and emits only its section’s fields. Branding saves the name and support email. Logo and favicon changes use separate `upload-asset` and `remove-asset` events. Use `SiteSettingsView` when all sections should save together.
+
+```vue
+<BrandingSettings
+  :model-value="branding"
+  :saving="saving"
+  :errors="errors"
+  @save="saveBranding"
+  @upload-asset="uploadAsset"
+  @remove-asset="removeAsset"
+/>
+```
+
 ## Navigation and upload previews
 
 Use a distinct `AdminUiConfig.storageKey` per account. Changing it reloads the collapsed preference and closes the mobile sidebar. Missing or inaccessible preferences default to an expanded sidebar. Give every `SettingsLayout` section a unique ID across the full tree. Both desktop and mobile navigation expand the active section's ancestors.
@@ -231,7 +263,7 @@ For persistent media, use `<MediaCard managed :model-value="urls" @select="uploa
 - `@flipozo/admin-ui/layouts` — `AdminLayout`, `AuthLayout`, `SettingsLayout`
 - `@flipozo/admin-ui/charts` — `LineChart`, `BarChart`, `DonutChart`, `FunnelChart`, `SparklineChart`
 - `@flipozo/admin-ui/data-table` — `DataTable`, `DataTableToolbar`, `DataTableFilterTabs`, `DataTableColumns`, `DataTableSort`, `DataTablePagination` and table types
-- `@flipozo/admin-ui/media-library` — `MediaLibraryView`, `useMediaLibrary`, `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, `MediaUploadDialog` and media types
+- `@flipozo/admin-ui/media-library` — `MediaLibraryView`, `useMediaLibrary`, `useMediaOperations`, `MediaQuotaBar`, `MediaToolbar`, `MediaGrid`, `MediaList`, `MediaInspectorSheet`, `MediaUploadDialog` and media types
 - `@flipozo/admin-ui/installer` — `InstallerShell`, `WizardStepper`, `InstallerRequirementsList`, `InstallerTaskList`, `InstallerSummaryCard` and installer types
 - `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, `ProductPicker`, `CustomerPicker`, `OrderItems`, `OrderTotals`, `OrderLabels`, `CouponCode`, `CouponDiscount`, `CouponRestrictions`, `CouponSchedule` and commerce types
 - `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, `parseBuilderLayout`, `LAYOUT_SCHEMA_VERSION`, `BuilderStorage` and other types

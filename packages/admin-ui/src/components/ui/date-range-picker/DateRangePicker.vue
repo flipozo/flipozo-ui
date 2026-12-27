@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { computed } from 'vue'
 import {
   DateRangePickerCalendar,
@@ -35,9 +36,10 @@ const props = withDefaults(
   }>(),
   {
     disabled: false,
-    locale: 'en-US',
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const emit = defineEmits<{
   'update:modelValue': [value: IsoDateRange]
@@ -54,7 +56,7 @@ function onUpdate(val: DateRange) {
   <DateRangePickerRoot
     :model-value="parsedRange"
     :disabled="disabled"
-    :locale="locale"
+    :locale="resolvedLocale"
     @update:model-value="onUpdate"
   >
     <DateRangePickerField

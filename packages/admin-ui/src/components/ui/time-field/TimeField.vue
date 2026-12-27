@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { computed } from 'vue'
 import { TimeFieldInput, TimeFieldRoot, type TimeValue } from 'reka-ui'
 import { getLocalTimeZone, setFields, today, toPlainDateTime } from 'reka-ui/date'
@@ -14,9 +15,10 @@ const props = withDefaults(
   }>(),
   {
     disabled: false,
-    locale: 'en-US',
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -63,7 +65,7 @@ function onUpdate(val: TimeValue | undefined) {
     v-slot="{ segments }"
     :model-value="parsedValue"
     :disabled="disabled"
-    :locale="locale"
+    :locale="resolvedLocale"
     :class="
       cn(
         'flex h-9 w-full items-center gap-0.5 rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground focus-within:ring-2 focus-within:ring-ring',

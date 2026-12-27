@@ -23,6 +23,7 @@ withDefaults(
     products: CommerceProduct[]
     customers?: CommerceCustomer[]
     currency?: string
+    locale?: string
     loading?: boolean
     remoteProducts?: boolean
     remoteCustomers?: boolean
@@ -123,6 +124,7 @@ function handleCreateOrder() {
             <ProductPicker
               :products="products"
               :currency="currency"
+              :locale="locale"
               :remote="remoteProducts"
               :loading="productsLoading"
               @search="emit('searchProducts', $event)"
@@ -132,6 +134,7 @@ function handleCreateOrder() {
               :items="orderItems"
               editable
               :currency="currency"
+              :locale="locale"
               @remove="removeProduct"
               @quantity="setQuantity"
             />
@@ -148,6 +151,7 @@ function handleCreateOrder() {
               :subtotal="subtotal"
               :total="total"
               :currency="currency"
+              :locale="locale"
               editable
             />
           </CardContent>

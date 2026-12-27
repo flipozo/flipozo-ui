@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { computed } from 'vue'
 import {
   CalendarCell,
@@ -26,10 +27,11 @@ const props = withDefaults(
     class?: string
   }>(),
   {
-    locale: 'en-US',
     disabled: false,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string | undefined]
@@ -42,7 +44,7 @@ const parsedValue = computed(() => parseIsoDate(props.modelValue))
   <CalendarRoot
     v-slot="{ weekDays, grid }"
     :model-value="parsedValue"
-    :locale="locale"
+    :locale="resolvedLocale"
     :disabled="disabled"
     :class="
       cn('w-fit rounded-lg border border-border bg-card p-3 text-card-foreground', props.class)

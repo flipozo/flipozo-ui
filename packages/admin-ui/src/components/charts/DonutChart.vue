@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { escapeHtml } from '@/lib/escapeHtml'
 import { computed } from 'vue'
 import VisSingleContainer from '@unovis/vue/containers/single-container'
@@ -8,8 +9,8 @@ import { Donut } from '@unovis/ts/components/donut'
 import type { Gradient } from '@unovis/ts/types/gradient'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { formatNumber } from '@/lib/formatters'
-import type { ChartDatum } from './LineChart.vue'
+import { formatNumber, formatPercent } from '@/lib/formatters'
+import type { ChartDatum } from './xyChart'
 
 const props = withDefaults(
   defineProps<{
@@ -22,9 +23,10 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    locale: 'en-US',
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const palette = [
   'var(--vis-color0)',
@@ -51,7 +53,7 @@ const color = (_d: ChartDatum, i: number) => palette[i % palette.length]!
 const tooltipTriggers = {
   [Donut.selectors.segment]: (d: { data: ChartDatum }) => {
     const pct = total.value > 0 ? Math.round((d.data.value / total.value) * 100) : 0
-    return `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(d.data.label)}</strong>: ${escapeHtml(formatNumber(d.data.value, props.locale))} (${pct}%)</div>`
+    return `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(d.data.label)}</strong>: ${escapeHtml(formatNumber(d.data.value, resolvedLocale.value))} (${escapeHtml(formatPercent(pct, resolvedLocale.value, 0))})</div>`
   },
 }
 </script>
@@ -74,14 +76,14 @@ const tooltipTriggers = {
 
       <div v-else class="flex flex-col items-center gap-5 sm:flex-row">
         <div class="relative size-40 shrink-0" role="img" :aria-label="title || 'Donut chart'">
-          <VisSingleContainer :data="data" :height="160">
+          <VisSingleContainer :key="resolvedLocale" :data="data" :height="160">
             <VisDonut
               :value="value"
               :color="color"
               :gradient="gradient"
               :arc-width="20"
               :pad-angle="0.02"
-              :central-label="formatNumber(total, locale)"
+              :central-label="formatNumber(total, resolvedLocale)"
               central-sub-label="Total"
             />
             <VisTooltip :triggers="tooltipTriggers" />
@@ -102,7 +104,9 @@ const tooltipTriggers = {
               {{ seg.label }}
             </span>
             <span class="tabular-nums text-xs text-muted-foreground">
-              {{ formatNumber(seg.value, locale) }} ({{ seg.percent }}%)
+              {{ formatNumber(seg.value, resolvedLocale) }} ({{
+                formatPercent(seg.percent, resolvedLocale, 0)
+              }})
             </span>
           </li>
         </ul>
@@ -122,7 +126,7 @@ const tooltipTriggers = {
           <tbody>
             <tr v-for="(d, idx) in data" :key="`${d.label}-${idx}`">
               <td>{{ d.label }}</td>
-              <td>{{ formatNumber(d.value, locale) }}</td>
+              <td>{{ formatNumber(d.value, resolvedLocale) }}</td>
             </tr>
           </tbody>
         </table>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { escapeHtml } from '@/lib/escapeHtml'
 import VisSingleContainer from '@unovis/vue/containers/single-container'
 import VisSankey from '@unovis/vue/components/sankey'
@@ -42,13 +43,14 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    locale: 'en-US',
     height: 240,
     nodeGradient: true,
     linkGradient: true,
     nodePadding: 10,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const palette = [
   'var(--vis-color0)',
@@ -66,9 +68,9 @@ const linkValue = (l: SankeyLinkDatum) => l.value
 
 const tooltipTriggers = {
   [Sankey.selectors.node]: (n: SankeyNode<SankeyNodeDatum, SankeyLinkDatum>) =>
-    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(n.label ?? n.id)}</strong>: ${escapeHtml(formatNumber(n.value ?? 0, props.locale))}</div>`,
+    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(n.label ?? n.id)}</strong>: ${escapeHtml(formatNumber(n.value ?? 0, resolvedLocale.value))}</div>`,
   [Sankey.selectors.link]: (l: SankeyLink<SankeyNodeDatum, SankeyLinkDatum>) =>
-    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(l.source.label ?? l.source.id)} → ${escapeHtml(l.target.label ?? l.target.id)}</strong>: ${escapeHtml(formatNumber(l.value, props.locale))}</div>`,
+    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(l.source.label ?? l.source.id)} → ${escapeHtml(l.target.label ?? l.target.id)}</strong>: ${escapeHtml(formatNumber(l.value, resolvedLocale.value))}</div>`,
 }
 </script>
 
@@ -91,7 +93,7 @@ const tooltipTriggers = {
 
       <div v-else class="relative">
         <div role="img" :aria-label="title || 'Sankey diagram'">
-          <VisSingleContainer :data="data" :height="height">
+          <VisSingleContainer :key="resolvedLocale" :data="data" :height="height">
             <VisSankey
               :node-color="nodeColor"
               :node-gradient="nodeGradient"
@@ -121,7 +123,7 @@ const tooltipTriggers = {
             <tr v-for="(l, idx) in data.links" :key="`${l.source}-${l.target}-${idx}`">
               <td>{{ l.source }}</td>
               <td>{{ l.target }}</td>
-              <td>{{ formatNumber(l.value, locale) }}</td>
+              <td>{{ formatNumber(l.value, resolvedLocale) }}</td>
             </tr>
           </tbody>
         </table>

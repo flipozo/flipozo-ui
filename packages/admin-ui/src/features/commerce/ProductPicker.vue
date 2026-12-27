@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { ref, computed, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,6 +19,7 @@ const props = withDefaults(
     remote?: boolean
     loading?: boolean
     currency?: string
+    locale?: string
   }>(),
   { currency: 'USD' },
 )
@@ -33,8 +35,9 @@ const filteredProducts = computed(() => {
     (p) => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q),
   )
 })
+const resolvedLocale = useAdminLocale(() => props.locale)
 function fmt(amount: number) {
-  return formatCurrency(amount, props.currency)
+  return formatCurrency(amount, props.currency, resolvedLocale.value)
 }
 function addProduct(product: CommerceProduct) {
   emit('select', product)

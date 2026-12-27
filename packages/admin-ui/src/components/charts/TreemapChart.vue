@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { escapeHtml } from '@/lib/escapeHtml'
 import { computed } from 'vue'
 import VisSingleContainer from '@unovis/vue/containers/single-container'
@@ -34,7 +35,6 @@ const props = withDefaults(
   }>(),
   {
     loading: false,
-    locale: 'en-US',
     height: 240,
     tileGradient: true,
     tilePadding: 4,
@@ -43,6 +43,8 @@ const props = withDefaults(
     labelInternalNodes: true,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const palette = [
   'var(--vis-color0)',
@@ -78,12 +80,12 @@ function tileColor(node: TreemapNode<TreemapDatum>): string {
 }
 
 function tileLabel(node: TreemapNode<TreemapDatum>): string {
-  return `${node.data.key}: ${formatNumber(node.value ?? 0, props.locale)}`
+  return `${node.data.key}: ${formatNumber(node.value ?? 0, resolvedLocale.value)}`
 }
 
 const tooltipTriggers = {
   [Treemap.selectors.tile]: (node: TreemapNode<TreemapDatum>) =>
-    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(node.data.key ?? '')}</strong>: ${escapeHtml(formatNumber(node.value ?? 0, props.locale))}</div>`,
+    `<div style="font-size:12px;line-height:1.4"><strong>${escapeHtml(node.data.key ?? '')}</strong>: ${escapeHtml(formatNumber(node.value ?? 0, resolvedLocale.value))}</div>`,
 }
 </script>
 
@@ -106,7 +108,7 @@ const tooltipTriggers = {
 
       <div v-else class="relative">
         <div role="img" :aria-label="title || 'Treemap chart'">
-          <VisSingleContainer :data="data" :height="height">
+          <VisSingleContainer :key="resolvedLocale" :data="data" :height="height">
             <VisTreemap
               :value="value"
               :layers="layers"
@@ -139,7 +141,7 @@ const tooltipTriggers = {
             <tr v-for="(d, idx) in data" :key="`${d.category}-${d.label}-${idx}`">
               <td>{{ d.category }}</td>
               <td>{{ d.label }}</td>
-              <td>{{ formatNumber(d.value, locale) }}</td>
+              <td>{{ formatNumber(d.value, resolvedLocale) }}</td>
             </tr>
           </tbody>
         </table>

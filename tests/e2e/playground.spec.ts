@@ -2,6 +2,22 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
+  test('renders both chart series and their formatted axes', async ({ page }) => {
+    await page.goto('/charts')
+    const line = page.getByRole('img', { name: 'Line Chart — Monthly Revenue' })
+    const bar = page.getByRole('img', { name: 'Bar Chart — Weekly Signups' })
+    await expect(line.locator('svg text').filter({ hasText: 'Jul' }).first()).toBeVisible()
+    await expect(line.locator('svg text').filter({ hasText: '$' }).first()).toBeVisible()
+    const curve = line.locator('svg path[class$="-linePath"][d]').first()
+    await expect(curve).toBeVisible()
+    await curve.hover({ force: true })
+    await expect(page.getByText(/^[A-Z][a-z]{2}: \$[\d,]+$/)).toBeVisible()
+    await expect(bar.locator('svg text').filter({ hasText: 'Mon' }).first()).toBeVisible()
+    const bars = bar.locator('svg path[class$="-bar"][d]')
+    await expect(bars).toHaveCount(7)
+    await bars.first().hover()
+    await expect(page.getByText('Mon: 34', { exact: true })).toBeVisible()
+  })
   test('keeps the visible message anchored through prepends and follows replies only near the end', async ({
     page,
   }) => {

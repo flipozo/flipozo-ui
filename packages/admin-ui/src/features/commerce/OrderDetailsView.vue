@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { Check, MoreVertical } from '@lucide/vue'
 import { CopyButton } from '@/components/ui/copy-button'
 import { ref, watch } from 'vue'
@@ -14,13 +15,14 @@ import OrderLabels from './OrderLabels.vue'
 import OrderPayment from './OrderPayment.vue'
 import { ActionMenu } from '@/components/ui/dropdown'
 import OrderNotes from './OrderNotes.vue'
-import { formatCurrency } from '@/lib/formatters'
+import { formatCurrency, formatDate, formatNumber } from '@/lib/formatters'
 import type { OrderDetailsData } from './types'
 
 const props = withDefaults(
   defineProps<{
     order: OrderDetailsData
     currency?: string
+    locale?: string
     breadcrumbs?: BreadcrumbItem[]
   }>(),
   {
@@ -47,10 +49,22 @@ watch(
   },
 )
 
+const resolvedLocale = useAdminLocale(() => props.locale)
 function fmt(amount: number) {
-  return formatCurrency(amount, props.currency)
+  return formatCurrency(amount, props.currency, resolvedLocale.value)
 }
 
+// Preserve caller-supplied display labels such as "Yesterday".
+function orderDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}(?:$|[Tt ]\d{2}:\d{2})/.test(value)) return value
+  return (
+    formatDate(
+      value,
+      resolvedLocale.value,
+      value.length === 10 ? undefined : { dateStyle: 'medium', timeStyle: 'short' },
+    ) || value
+  )
+}
 function updateLabels(next: string[]) {
   labelsDraft.value = next
   emit('update:labels', next)
@@ -74,7 +88,7 @@ function updateLabels(next: string[]) {
           <StatusBadge :status="order.status" />
         </div>
         <p class="text-xs text-muted-foreground">
-          {{ order.meta || `${order.createdAt} · ${order.orderNumber}` }}
+          {{ order.meta || `${orderDate(order.createdAt)} · ${order.orderNumber}` }}
         </p>
       </div>
 
@@ -102,11 +116,11 @@ function updateLabels(next: string[]) {
             <CardTitle class="text-base">Order items</CardTitle>
           </CardHeader>
           <CardContent class="divide-y divide-border pt-2">
-            <OrderItems :items="order.items" :currency="currency" />
+            <OrderItems :items="order.items" :currency="currency" :locale="locale" />
           </CardContent>
         </Card>
 
-        <OrderPayment :order="order" :currency="currency" />
+        <OrderPayment :order="order" :currency="currency" :locale="locale" />
 
         <!-- Transaction Details -->
         <Card v-if="order.transactions && order.transactions.length > 0">
@@ -128,7 +142,7 @@ function updateLabels(next: string[]) {
                 <tr v-for="tx in order.transactions" :key="tx.id">
                   <td class="py-3">
                     <p class="text-xs text-muted-foreground">{{ tx.id }}</p>
-                    <p class="text-foreground">{{ tx.date }}</p>
+                    <p class="text-foreground">{{ orderDate(tx.date) }}</p>
                   </td>
                   <td class="py-3 text-muted-foreground">{{ tx.gatewayId || '--' }}</td>
                   <td class="py-3 text-foreground">{{ tx.paymentMethod }}</td>
@@ -195,7 +209,7 @@ function updateLabels(next: string[]) {
                 >
                   <Check class="size-2.5" aria-hidden="true" />
                 </span>
-                <p class="text-xs text-muted-foreground">{{ act.time }}</p>
+                <p class="text-xs text-muted-foreground">{{ orderDate(act.time) }}</p>
                 <div class="mt-0.5 flex items-center gap-2">
                   <span class="text-sm font-medium text-title">{{ act.title }}</span>
                   <Badge variant="info">{{ act.actor }}</Badge>
@@ -225,7 +239,7 @@ function updateLabels(next: string[]) {
                   v-if="order.customer.ordersCount !== undefined"
                   class="text-xs text-muted-foreground"
                 >
-                  {{ order.customer.ordersCount }} Orders
+                  {{ formatNumber(order.customer.ordersCount, resolvedLocale) }} Orders
                   <template v-if="order.customer.lifetimeValue !== undefined">
                     · {{ fmt(order.customer.lifetimeValue) }} LTV
                   </template>

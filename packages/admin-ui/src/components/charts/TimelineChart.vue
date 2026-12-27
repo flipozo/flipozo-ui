@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAdminLocale } from '@/composables/useAdminLocale'
 import { escapeHtml } from '@/lib/escapeHtml'
 import VisXYContainer from '@unovis/vue/containers/xy-container'
 import VisAxis from '@unovis/vue/components/axis'
@@ -20,6 +21,7 @@ export interface TimelineDatum {
 
 const props = withDefaults(
   defineProps<{
+    locale?: string
     title?: string
     description?: string
     data: TimelineDatum[]
@@ -38,6 +40,8 @@ const props = withDefaults(
     gradient: true,
   },
 )
+
+const resolvedLocale = useAdminLocale(() => props.locale)
 
 const palette = [
   'var(--vis-color0)',
@@ -63,7 +67,7 @@ const color = (d: TimelineDatum) => d.color ?? getRowColor(d.row)
 
 function formatX(v: number): string {
   if (props.tickFormat) return props.tickFormat(v)
-  return new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return new Date(v).toLocaleDateString(resolvedLocale.value, { month: 'short', day: 'numeric' })
 }
 
 const tooltipTriggers = {
@@ -93,7 +97,7 @@ const tooltipTriggers = {
 
       <div v-else class="relative">
         <div role="img" :aria-label="title || 'Timeline chart'">
-          <VisXYContainer :data="data" :height="height">
+          <VisXYContainer :key="resolvedLocale" :data="data" :height="height">
             <VisTimeline
               v-bind="{
                 x,
