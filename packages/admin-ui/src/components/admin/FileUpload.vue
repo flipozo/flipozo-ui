@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { ref } from 'vue'
+import { usePreviewUrls } from '@/composables/usePreviewUrls'
 import { File as FileIcon, RotateCw, UploadCloud, X } from '@lucide/vue'
 import { formatFileSize } from '@/lib/formatters'
 import { cn } from '@/lib/cn'
@@ -37,22 +38,9 @@ const emit = defineEmits<{
   cancel: [id: string]
 }>()
 
-const createdObjectUrls = new Set<string>()
-
-onBeforeUnmount(() => {
-  for (const url of createdObjectUrls) {
-    URL.revokeObjectURL(url)
-  }
-  createdObjectUrls.clear()
-})
-
-function buildPreviewUrl(file: File): string | undefined {
-  if (!file.type.startsWith('image/')) return undefined
-  if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return undefined
-  const url = URL.createObjectURL(file)
-  createdObjectUrls.add(url)
-  return url
-}
+const { createPreview, reconcile } = usePreviewUrls(() =>
+  props.modelValue.map((item) => item.previewUrl),
+)
 
 const dragging = ref(false)
 const errorMessage = ref<string | null>(null)
@@ -102,12 +90,13 @@ function handleFiles(fileList: FileList | null) {
     file,
     progress: 100,
     status: 'done',
-    previewUrl: buildPreviewUrl(file),
+    previewUrl: file.type.startsWith('image/') ? createPreview(file) : undefined,
   }))
 
   const next = props.multiple ? [...props.modelValue, ...mapped] : mapped
   emit('update:modelValue', next)
   emit('files', validFiles)
+  reconcile()
 }
 
 function onDrop(event: DragEvent) {
@@ -118,10 +107,6 @@ function onDrop(event: DragEvent) {
 function removeFile(id: string) {
   if (props.disabled) return
   const target = props.modelValue.find((item) => item.id === id)
-  if (target?.previewUrl && createdObjectUrls.has(target.previewUrl)) {
-    URL.revokeObjectURL(target.previewUrl)
-    createdObjectUrls.delete(target.previewUrl)
-  }
   if (target?.status === 'uploading') {
     emit('cancel', id)
   }

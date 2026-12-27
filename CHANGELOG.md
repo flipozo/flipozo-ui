@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Chat delivery** in `ChatInboxView` and `MessageComposer` now accepts an optional async `sendMessage` callback. When supplied, it replaces the `send` event. Rejected sends retain text and attachments for retry or discard. Late responses leave newer drafts intact.
+- **Chat history** keeps the first visible message in place when older messages load. New replies scroll into view only when the reader is near the bottom.
+- **CouponFormView** refreshes untouched fields while preserving edits to the same coupon. Changing `couponId` or `initialValue.id` starts a new draft. Call `reset()` to discard edits and restore the latest values.
+- **Clipboard actions** in `CouponFormView` and `OrderDetailsView` now use `CopyButton` for coupon codes, license keys and customer emails. The `copyCode` and `copy` events fire only after a successful write. Failed writes reveal a read-only field for manual copying.
+- **FileUpload** and **MediaCard** release temporary preview URLs on replacement, removal, rejected updates and unmount. Each control revokes only URLs it created.
+- **Sidebar preferences** reload when `AdminUiConfig.storageKey` changes. Switching accounts closes the mobile sidebar. The desktop sidebar defaults to expanded when the new key has no readable preference.
+- **SettingsLayout** now renders every level of the same navigation tree on desktop and mobile and keeps the active section’s ancestors expanded.
+- **PaymentGatewaysList** supports dragging, arrow keys and touch-friendly move buttons. Each method emits the same ordered IDs through `reorder` and announces the new position. Keyboard focus stays on the moved gateway.
 - **Chat drafts** stay with their conversation while `ChatInboxView` is mounted. Switching back restores text and attachments. The `send` payload now includes `conversationId`, and standalone `MessageComposer` instances support `v-model:text` and `v-model:files`.
 - **Order notes** reset when `order.id` changes, preventing unsaved notes from carrying over to another order. `OrderDetailsView` now emits `update:notes` with the note text first and the originating order ID second.
 - **Order payments** respect an explicit `paymentStatus`. Otherwise, missing or invalid `totalPaid` shows **Unknown**, zero shows **Unpaid**, and positive amounts show **Partially paid** or **Paid** based on the order total. The summary hides missing amounts and displays a reported zero.

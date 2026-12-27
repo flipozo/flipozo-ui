@@ -290,3 +290,25 @@ describe('Gateway refresh and save', () => {
     view.unmount()
   })
 })
+
+describe('Gateway ordering', () => {
+  it('emits the same IDs and position by keyboard, tap and drag, and respects boundaries', async () => {
+    const reorder = vi.fn()
+    const view = mount(PaymentGatewaysView, {
+      props: { gateways: sampleGateways, onReorder: reorder },
+    })
+    const handle = view.get('[aria-label^="Reorder Stripe"]')
+    await handle.trigger('keydown', { key: 'ArrowUp' })
+    await view.get('[aria-label="Move PayPal down"]').trigger('click')
+    expect(reorder).not.toHaveBeenCalled()
+    await handle.trigger('keydown', { key: 'ArrowDown' })
+    expect(view.get('[role=status]').text()).toBe('Moved Stripe to position 2 of 2')
+    await view.get('[aria-label="Move Stripe down"]').trigger('click')
+    const rows = view.findAll('[draggable=true]')
+    await rows[0]!.trigger('dragstart')
+    await rows[1]!.trigger('drop')
+    expect(reorder.mock.calls).toEqual(Array.from({ length: 3 }, () => [['paypal', 'stripe']]))
+    expect(sampleGateways[0]!.id).toBe('stripe')
+    view.unmount()
+  })
+})

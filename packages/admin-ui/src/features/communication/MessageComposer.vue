@@ -4,7 +4,8 @@ import { Clock, Paperclip, Send } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/cn'
 import AttachmentChip from './AttachmentChip.vue'
-import type { ChatAttachment, ChatAttachmentKind } from './types'
+import { useMessageOutbox } from './useMessageOutbox'
+import type { ChatAttachment, ChatAttachmentKind, ComposerMessage } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -12,6 +13,8 @@ const props = withDefaults(
     disabled?: boolean
     disabledReason?: string
     sending?: boolean
+    conversationId?: string | number
+    sendMessage?: (message: ComposerMessage) => Promise<void>
     allowAttachments?: boolean
     class?: string
   }>(),
@@ -24,7 +27,7 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  send: [payload: { text: string; files: File[] }]
+  send: [payload: ComposerMessage]
 }>()
 
 const text = defineModel<string>('text', { default: '' })
@@ -32,6 +35,7 @@ const files = defineModel<File[]>('files', { default: () => [] })
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
+const { outgoing, send, retry, discard } = useMessageOutbox(props)
 const isBlocked = computed(() => props.disabled || Boolean(props.disabledReason))
 
 function resizeTextarea() {
@@ -73,11 +77,13 @@ function toAttachment(file: File, idx: number): ChatAttachment {
 
 function submit() {
   const trimmed = text.value.trim()
-  if ((!trimmed && files.value.length === 0) || isBlocked.value || props.sending) return
+  if ((!trimmed && files.value.length === 0) || isBlocked.value || props.sending || outgoing.value)
+    return
   const payload = { text: trimmed, files: [...files.value] }
   text.value = ''
   files.value = []
-  emit('send', payload)
+  if (props.sendMessage) void send(payload, props.sendMessage)
+  else emit('send', payload)
   nextTick(() => {
     if (textareaRef.value) textareaRef.value.style.height = 'auto'
   })
@@ -93,6 +99,25 @@ function onKeydown(event: KeyboardEvent) {
 
 <template>
   <div :class="cn('space-y-2', props.class)">
+    <div v-if="outgoing?.failed" class="space-y-2 rounded-lg border border-border p-2 text-sm">
+      <p role="alert">Message failed to send.</p>
+      <p class="line-clamp-2 break-words">{{ outgoing.message.text }}</p>
+      <p v-if="outgoing.message.files.length" class="truncate">
+        {{ outgoing.message.files.map((file) => file.name).join(', ') }}
+      </p>
+      <div class="flex gap-2">
+        <Button
+          type="button"
+          size="sm"
+          :disabled="isBlocked || sending || !sendMessage"
+          @click="retry"
+          >Retry send</Button
+        >
+        <Button type="button" size="sm" variant="outline" @click="discard"
+          >Discard failed message</Button
+        >
+      </div>
+    </div>
     <div
       v-if="disabledReason"
       role="status"
@@ -155,8 +180,8 @@ function onKeydown(event: KeyboardEvent) {
 
         <Button
           size="sm"
-          :loading="sending"
-          :disabled="isBlocked || (!text.trim() && files.length === 0)"
+          :loading="sending || Boolean(outgoing && !outgoing.failed)"
+          :disabled="isBlocked || Boolean(outgoing) || (!text.trim() && files.length === 0)"
           @click="submit"
         >
           <Send class="size-3.5" aria-hidden="true" />

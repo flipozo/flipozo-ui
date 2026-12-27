@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch, type Component } from 'vue'
-import { ChevronRight, PanelLeft } from '@lucide/vue'
+import { PanelLeft } from '@lucide/vue'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
-import { cn } from '@/lib/cn'
+import SettingsMenu from './SettingsMenu.vue'
 
 export interface SettingsNavItem {
   id: string
@@ -28,45 +28,26 @@ const emit = defineEmits<{
 }>()
 
 const mobileOpen = ref(false)
-const openGroups = ref<Set<string>>(new Set())
+const expanded = ref(new Set<string>())
 
-function findActiveItem(items: SettingsNavItem[], id: string): SettingsNavItem | undefined {
+function findPath(items: SettingsNavItem[], id: string): SettingsNavItem[] {
   for (const item of items) {
-    if (item.id === id) return item
-    if (item.children?.length) {
-      const found = findActiveItem(item.children, id)
-      if (found) return found
-    }
-  }
-  return undefined
-}
-
-function findAncestorGroupIds(items: SettingsNavItem[], id: string): string[] {
-  for (const item of items) {
-    if (item.children?.length) {
-      if (item.children.some((c) => c.id === id)) return [item.id]
-      const nested = findAncestorGroupIds(item.children, id)
-      if (nested.length > 0) return [item.id, ...nested]
-    }
+    if (item.id === id) return [item]
+    if (!item.children?.length) continue
+    const nested = findPath(item.children, id)
+    if (nested.length) return [item, ...nested]
   }
   return []
 }
-
-function hasActiveChild(item: SettingsNavItem): boolean {
-  return Boolean(
-    item.children?.some((child) => child.id === props.modelValue || hasActiveChild(child)),
-  )
-}
-
-watch(
-  () => [props.modelValue, props.items] as const,
-  ([id, items]) => {
-    openGroups.value = new Set(findAncestorGroupIds(items, id))
-  },
-  { immediate: true },
+const activePath = computed(() => findPath(props.items, props.modelValue))
+const activeItem = computed(() => activePath.value.at(-1) ?? props.items[0])
+const ancestors = computed(
+  () => new Set(activePath.value.filter((item) => item.children?.length).map((item) => item.id)),
 )
-
-const activeItem = computed(() => findActiveItem(props.items, props.modelValue) ?? props.items[0])
+watch(
+  () => props.modelValue,
+  () => expanded.value.clear(),
+)
 
 function selectItem(id: string) {
   emit('update:modelValue', id)
@@ -74,17 +55,8 @@ function selectItem(id: string) {
 }
 
 function toggleGroup(id: string) {
-  if (openGroups.value.has(id)) {
-    const next = new Set(openGroups.value)
-    next.delete(id)
-    openGroups.value = next
-    return
-  }
-  openGroups.value = new Set([...findAncestorGroupIds(props.items, id), id])
-}
-
-function isGroupOpen(id: string): boolean {
-  return openGroups.value.has(id)
+  if (expanded.value.has(id)) expanded.value.delete(id)
+  else expanded.value.add(id)
 }
 </script>
 
@@ -106,115 +78,14 @@ function isGroupOpen(id: string): boolean {
         aria-label="Settings"
         class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
       >
-        <div v-for="item in items" :key="item.id" class="space-y-1">
-          <!-- Dropdown group -->
-          <template v-if="item.children && item.children.length > 0">
-            <button
-              type="button"
-              :aria-expanded="isGroupOpen(item.id)"
-              :class="
-                cn(
-                  'group flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                  hasActiveChild(item)
-                    ? 'bg-sidebar-accent font-semibold text-foreground'
-                    : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                )
-              "
-              @click="toggleGroup(item.id)"
-            >
-              <div class="flex min-w-0 items-center gap-2.5">
-                <component
-                  :is="item.icon"
-                  v-if="item.icon"
-                  :class="
-                    cn(
-                      'size-4 shrink-0 transition-colors',
-                      hasActiveChild(item)
-                        ? 'text-foreground'
-                        : 'text-muted-foreground group-hover:text-foreground',
-                    )
-                  "
-                  aria-hidden="true"
-                />
-                <span class="block truncate leading-tight">{{ item.label }}</span>
-              </div>
-              <ChevronRight
-                :class="
-                  cn(
-                    'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
-                    isGroupOpen(item.id) && 'rotate-90',
-                  )
-                "
-                aria-hidden="true"
-              />
-            </button>
-
-            <div
-              v-show="isGroupOpen(item.id)"
-              class="relative ml-4 space-y-1 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-px before:bg-sidebar-border before:content-['']"
-            >
-              <div v-for="child in item.children" :key="child.id" class="relative">
-                <span
-                  v-if="modelValue === child.id"
-                  class="absolute -left-[12.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
-                  aria-hidden="true"
-                />
-                <button
-                  type="button"
-                  :aria-current="modelValue === child.id ? 'page' : undefined"
-                  :class="
-                    cn(
-                      'flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                      modelValue === child.id
-                        ? 'font-semibold text-foreground hover:bg-sidebar-accent'
-                        : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                    )
-                  "
-                  @click="selectItem(child.id)"
-                >
-                  <span class="block truncate leading-tight">{{ child.label }}</span>
-                </button>
-              </div>
-            </div>
-          </template>
-
-          <!-- Regular item -->
-          <button
-            v-else
-            type="button"
-            :aria-current="modelValue === item.id ? 'page' : undefined"
-            :class="
-              cn(
-                'group flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                modelValue === item.id
-                  ? 'bg-sidebar-accent font-semibold text-foreground'
-                  : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-              )
-            "
-            @click="selectItem(item.id)"
-          >
-            <div class="flex min-w-0 items-center gap-2.5">
-              <component
-                :is="item.icon"
-                v-if="item.icon"
-                :class="
-                  cn(
-                    'size-4 shrink-0 transition-colors',
-                    modelValue === item.id
-                      ? 'text-foreground'
-                      : 'text-muted-foreground group-hover:text-foreground',
-                  )
-                "
-                aria-hidden="true"
-              />
-              <div class="min-w-0 flex-1">
-                <span class="block truncate leading-tight">
-                  {{ item.label }}
-                </span>
-              </div>
-            </div>
-          </button>
-        </div>
+        <SettingsMenu
+          :items="items"
+          :active-id="modelValue"
+          :ancestors="ancestors"
+          :expanded="expanded"
+          @toggle="toggleGroup"
+          @select="selectItem"
+        />
       </nav>
     </aside>
 
@@ -233,101 +104,14 @@ function isGroupOpen(id: string): boolean {
           aria-label="Settings"
           class="flex-1 space-y-1.5 overflow-y-auto p-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#cfd4dc] [&::-webkit-scrollbar-button]:hidden"
         >
-          <div v-for="item in items" :key="item.id" class="space-y-1">
-            <!-- Dropdown group -->
-            <template v-if="item.children && item.children.length > 0">
-              <button
-                type="button"
-                :aria-expanded="isGroupOpen(item.id)"
-                :class="
-                  cn(
-                    'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                    hasActiveChild(item)
-                      ? 'bg-sidebar-accent font-semibold text-foreground'
-                      : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                  )
-                "
-                @click="toggleGroup(item.id)"
-              >
-                <div class="flex min-w-0 items-center gap-2.5">
-                  <component
-                    :is="item.icon"
-                    v-if="item.icon"
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span class="block truncate leading-tight">{{ item.label }}</span>
-                </div>
-                <ChevronRight
-                  :class="
-                    cn(
-                      'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
-                      isGroupOpen(item.id) && 'rotate-90',
-                    )
-                  "
-                  aria-hidden="true"
-                />
-              </button>
-
-              <div
-                v-show="isGroupOpen(item.id)"
-                class="relative ml-4 space-y-1 pl-3 before:pointer-events-none before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-px before:bg-sidebar-border before:content-['']"
-              >
-                <div v-for="child in item.children" :key="child.id" class="relative">
-                  <span
-                    v-if="modelValue === child.id"
-                    class="absolute -left-[12.5px] top-1/2 h-5 w-[2px] -translate-y-1/2 rounded-full bg-sidebar-primary"
-                    aria-hidden="true"
-                  />
-                  <button
-                    type="button"
-                    :aria-current="modelValue === child.id ? 'page' : undefined"
-                    :class="
-                      cn(
-                        'flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                        modelValue === child.id
-                          ? 'font-semibold text-foreground hover:bg-sidebar-accent'
-                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                      )
-                    "
-                    @click="selectItem(child.id)"
-                  >
-                    <span class="block truncate leading-tight">{{ child.label }}</span>
-                  </button>
-                </div>
-              </div>
-            </template>
-
-            <!-- Regular item -->
-            <button
-              v-else
-              type="button"
-              :aria-current="modelValue === item.id ? 'page' : undefined"
-              :class="
-                cn(
-                  'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors',
-                  modelValue === item.id
-                    ? 'bg-sidebar-accent font-semibold text-foreground'
-                    : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground',
-                )
-              "
-              @click="selectItem(item.id)"
-            >
-              <div class="flex min-w-0 items-center gap-2.5">
-                <component
-                  :is="item.icon"
-                  v-if="item.icon"
-                  class="size-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <div class="min-w-0 flex-1">
-                  <span class="block truncate leading-tight">
-                    {{ item.label }}
-                  </span>
-                </div>
-              </div>
-            </button>
-          </div>
+          <SettingsMenu
+            :items="items"
+            :active-id="modelValue"
+            :ancestors="ancestors"
+            :expanded="expanded"
+            @toggle="toggleGroup"
+            @select="selectItem"
+          />
         </nav>
       </SheetContent>
     </Sheet>

@@ -1,19 +1,32 @@
-import { ref, shallowRef, watch, type Ref } from 'vue'
+import { ref, shallowReactive, toRef, watch, type Ref } from 'vue'
 
-// Primitive snapshots also detect in-place updates to the parent's model.
-export function useDraftField<T extends string | boolean>(
+type DraftValue = string | number | boolean
+type RecordKey = () => string | number | undefined
+
+// Compare each primitive to the last server snapshot, including for in-place refreshes.
+export function useDraftRecord<T extends Record<string, DraftValue>>(
   source: () => T,
-  recordKey?: () => string,
-): Ref<T> {
-  const field = shallowRef(source()) as Ref<T>
+  recordKey?: RecordKey,
+) {
+  const draft = shallowReactive({ ...source() })
+  function reset() {
+    Object.assign(draft, source())
+  }
   watch(source, (next, previous) => {
-    if (field.value === previous) field.value = next
+    for (const key in next) {
+      if (draft[key] === previous[key]) draft[key] = next[key]
+    }
   })
-  if (recordKey)
-    watch(recordKey, () => {
-      field.value = source()
-    })
-  return field
+  if (recordKey) watch(recordKey, reset)
+  return { draft, reset }
+}
+
+export function useDraftField<T extends DraftValue>(
+  source: () => T,
+  recordKey?: RecordKey,
+): Ref<T> {
+  const { draft } = useDraftRecord(() => ({ value: source() }), recordKey)
+  return toRef(draft, 'value') as Ref<T>
 }
 
 export function useSettingsForm(

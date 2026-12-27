@@ -32,8 +32,14 @@ import {
   type InstallerStep,
 } from '@flipozo/admin-ui/installer'
 
-import { ChatInboxView } from '@flipozo/admin-ui/communication'
 import {
+  ChatInboxView,
+  MessageComposer,
+  type ChatSendPayload,
+  type ComposerMessage,
+} from '@flipozo/admin-ui/communication'
+import {
+  CouponFormView,
   OrderDetailsView,
   PaymentGatewaysView,
   type OrderDetailsData,
@@ -54,6 +60,12 @@ const storage: BuilderStorage = {
 }
 const config: BuilderConfig = { ...HEADER_BUILDER_CONFIG, storage }
 const conversation = ref<string | number>()
+async function deliver(payload: ChatSendPayload) {
+  conversation.value = payload.conversationId
+}
+async function sendStandalone(message: ComposerMessage) {
+  destination.value = message.text
+}
 const order = ref<OrderDetailsData>()
 function updateNotes(notes: string, orderId: string) {
   if (order.value?.id === orderId) order.value.notes = notes
@@ -89,6 +101,14 @@ function upload(files: File[], folder: string) {
     :messages="[]"
     @send="conversation = $event.conversationId"
   />
+  <ChatInboxView
+    :active-conversation-id="null"
+    :conversations="[]"
+    :messages="[]"
+    :send-message="deliver"
+  />
+  <MessageComposer :send-message="sendStandalone" />
+  <CouponFormView :coupon-id="0" :initial-value="{ id: 0, code: 'SAVE' }" />
   <OrderDetailsView v-if="order" :order="order" @update:notes="updateNotes" />
   <PaymentGatewaysView :gateways="[]" />
   <SiteSettingsView :model-value="site" @save="savedSite = $event" />

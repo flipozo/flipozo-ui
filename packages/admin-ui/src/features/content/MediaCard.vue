@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ref } from 'vue'
+import { usePreviewUrls } from '@/composables/usePreviewUrls'
 import { ImagePlus, X } from '@lucide/vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
@@ -29,17 +30,7 @@ const emit = defineEmits<{
 
 const inputRef = ref<HTMLInputElement | null>(null)
 
-const previews = new Set<string>()
-function releaseUnused(keep: string[]) {
-  for (const url of previews) {
-    if (!keep.includes(url)) {
-      URL.revokeObjectURL(url)
-      previews.delete(url)
-    }
-  }
-}
-watch(() => props.modelValue.slice(), releaseUnused, { flush: 'post' })
-onBeforeUnmount(() => releaseUnused([]))
+const { createPreview, reconcile } = usePreviewUrls(() => props.modelValue.slice())
 
 function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement
@@ -49,18 +40,12 @@ function onFileChange(event: Event) {
   input.value = ''
   emit('select', files)
   if (props.managed) return
-  const urls = (props.multiple ? files : files.slice(0, 1)).map((file) => {
-    const url = URL.createObjectURL(file)
-    previews.add(url)
-    return url
-  })
-  if (props.multiple) {
-    emit('update:modelValue', [...props.modelValue, ...urls])
-  } else {
-    emit('update:modelValue', urls)
-  }
-  // The parent may reject the update or immediately supply uploaded URLs.
-  void nextTick(() => releaseUnused(props.modelValue))
+  const urls = (props.multiple ? files : files.slice(0, 1))
+    .map(createPreview)
+    .filter((url): url is string => url !== undefined)
+  if (!urls.length) return
+  emit('update:modelValue', props.multiple ? [...props.modelValue, ...urls] : urls)
+  reconcile()
 }
 
 function handleRemove(index: number) {

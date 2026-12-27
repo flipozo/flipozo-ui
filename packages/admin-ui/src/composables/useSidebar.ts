@@ -1,4 +1,4 @@
-import { inject, ref, type ComputedRef } from 'vue'
+import { inject, ref, watch, type ComputedRef } from 'vue'
 import { ADMIN_UI_CONTEXT_KEY } from '@/types/config'
 
 function readBoolStorage(key: string): boolean | null {
@@ -28,6 +28,17 @@ export function createSidebarState(storageKey: ComputedRef<string> | string) {
 
   const collapsed = ref(readBoolStorage(getKey()) ?? false)
   const mobileOpen = ref(false)
+
+  if (typeof storageKey !== 'string') {
+    watch(
+      getKey,
+      (key) => {
+        collapsed.value = readBoolStorage(key) ?? false
+        mobileOpen.value = false
+      },
+      { flush: 'sync' },
+    )
+  }
 
   function setCollapsed(value: boolean) {
     collapsed.value = value

@@ -8,6 +8,8 @@ export type { MessageAttachment } from './AttachmentChip.vue'
 export type { ConversationItem } from './ConversationList.vue'
 export type { MessageDeliveryStatus } from './MessageBubble.vue'
 export type {
+  ChatSendPayload,
+  ComposerMessage,
   ChatAttachment,
   ChatAttachmentKind,
   ChatConversation,

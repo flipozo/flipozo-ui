@@ -89,9 +89,15 @@ For folders that can be renamed, bind `v-model:folder-records` to an array of `{
 
 The standalone `MediaUploadDialog` emits a single `{ files, folder }` object and accepts `error`. Both APIs accept `accept` and `maxSizeBytes`. Quota is opt-in via `showQuota`, `usedBytes` and `quotaBytes`.
 
-## Chats and orders
+## Chats, coupons and orders
 
-`ChatInboxView` keeps text and attachments in memory per conversation while mounted. Use stable IDs and key the inbox by account when changing accounts. Handle `send` with the supplied `{ conversationId, text, attachments }`. Sending clears that conversation's draft immediately. A standalone `MessageComposer` also accepts `v-model:text` and `v-model:files`.
+`ChatInboxView` keeps text and attachments in memory per conversation while mounted. Use stable IDs and key the inbox by account when changing accounts. The existing `send` event supplies `{ conversationId, text, attachments }` and clears the draft immediately. A standalone `MessageComposer` accepts `v-model:text` and `v-model:files`.
+
+For retries, pass `:send-message="deliver"` to `ChatInboxView` or `MessageComposer`. This callback replaces the `send` event. The inbox passes a `ChatSendPayload`, and the standalone composer passes a `ComposerMessage` with `text` and `files`. Resolve the promise on acceptance and reject it on failure, including unsuccessful HTTP responses. Update the message list in the parent. Users can type the next draft while sending. They can retry or discard a failed message before sending the next one in that conversation. Pending and failed messages are held in memory for the lifetime of the inbox.
+
+Keep message IDs stable and prepend older messages to the existing array. Set `loadingMessages` during the request. The list preserves the first visible message during history loads and follows new messages when within 48 pixels of the bottom.
+
+`CouponFormView` accepts a stable `couponId` or `initialValue.id`. Use a different ID when switching coupons. Refreshes update untouched fields, and calling `reset()` on the component ref discards edits using the latest initial values. The `copyCode` and order `copy` events fire only on successful clipboard writes. Failed writes expose a read-only field for manual copying.
 
 `OrderDetailsView` closes the notes editor and drops unsaved notes when `order.id` changes. The `update:notes` event passes the note first and the originating order ID second.
 
@@ -138,7 +144,15 @@ Never supply stored login secrets to the component. Use `hasClientSecret` for ex
 
 Omitted site option lists use the package defaults. An explicit empty list blocks submission until options arrive. Saved choices outside the available lists require a replacement.
 
+## Navigation and upload previews
+
+Use a distinct `AdminUiConfig.storageKey` per account. Changing it reloads the collapsed preference and closes the mobile sidebar. Missing or inaccessible preferences default to an expanded sidebar. Give every `SettingsLayout` section a unique ID across the full tree. Both desktop and mobile navigation expand the active section's ancestors.
+
+`FileUpload` and `MediaCard` own their temporary preview URLs. Apply emitted model changes synchronously to retain local previews. Replace them with uploaded URLs when ready. The parent remains responsible for URLs it creates.
+
 ## Payment gateway forms
+
+Use the arrow keys on a gateway handle or the move buttons to change checkout order. Apply the ordered ID array from `reorder` to the parent’s `gateways` and persist it in the dashboard.
 
 `PaymentGatewayCredentials` and `PaymentGatewayCustomization` follow the same `saving` and `errors` contract as the settings forms. Their exposed `submit()` methods and the header and form buttons share validation and prevent duplicate saves. Refreshes update untouched fields while preserving edits for the active gateway and mode. Switching gateways or credential tabs starts a fresh draft.
 

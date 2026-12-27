@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowReactive, watch } from 'vue'
+import { computed, ref, shallowReactive, watch } from 'vue'
 import { ArrowLeft, Bot, MessageSquare } from '@lucide/vue'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { EmptyState, LoadingState } from '@/components/admin'
+import { EmptyState } from '@/components/admin'
 import { cn } from '@/lib/cn'
 import ConversationList, { type ConversationFilterOption } from './ConversationList.vue'
-import MessageBubble from './MessageBubble.vue'
+import MessageList from './MessageList.vue'
+import { provideMessageOutbox } from './useMessageOutbox'
 import MessageComposer from './MessageComposer.vue'
-import type { ChatConversation, ChatMessage } from './types'
+import type { ChatConversation, ChatMessage, ChatSendPayload, ComposerMessage } from './types'
 
 const props = withDefaults(
   defineProps<{
@@ -17,6 +18,7 @@ const props = withDefaults(
     messages: ChatMessage[]
     activeConversationId: string | number | null
     sending?: boolean
+    sendMessage?: (message: ChatSendPayload) => Promise<void>
     loadingMessages?: boolean
     composerDisabledReason?: string
     hasMoreMessages?: boolean
@@ -35,7 +37,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   select: [conversationId: string | number]
-  send: [payload: { conversationId: ChatConversation['id']; text: string; attachments: File[] }]
+  send: [payload: ChatSendPayload]
   loadMore: []
   retry: [messageId: string | number]
   markRead: [conversationId: string | number]
@@ -51,7 +53,7 @@ const slots = defineSlots<{
 }>()
 
 const mobileShowingThread = ref(props.activeConversationId !== null)
-const messagesEndRef = ref<HTMLElement | null>(null)
+provideMessageOutbox()
 
 const activeConversation = computed(
   () => props.conversations.find((c) => c.id === props.activeConversationId) ?? null,
@@ -61,31 +63,10 @@ const hasContactPanel = computed(
   () => Boolean(slots['contact-panel']) && Boolean(activeConversation.value),
 )
 
-function scrollToBottom() {
-  nextTick(() => {
-    const el = messagesEndRef.value
-    if (el && typeof el.scrollIntoView === 'function') {
-      el.scrollIntoView({ behavior: 'smooth', block: 'end' })
-    }
-  })
-}
-
 watch(
   () => props.activeConversationId,
-  (nextId) => {
-    if (nextId !== null && nextId !== undefined) {
-      mobileShowingThread.value = true
-      scrollToBottom()
-    }
-  },
-)
-
-watch(
-  () => props.messages.length,
-  (newLen, oldLen) => {
-    if (newLen > oldLen) {
-      scrollToBottom()
-    }
+  (id) => {
+    if (id !== null) mobileShowingThread.value = true
   },
 )
 
@@ -98,7 +79,7 @@ function handleSelect(id: string | number) {
   }
 }
 
-const drafts = shallowReactive(new Map<ChatConversation['id'], { text: string; files: File[] }>())
+const drafts = shallowReactive(new Map<ChatConversation['id'], ComposerMessage>())
 
 // Bind the handlers to the composer that owns the draft, even during a thread switch.
 const composer = computed(() => {
@@ -110,13 +91,20 @@ const composer = computed(() => {
     if (next.text || next.files.length) drafts.set(id, next)
     else drafts.delete(id)
   }
+  const payload = ({ text, files }: ComposerMessage): ChatSendPayload => ({
+    conversationId: id,
+    text,
+    attachments: files,
+  })
+  const deliver = props.sendMessage
   return {
     key: id,
+    conversationId: id,
+    sendMessage: deliver ? (message: ComposerMessage) => deliver(payload(message)) : undefined,
     ...draft,
     'onUpdate:text': (text: string) => update({ text }),
     'onUpdate:files': (files: File[]) => update({ files }),
-    onSend: ({ text, files }: { text: string; files: File[] }) =>
-      emit('send', { conversationId: id, text, attachments: files }),
+    onSend: (message: ComposerMessage) => emit('send', payload(message)),
   }
 })
 </script>
@@ -208,45 +196,15 @@ const composer = computed(() => {
           </div>
         </div>
 
-        <!-- Scrollable Message List -->
-        <div class="flex-1 space-y-4 overflow-y-auto p-4">
-          <div v-if="hasMoreMessages" class="flex justify-center">
-            <Button
-              variant="outline"
-              size="sm"
-              :disabled="loadingMessages"
-              @click="emit('loadMore')"
-            >
-              Load older messages
-            </Button>
-          </div>
-
-          <LoadingState v-if="loadingMessages" :rows="4" />
-
-          <template v-else>
-            <MessageBubble
-              v-for="msg in messages"
-              :id="msg.id"
-              :key="msg.id"
-              :sender="
-                msg.sender ??
-                (msg.direction === 'out' || msg.direction === 'outgoing'
-                  ? 'You'
-                  : activeConversation.name)
-              "
-              :text="msg.text ?? msg.content"
-              :created-at="msg.createdAt ?? msg.timestamp"
-              :direction="msg.direction"
-              :status="msg.status"
-              :is-automated="msg.isAutomated"
-              :context="msg.context"
-              :attachments="msg.attachments"
-              @retry="emit('retry', $event)"
-            />
-          </template>
-
-          <div ref="messagesEndRef" />
-        </div>
+        <MessageList
+          :key="activeConversation.id"
+          :messages="messages"
+          :name="activeConversation.name"
+          :loading="loadingMessages"
+          :has-more="hasMoreMessages"
+          @load-more="emit('loadMore')"
+          @retry="emit('retry', $event)"
+        />
 
         <!-- Pinned Composer -->
         <div class="shrink-0 border-t border-border bg-card p-3">

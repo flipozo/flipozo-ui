@@ -2,18 +2,65 @@ import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Playground E2E', () => {
+  test('keeps the visible message anchored through prepends and follows replies only near the end', async ({
+    page,
+  }) => {
+    await page.goto('/communication')
+    const list = page.getByRole('region', { name: 'Messages', exact: true })
+    const load = list.getByRole('button', { name: 'Load older messages' })
+    await expect(load).toBeVisible()
+    const message = page.locator('textarea')
+    for (let i = 0; i < 5; i++) {
+      await message.fill('Recent reply ' + i)
+      await message.press('Enter')
+    }
+    await list.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    const original = list.getByText('LINK', { exact: true })
+    const position = () => original.evaluate((el) => el.getBoundingClientRect().top)
+    const before = await position()
+    await load.click()
+    await expect(load).toHaveCount(0)
+    expect(Math.abs((await position()) - before)).toBeLessThan(2)
+    await list.evaluate((el) => {
+      el.scrollTop = 92
+    })
+    const previous = await list.evaluate((el) => el.scrollTop)
+    await message.fill('First reply')
+    await message.press('Enter')
+    await expect(list.getByText('First reply')).toHaveCount(1)
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(previous)
+    await list.evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+    })
+    await message.fill('Follow this reply')
+    await message.press('Enter')
+    await expect(list.getByText('Follow this reply')).toHaveCount(1)
+    expect(
+      await list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight),
+    ).toBeLessThan(2)
+  })
+
+  test('reorders checkout methods via the keyboard and visible controls', async ({ page }) => {
+    await page.goto('/settings/payments')
+    const handle = page.getByRole('button', { name: /Reorder Stripe/ })
+    await handle.press('ArrowUp')
+    await expect(page.getByText('Moved Stripe to position 2 of 3', { exact: true })).toHaveCount(1)
+    await expect(handle).toBeFocused()
+    await page.getByRole('button', { name: 'Move Stripe down' }).click()
+    await expect(page.getByText('Moved Stripe to position 3 of 3', { exact: true })).toHaveCount(1)
+  })
   test('keeps chat text and files with the selected conversation', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/communication')
     const message = page.locator('textarea')
     await message.fill('Northwind draft')
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'northwind.txt',
-        mimeType: 'text/plain',
-        buffer: Buffer.from('draft'),
-      })
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'northwind.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('draft'),
+    })
     const file = page.getByText('northwind.txt', { exact: true })
     await expect(file).toBeVisible()
     const elena = page.getByRole('button', { name: /@elenavance/ })

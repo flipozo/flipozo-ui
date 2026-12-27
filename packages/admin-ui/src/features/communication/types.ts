@@ -44,3 +44,14 @@ export interface ChatMessage {
   context?: ChatMessageContext
   attachments?: ChatAttachment[]
 }
+
+export interface ComposerMessage {
+  text: string
+  files: File[]
+}
+
+export interface ChatSendPayload {
+  conversationId: ChatConversation['id']
+  text: string
+  attachments: File[]
+}

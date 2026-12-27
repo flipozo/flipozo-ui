@@ -101,6 +101,32 @@ const activeMessages = computed(() =>
   activeId.value !== null ? (threads.value[String(activeId.value)] ?? []) : [],
 )
 
+const historyLoaded = ref(false)
+function loadEarlier() {
+  if (historyLoaded.value || activeId.value !== 'conv-1') return
+  const history = [
+    'How many seats are included?',
+    'The team plan includes five seats.',
+    'Can we add individual seats?',
+    'Yes, the account owner can add seats at any time.',
+    'Can we pay annually?',
+    'Yes, both monthly and annual plans are available.',
+    'How do we switch plans?',
+    'Open Billing under Settings and choose a plan.',
+    'Does the plan support multiple projects?',
+    'Yes, each team can manage several projects.',
+    'Where can I compare prices?',
+    'Send LINK to get the pricing guide.',
+  ].map((text, i): ChatMessage => ({
+    id: 'history-' + i,
+    direction: i % 2 ? 'out' : 'in',
+    text,
+    createdAt: 'Yesterday',
+  }))
+  threads.value['conv-1'] = [...history, ...threads.value['conv-1']!]
+  historyLoaded.value = true
+}
+
 function handleSelect(id: string | number) {
   activeId.value = id
 }
@@ -162,6 +188,7 @@ function handleRetry(messageId: string | number) {
       :messages="activeMessages"
       :active-conversation-id="activeId"
       :active-filter="activeFilter"
+      :has-more-messages="activeId === 'conv-1' && !historyLoaded"
       :filters="[
         { id: 'all', label: 'All' },
         { id: 'open', label: 'Open' },
@@ -174,6 +201,7 @@ function handleRetry(messageId: string | number) {
       "
       @select="handleSelect"
       @mark-read="handleMarkRead"
+      @load-more="loadEarlier"
       @send="handleSend"
       @retry="handleRetry"
       @filter="activeFilter = $event"

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { Check, Copy } from '@lucide/vue'
+import { computed } from 'vue'
+import { useDraftRecord } from '../settings/useSettingsForm'
+import { CopyButton } from '@/components/ui/copy-button'
+import { Check } from '@lucide/vue'
 import CouponCode from './CouponCode.vue'
 import CouponDiscount from './CouponDiscount.vue'
 import CouponRestrictions from './CouponRestrictions.vue'
@@ -19,7 +21,8 @@ import type { CommerceActivity, CommerceProduct, CouponFormData } from './types'
 
 const props = withDefaults(
   defineProps<{
-    initialValue?: Partial<CouponFormData>
+    initialValue?: Partial<CouponFormData> & { id?: string | number }
+    couponId?: string | number
     products?: CommerceProduct[]
     activities?: CommerceActivity[]
     isEdit?: boolean
@@ -88,14 +91,11 @@ function createState(initial?: Partial<CouponFormData>) {
   }
 }
 
-const form = ref(createState(props.initialValue))
-
-watch(
-  () => props.initialValue,
-  (val) => {
-    form.value = createState(val)
-  },
+const { draft: form, reset } = useDraftRecord(
+  () => createState(props.initialValue),
+  () => props.couponId ?? props.initialValue?.id,
 )
+defineExpose({ reset })
 
 const resolvedBreadcrumbs = computed<BreadcrumbItem[]>(() => {
   if (props.breadcrumbs) return props.breadcrumbs
@@ -103,27 +103,19 @@ const resolvedBreadcrumbs = computed<BreadcrumbItem[]>(() => {
     ? [
         { label: 'Coupons', href: '/coupons' },
         { label: 'Edit Coupon' },
-        { label: form.value.title || 'Coupon' },
+        { label: form.title || 'Coupon' },
       ]
     : [{ label: 'Coupons', href: '/coupons' }, { label: 'Add Coupon' }]
 })
 
-async function copyCode() {
-  if (!form.value.code) return
-  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-    await navigator.clipboard.writeText(form.value.code)
-  }
-  emit('copyCode', form.value.code)
-}
-
 function handleSave() {
-  if (!form.value.title.trim() || !form.value.code.trim()) {
+  if (!form.title.trim() || !form.code.trim()) {
     emit('validationError', 'Title and Code are required')
     return
   }
   emit('submit', {
-    ...form.value,
-    stackable: form.value.stackable === 'yes',
+    ...form,
+    stackable: form.stackable === 'yes',
   })
 }
 </script>
@@ -226,19 +218,19 @@ function handleSave() {
             <CardTitle class="text-base">Summary</CardTitle>
           </CardHeader>
           <CardContent class="pt-5 text-sm">
-            <div v-if="form.code" class="flex items-center gap-2">
+            <div v-if="form.code" class="flex flex-wrap items-center gap-2">
               <span class="text-foreground"
                 >Coupon code:
                 <strong class="font-semibold text-title">{{ form.code }}</strong></span
               >
-              <button
+              <CopyButton
                 type="button"
-                class="text-muted-foreground hover:text-foreground cursor-pointer"
+                manual-fallback
+                variant="ghost"
                 aria-label="Copy coupon code"
-                @click="copyCode"
-              >
-                <Copy class="size-3.5" aria-hidden="true" />
-              </button>
+                :value="form.code"
+                @copy="emit('copyCode', $event)"
+              />
             </div>
             <p v-else class="text-muted-foreground">No discount code yet</p>
           </CardContent>

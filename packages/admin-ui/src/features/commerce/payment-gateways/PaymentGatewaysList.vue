@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { CreditCard, GripVertical } from '@lucide/vue'
+import { CreditCard, GripVertical, ChevronUp, ChevronDown } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { useSortableItems } from '@/components/ui/sortable-list/useSortableItems'
 import { cn } from '@/lib/cn'
 import { PAYMENT_GATEWAY_DEFAULT_LOGOS, resolveGatewayLogo } from './defaultLogos'
 import type { PaymentGatewayItem } from './types'
@@ -18,7 +19,16 @@ const emit = defineEmits<{
   reorder: [ids: string[]]
 }>()
 
-const draggingId = ref<string | null>(null)
+const { draggingId, dragOverId, statusText, moveItem, onDragStart, onDragOver, onDrop, onDragEnd } =
+  useSortableItems(
+    () => props.gateways,
+    (gw) => gw.name,
+    (items) =>
+      emit(
+        'reorder',
+        items.map((item) => item.id),
+      ),
+  )
 const failedLogos = ref<Set<string>>(new Set())
 
 function logoSrc(gw: PaymentGatewayItem): string | undefined {
@@ -34,69 +44,69 @@ function onLogoError(id: string) {
   next.add(id)
   failedLogos.value = next
 }
-
-function onDragStart(id: string, event: DragEvent) {
-  draggingId.value = id
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = 'move'
-    event.dataTransfer.setData('text/plain', id)
-  }
-}
-
-function onDrop(targetId: string, event: DragEvent) {
-  const sourceId = draggingId.value || event.dataTransfer?.getData('text/plain') || null
-  draggingId.value = null
-  if (!sourceId || sourceId === targetId) return
-
-  const ids = props.gateways.map((gw) => gw.id)
-  const fromIdx = ids.indexOf(sourceId)
-  const toIdx = ids.indexOf(targetId)
-  if (fromIdx === -1 || toIdx === -1) return
-
-  ids.splice(fromIdx, 1)
-  ids.splice(toIdx, 0, sourceId)
-  emit('reorder', ids)
-}
-
-function onDragEnd() {
-  draggingId.value = null
-}
 </script>
 
 <template>
   <Card class="border-border/60 p-5">
+    <p role="status" class="sr-only">{{ statusText }}</p>
     <TooltipProvider :delay-duration="0">
       <CardContent class="divide-y divide-border/60 p-0">
         <div
-          v-for="gw in gateways"
+          v-for="(gw, index) in gateways"
           :key="gw.id"
           draggable="true"
           :class="
             cn(
-              'flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0 transition-opacity',
+              'flex items-center justify-between gap-2 py-4 sm:gap-4 first:pt-0 last:pb-0 transition-opacity',
               draggingId === gw.id && 'opacity-50',
+              dragOverId === gw.id && draggingId !== gw.id && 'bg-muted/60',
             )
           "
           @dragstart="onDragStart(gw.id, $event)"
-          @dragover.prevent
-          @drop.prevent="onDrop(gw.id, $event)"
+          @dragover="onDragOver(gw.id, $event)"
+          @drop="onDrop(gw.id, $event)"
           @dragend="onDragEnd"
         >
-          <div class="flex min-w-0 items-start gap-3.5">
-            <Tooltip>
-              <TooltipTrigger>
-                <button
-                  type="button"
-                  class="mt-1 inline-flex shrink-0 cursor-grab text-muted-foreground/50 hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-                  aria-label="Drag to reorder. Checkout shows payment methods in this order."
-                >
-                  <GripVertical class="size-4" aria-hidden="true" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent class="max-w-[230px] px-3 py-2 text-xs font-normal leading-relaxed">
-                Drag to reorder. Checkout shows payment methods in this order.
-              </TooltipContent>
-            </Tooltip>
+          <div class="flex min-w-0 items-start gap-2 sm:gap-3.5">
+            <div class="flex shrink-0 flex-col items-center">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                class="size-8"
+                :aria-label="`Move ${gw.name} up`"
+                :aria-disabled="index === 0"
+                @click="moveItem(index, index - 1, $event)"
+                ><ChevronUp class="size-4" aria-hidden="true"
+              /></Button>
+              <Tooltip>
+                <TooltipTrigger>
+                  <button
+                    type="button"
+                    class="mt-1 inline-flex shrink-0 cursor-grab text-muted-foreground/50 hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+                    :aria-label="`Reorder ${gw.name}. Use up and down arrow keys.`"
+                    aria-keyshortcuts="ArrowUp ArrowDown"
+                    @keydown.up.prevent="moveItem(index, index - 1, $event)"
+                    @keydown.down.prevent="moveItem(index, index + 1, $event)"
+                  >
+                    <GripVertical class="size-4" aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent class="max-w-[230px] px-3 py-2 text-xs font-normal leading-relaxed">
+                  Drag or use the up and down arrows to change checkout order.
+                </TooltipContent>
+              </Tooltip>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                class="size-8"
+                :aria-label="`Move ${gw.name} down`"
+                :aria-disabled="index === gateways.length - 1"
+                @click="moveItem(index, index + 1, $event)"
+                ><ChevronDown class="size-4" aria-hidden="true"
+              /></Button>
+            </div>
 
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2.5">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Check, Copy, MoreVertical } from '@lucide/vue'
+import { Check, MoreVertical } from '@lucide/vue'
+import { CopyButton } from '@/components/ui/copy-button'
 import { ref, watch } from 'vue'
 import { StatusBadge } from '@/components/admin'
 import { Breadcrumbs } from '@/components/navigation'
@@ -48,13 +49,6 @@ watch(
 
 function fmt(amount: number) {
   return formatCurrency(amount, props.currency)
-}
-
-async function copyText(text: string, label: string) {
-  if (typeof navigator !== 'undefined' && navigator.clipboard) {
-    await navigator.clipboard.writeText(text)
-  }
-  emit('copy', text, label)
 }
 
 function updateLabels(next: string[]) {
@@ -168,16 +162,16 @@ function updateLabels(next: string[]) {
                     <div class="mb-1">
                       <Badge :variant="lic.statusVariant ?? 'success'">{{ lic.status }}</Badge>
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs text-foreground">
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-foreground">
                       <span>{{ lic.key }}</span>
-                      <button
+                      <CopyButton
                         type="button"
-                        class="text-muted-foreground hover:text-foreground cursor-pointer"
+                        manual-fallback
+                        variant="ghost"
                         aria-label="Copy license key"
-                        @click="copyText(lic.key, 'License key copied')"
-                      >
-                        <Copy class="size-3.5" aria-hidden="true" />
-                      </button>
+                        :value="lic.key"
+                        @copy="emit('copy', $event, 'License key copied')"
+                      />
                     </div>
                   </td>
                   <td class="py-3 text-foreground">{{ lic.product }}</td>
@@ -239,16 +233,18 @@ function updateLabels(next: string[]) {
               </div>
             </div>
 
-            <div class="flex items-center justify-between border-t border-border pt-3">
+            <div
+              class="flex flex-wrap items-center justify-between gap-1.5 border-t border-border pt-3"
+            >
               <span class="truncate text-foreground">{{ order.customer.email }}</span>
-              <button
+              <CopyButton
                 type="button"
-                class="text-muted-foreground hover:text-foreground cursor-pointer"
+                manual-fallback
+                variant="ghost"
                 aria-label="Copy email"
-                @click="copyText(order.customer.email, 'Email copied')"
-              >
-                <Copy class="size-3.5" aria-hidden="true" />
-              </button>
+                :value="order.customer.email"
+                @copy="emit('copy', $event, 'Email copied')"
+              />
             </div>
 
             <div
