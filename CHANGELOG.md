@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Workflow builder (`@flipozo/admin-ui/workflows`)**
+  - **Navigation.** Panning, zooming, Fit view, visible nodes and the minimap now share one viewport module. Wheel zoom keeps the point under the cursor fixed. Fit view can zoom below 25% to show large workflows.
+  - **Gestures.** Escape, pointer cancellation or loss of window focus cancels a drag, box selection or unfinished connection. Dragging one or more nodes previews their positions and emits a single `update:modelValue` on release.
+  - **Graph edits.** The canvas and settings panel now apply the same connection rules. Reconnecting Yes or No preserves the other branch. Adding a step leaves occupied outputs intact. Deleting a node removes all its connections. Triggers remain protected entry points.
+  - **Presets.** Pass a `FlowPreset` to `FlowBuilderView` to customize triggers, actions, defaults, palette labels, variables and condition fields. Custom text, textarea and select fields store values in `node.settings`. Omit `preset` to keep the original Instagram editor or import `instagramFlowPreset` to extend it. Existing trigger and action identifiers remain visible when switching presets.
 - **Chat delivery** in `ChatInboxView` and `MessageComposer` now accepts an optional async `sendMessage` callback. When supplied, it replaces the `send` event. Rejected sends retain text and attachments for retry or discard. Late responses leave newer drafts intact.
 - **Chat history** keeps the first visible message in place when older messages load. New replies scroll into view only when the reader is near the bottom.
 - **CouponFormView** refreshes untouched fields while preserving edits to the same coupon. Changing `couponId` or `initialValue.id` starts a new draft. Call `reset()` to discard edits and restore the latest values.

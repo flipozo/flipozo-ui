@@ -8,6 +8,10 @@ export type { VariableOption } from './VariablePicker.vue'
 export { autoLayoutFlow, bezierPath, snapValue } from './layout'
 export type { AutoLayoutOptions } from './layout'
 export type {
+  FlowBranch,
+  FlowPreset,
+  FlowOption,
+  FlowSettingField,
   FlowActionType,
   FlowDefinition,
   FlowDelayUnit,
@@ -17,3 +21,4 @@ export type {
   FlowNodeKind,
   FlowTriggerType,
 } from './types'
+export { instagramFlowPreset } from './presets'

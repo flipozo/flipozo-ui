@@ -103,6 +103,53 @@ Keep message IDs stable and prepend older messages to the existing array. Set `l
 
 A nonblank `paymentStatus` takes precedence. Without one, a missing, negative or nonfinite `totalPaid` shows **Unknown** and hides the paid amount. Zero shows **Unpaid** and the actual zero. A positive payment below the order total shows **Partially paid**. A payment covering the total shows **Paid**. A supplied status never fills in a missing amount.
 
+## Workflow builder
+
+`FlowBuilderView` takes a `FlowDefinition` through `v-model`. Omit `preset` for the original Instagram editor. Supply a `FlowPreset` to use your own trigger and action identifiers, palette labels, initial values, variables, condition fields and inspector controls. An empty preset uses generic labels. Import `instagramFlowPreset` to extend the original settings.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { FlowBuilderView, type FlowDefinition, type FlowPreset } from '@flipozo/admin-ui/workflows'
+
+const flow = ref<FlowDefinition>({
+  id: 'invoice-reminder',
+  name: 'Invoice reminder',
+  active: false,
+  nodes: [],
+  edges: [],
+})
+
+const preset: FlowPreset = {
+  triggers: [{ value: 'invoice_due', label: 'Invoice due' }],
+  actions: [{ value: 'notify', label: 'Notify team' }],
+  showKeywords: false,
+  showActionValue: false,
+  palette: { message: { label: 'Email customer' } },
+  variables: [{ key: 'invoice_number', label: 'Invoice number' }],
+  conditionFields: [{ value: 'balance', label: 'Outstanding balance' }],
+  defaults: {
+    message: { messageText: 'Invoice {{invoice_number}} is due.' },
+    action: { actionType: 'notify', settings: { team: 'Billing' } },
+  },
+  fields: {
+    action: [{ key: 'team', label: 'Team', type: 'text', when: 'notify' }],
+  },
+}
+</script>
+
+<template>
+  <FlowBuilderView v-model="flow" :preset="preset" />
+</template>
+```
+
+- Use stable, unique node and edge IDs. Change `flow.id` when opening a different workflow to reset selection and navigation.
+- Defaults apply to new nodes. Existing trigger and action values remain visible even if the current preset omits them. Direct `variables` and `conditionFields` props override preset values.
+- Custom fields store strings in `node.settings`. Use `text`, `textarea` or `select` with `options` containing `value` and `label`. The optional `when` matches a trigger or action identifier. Use distinct keys for settings that must remain independent.
+- Dragging previews node positions and commits one change on release. Escape, pointer cancellation and loss of window focus cancel the gesture. Shift-drag selects a group.
+- Conditions have independent Yes and No outputs. Adding a step uses a free output on the last node when available. Reconnecting replaces only the chosen output. Triggers are protected entry points.
+- Handle `save` and `test-run` in the parent. The dashboard is responsible for persisting, validating and executing the workflow.
+
 ## Layout storage
 
 `LayoutBuilderView` uses browser storage by default. To persist headers or footers on a server, provide a `BuilderStorage` adapter. The example assumes an endpoint that accepts and returns an array of layouts. A missing collection returns HTTP 404.
@@ -189,7 +236,7 @@ For persistent media, use `<MediaCard managed :model-value="urls" @select="uploa
 - `@flipozo/admin-ui/commerce` — `CreateOrderView`, `OrderDetailsView`, `CouponFormView`, `ProductPicker`, `CustomerPicker`, `OrderItems`, `OrderTotals`, `OrderLabels`, `CouponCode`, `CouponDiscount`, `CouponRestrictions`, `CouponSchedule` and commerce types
 - `@flipozo/admin-ui/layout-builder` — `LayoutBuilderView`, presets, `useLayoutBuilder`, `parseBuilderLayout`, `LAYOUT_SCHEMA_VERSION`, `BuilderStorage` and other types
 - `@flipozo/admin-ui/communication` — `ChatInboxView`, `ConversationList`, `MessageBubble`, `MessageComposer`, `AttachmentChip`
-- `@flipozo/admin-ui/workflows` — `FlowBuilderView`, `FlowNodeCard`, `ConditionBuilder`, `VariablePicker`, `ZoomControls`, `autoLayoutFlow`, `bezierPath`, `snapValue`
+- `@flipozo/admin-ui/workflows` — `FlowBuilderView`, `FlowNodeCard`, `ConditionBuilder`, `VariablePicker`, `ZoomControls`, `autoLayoutFlow`, `bezierPath`, `snapValue`, `instagramFlowPreset` and workflow types
 - `@flipozo/admin-ui/theme.css` — full Tailwind v4 `@theme inline` + bundled Inter Variable font + tokens + base styles
 - `@flipozo/admin-ui/fonts.css` — opt-in bundled `@fontsource-variable/inter` `@font-face` rules
 - `@flipozo/admin-ui/tokens.css` — raw `--admin-*` CSS custom properties

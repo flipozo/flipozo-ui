@@ -3,12 +3,14 @@ import { computed } from 'vue'
 import { Clock, GitBranch, GripVertical, MessageSquare, Tag, Trash2, Zap } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/cn'
-import type { FlowNode } from './types'
+import { instagramFlowPreset, nodeOptions } from './presets'
+import type { FlowPreset, FlowNode } from './types'
 
 const props = withDefaults(
   defineProps<{
     node: FlowNode
     selected?: boolean
+    preset?: FlowPreset
   }>(),
   {
     selected: false,
@@ -22,6 +24,7 @@ const emit = defineEmits<{
   connectStart: [id: string, branch: 'default' | 'true' | 'false', event: PointerEvent]
 }>()
 
+const preset = computed(() => props.preset ?? instagramFlowPreset)
 const kindMeta = computed(() => {
   switch (props.node.kind) {
     case 'trigger':
@@ -32,7 +35,7 @@ const kindMeta = computed(() => {
       }
     case 'message':
       return {
-        label: 'Send DM',
+        label: preset.value.palette?.message?.label ?? 'Message',
         icon: MessageSquare,
         badgeClass: 'bg-info-subtle text-info border-border',
       }
@@ -58,19 +61,10 @@ const kindMeta = computed(() => {
   }
 })
 
-const triggerLabels: Record<string, string> = {
-  reel_comment: 'Reel / Post Comment',
-  story_reply: 'Story Reply',
-  dm_keyword: 'DM Keyword',
-  story_mention: 'Story Mention',
-}
-
-const actionLabels: Record<string, string> = {
-  add_tag: 'Add Tag',
-  follow_check: 'Verify Follower',
-  assign_agent: 'Assign to Agent',
-  webhook: 'Call Webhook',
-}
+const typeLabel = computed(() => {
+  const { options, value } = nodeOptions(props.node, preset.value)
+  return options.find((option) => option.value === value)?.label ?? value
+})
 </script>
 
 <template>
@@ -89,7 +83,7 @@ const actionLabels: Record<string, string> = {
       )
     "
     @click.stop="emit('select', node.id, $event.shiftKey || $event.ctrlKey || $event.metaKey)"
-    @keydown.enter.prevent="emit('select', node.id, false)"
+    @keydown.enter.self.prevent="emit('select', node.id, false)"
   >
     <!-- Top Input Port -->
     <span
@@ -102,6 +96,7 @@ const actionLabels: Record<string, string> = {
 
     <!-- Node Header (drag handle) -->
     <div
+      data-flow-drag-handle
       class="flex items-center justify-between gap-2 border-b border-border px-3 py-2 cursor-grab active:cursor-grabbing"
       @pointerdown.stop="emit('dragStart', node.id, $event)"
     >
@@ -118,6 +113,7 @@ const actionLabels: Record<string, string> = {
         type="button"
         :aria-label="`Delete ${node.title}`"
         class="cursor-pointer rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+        @pointerdown.stop
         @click.stop="emit('delete', node.id)"
       >
         <Trash2 class="size-3.5" aria-hidden="true" />
@@ -130,7 +126,7 @@ const actionLabels: Record<string, string> = {
 
       <template v-if="node.kind === 'trigger'">
         <p class="text-muted-foreground">
-          {{ triggerLabels[node.triggerType ?? 'reel_comment'] }}
+          {{ typeLabel }}
         </p>
         <div v-if="node.keywords && node.keywords.length > 0" class="flex flex-wrap gap-1">
           <Badge
@@ -146,7 +142,7 @@ const actionLabels: Record<string, string> = {
 
       <template v-else-if="node.kind === 'message'">
         <p class="line-clamp-3 whitespace-pre-wrap text-foreground">
-          {{ node.messageText || 'Configure DM reply...' }}
+          {{ node.messageText || 'Configure message...' }}
         </p>
         <div v-if="node.buttons && node.buttons.length > 0" class="space-y-1 pt-1">
           <div
@@ -179,7 +175,7 @@ const actionLabels: Record<string, string> = {
 
       <template v-else-if="node.kind === 'action'">
         <p class="text-muted-foreground">
-          {{ actionLabels[node.actionType ?? 'add_tag'] }}
+          {{ typeLabel }}
           <span v-if="node.actionValue" class="font-medium text-foreground">
             · {{ node.actionValue }}
           </span>

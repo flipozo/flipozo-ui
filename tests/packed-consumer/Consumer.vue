@@ -52,6 +52,28 @@ import {
   type BuilderConfig,
 } from '@flipozo/admin-ui/layout-builder'
 
+import {
+  FlowBuilderView,
+  instagramFlowPreset,
+  type FlowDefinition,
+  type FlowPreset,
+} from '@flipozo/admin-ui/workflows'
+const customPreset: FlowPreset = {
+  triggers: [{ value: 'invoice_created', label: 'Invoice created' }],
+  actions: [{ value: 'notify', label: 'Notify' }],
+  defaults: {
+    message: { messageText: 'New invoice' },
+    trigger: { triggerType: 'invoice_created' },
+  },
+  fields: { action: [{ key: 'recipient', label: 'Recipient', when: 'notify' }] },
+}
+const workflow = ref<FlowDefinition>({
+  id: 'example',
+  name: 'Invoice',
+  nodes: [],
+  edges: [],
+  active: false,
+})
 const storage: BuilderStorage = {
   load: async () => null,
   async save(_key, layouts) {
@@ -94,6 +116,8 @@ function upload(files: File[], folder: string) {
 
 <template>
   <a href="/settings" :class="linkClass">Settings</a>
+  <FlowBuilderView v-model="workflow" :preset="customPreset" />
+  <FlowBuilderView v-model="workflow" :preset="instagramFlowPreset" />
   <LayoutBuilderView :config="config" />
   <ChatInboxView
     :active-conversation-id="null"

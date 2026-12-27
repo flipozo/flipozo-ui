@@ -1,4 +1,4 @@
-import type { FlowEdge, FlowNode } from './types'
+import type { FlowBranch, FlowEdge, FlowNode } from './types'
 
 export const NODE_WIDTH = 256
 export const NODE_APPROX_HEIGHT = 136
@@ -157,4 +157,9 @@ export function autoLayoutFlow(
     const pos = positioned.get(n.id)
     return pos ? { ...n, x: pos.x, y: pos.y } : n
   })
+}
+
+export function outputPoint(node: FlowNode, branch: FlowBranch) {
+  const ratio = branch === 'true' ? 0.3 : branch === 'false' ? 0.7 : 0.5
+  return { x: node.x + NODE_WIDTH * ratio, y: node.y + NODE_APPROX_HEIGHT }
 }
