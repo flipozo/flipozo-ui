@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **PaymentGatewaysList (`@flipozo/admin-ui/commerce`)**: Removed the visible up/down chevron move buttons so only the drag handle is displayed (drag-and-drop and arrow-key reordering on the handle remain supported).
+
 ## 0.2.0 (2026-12-27)
 
 - **Site settings** (`@flipozo/admin-ui`) now include three standalone forms. `BrandingSettings`, `StoreFormattingSettings` and `ContentWidthSettings` each emit `save` with only their own fields. `SiteSettingsView` keeps its combined save payload. Light logos, dark logos and favicons share one image field and use the existing `upload-asset` and `remove-asset` events.

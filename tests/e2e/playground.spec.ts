@@ -58,13 +58,13 @@ test.describe('Playground E2E', () => {
     ).toBeLessThan(2)
   })
 
-  test('reorders checkout methods via the keyboard and visible controls', async ({ page }) => {
+  test('reorders checkout methods via the drag handle and keyboard', async ({ page }) => {
     await page.goto('/settings/payments')
     const handle = page.getByRole('button', { name: /Reorder Stripe/ })
     await handle.press('ArrowUp')
     await expect(page.getByText('Moved Stripe to position 2 of 3', { exact: true })).toHaveCount(1)
     await expect(handle).toBeFocused()
-    await page.getByRole('button', { name: 'Move Stripe down' }).click()
+    await handle.press('ArrowDown')
     await expect(page.getByText('Moved Stripe to position 3 of 3', { exact: true })).toHaveCount(1)
   })
   test('keeps chat text and files with the selected conversation', async ({ page }) => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { CreditCard, GripVertical, ChevronUp, ChevronDown } from '@lucide/vue'
+import { CreditCard, GripVertical } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -68,45 +68,23 @@ function onLogoError(id: string) {
           @dragend="onDragEnd"
         >
           <div class="flex min-w-0 items-start gap-2 sm:gap-3.5">
-            <div class="flex shrink-0 flex-col items-center">
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                class="size-8"
-                :aria-label="`Move ${gw.name} up`"
-                :aria-disabled="index === 0"
-                @click="moveItem(index, index - 1, $event)"
-                ><ChevronUp class="size-4" aria-hidden="true"
-              /></Button>
-              <Tooltip>
-                <TooltipTrigger>
-                  <button
-                    type="button"
-                    class="mt-1 inline-flex shrink-0 cursor-grab text-muted-foreground/50 hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-                    :aria-label="`Reorder ${gw.name}. Use up and down arrow keys.`"
-                    aria-keyshortcuts="ArrowUp ArrowDown"
-                    @keydown.up.prevent="moveItem(index, index - 1, $event)"
-                    @keydown.down.prevent="moveItem(index, index + 1, $event)"
-                  >
-                    <GripVertical class="size-4" aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent class="max-w-[230px] px-3 py-2 text-xs font-normal leading-relaxed">
-                  Drag or use the up and down arrows to change checkout order.
-                </TooltipContent>
-              </Tooltip>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                class="size-8"
-                :aria-label="`Move ${gw.name} down`"
-                :aria-disabled="index === gateways.length - 1"
-                @click="moveItem(index, index + 1, $event)"
-                ><ChevronDown class="size-4" aria-hidden="true"
-              /></Button>
-            </div>
+            <Tooltip>
+              <TooltipTrigger>
+                <button
+                  type="button"
+                  class="mt-1 inline-flex shrink-0 cursor-grab text-muted-foreground/50 hover:text-muted-foreground focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+                  :aria-label="`Reorder ${gw.name}. Drag or use up and down arrow keys.`"
+                  aria-keyshortcuts="ArrowUp ArrowDown"
+                  @keydown.up.prevent="moveItem(index, index - 1, $event)"
+                  @keydown.down.prevent="moveItem(index, index + 1, $event)"
+                >
+                  <GripVertical class="size-4" aria-hidden="true" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent class="max-w-[230px] px-3 py-2 text-xs font-normal leading-relaxed">
+                Drag to reorder. Checkout shows payment methods in this order.
+              </TooltipContent>
+            </Tooltip>
 
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2.5">
