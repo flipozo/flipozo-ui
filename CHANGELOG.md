@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-27)
 
 - **Site settings** (`@flipozo/admin-ui`) now include three standalone forms. `BrandingSettings`, `StoreFormattingSettings` and `ContentWidthSettings` each emit `save` with only their own fields. `SiteSettingsView` keeps its combined save payload. Light logos, dark logos and favicons share one image field and use the existing `upload-asset` and `remove-asset` events.
 - **Media library** (`@flipozo/admin-ui/media-library`) now exports `useMediaOperations` for pickers and editors. It combines filtering and selection with `saveAsset`, `deleteAssets` and `createFolder` without requiring `MediaLibraryView` or `AdminUiProvider`. It tracks pending requests, blocks overlapping operations and exposes errors for retry. Server-backed changes apply only after confirmation. Late responses are ignored when the server adapter changes or the calling scope is disposed.
